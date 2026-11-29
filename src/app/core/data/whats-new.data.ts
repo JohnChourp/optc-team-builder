@@ -31,6 +31,31 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    version: '0.10.1',
+    date: '2026-11-29',
+    userVisible: true,
+    headline: {
+      en: 'More captains get their captain tier in Captain Coverage',
+      el: 'Περισσότεροι captains παίρνουν captain tier στο Captain Coverage',
+    },
+    summaryEn:
+      'Some captains had no captain tier because their ATK boost is worded in an unusual way, so **Captain Coverage** and **Auto Team Builder** never offered them. They now get their tier, and a few other captains gain a tier they were missing.',
+    summaryEl:
+      'Κάποιοι captains δεν είχαν captain tier, επειδή το ATK boost τους είναι γραμμένο με ασυνήθιστη διατύπωση, και έτσι το **Captain Coverage** και το **Auto Team Builder** δεν τους πρότειναν ποτέ. Τώρα παίρνουν το tier τους, και μερικοί ακόμη captains αποκτούν ένα tier που τους έλειπε.',
+    added: [],
+    improved: [],
+    fixed: [
+      {
+        en: 'In **Captain Coverage** and **Auto Team Builder**, captains whose boost reads, for example, "Slasher and Driven character’s ATK" or "all character" now get their captain tier.',
+        el: 'Στο **Captain Coverage** και στο **Auto Team Builder**, captains με boost γραμμένο, για παράδειγμα, «Slasher and Driven character’s ATK» ή «all character» παίρνουν πλέον το captain tier τους.',
+      },
+      {
+        en: 'In **Captain Coverage** and on the **Character** screen, a captain that boosts one exact cost besides a range, such as "Cost 54 or 20 or less", gets its tier, and the tier reads "Cost ≤ 20 · or Cost 54".',
+        el: 'Στο **Captain Coverage** και στην **οθόνη χαρακτήρα**, ένας captain που ενισχύει ένα συγκεκριμένο κόστος εκτός από ένα εύρος, όπως «Cost 54 or 20 or less», παίρνει το tier του, που γράφει «Κόστος ≤ 20 · ή Κόστος 54».',
+      },
+    ],
+  },
+  {
     version: '0.10.0',
     date: '2026-11-27',
     userVisible: true,
