@@ -305,9 +305,30 @@ export function readPreviousCharacters({ appRoot, ref = 'HEAD' }) {
 }
 
 /**
- * How many commits landed since the previous release tag. The nightly data
- * chain releases straight off an unchanged `main`, so this is 0 for it and
- * non-zero for any release that follows merged work.
+ * 1amndjnqeqr. Paths a player never receives: a commit that touches only these
+ * ships nothing, so it does not turn a data release into a code release. The
+ * What's New list is here because every manual release is followed by a PR that
+ * names its new characters in that file (#662, #678, #687), and each one used
+ * to block the next nightly release. A commit that also touches any other path
+ * still counts. Keep this list short: a wrong entry makes the generator publish
+ * "only new characters" for a release that changed more.
+ */
+export function isNonAppPath(filePath) {
+  return (
+    filePath.startsWith('docs/') ||
+    filePath.startsWith('.github/') ||
+    filePath.endsWith('.md') ||
+    filePath.endsWith('.spec.ts') ||
+    filePath === WHATS_NEW_DATA_PATH
+  );
+}
+
+/**
+ * How many commits since the previous release tag change the app (see
+ * isNonAppPath). The nightly data chain releases straight off `main`, so this is
+ * 0 for it, and also when only docs, workflows, specs or the What's New list
+ * moved; it is non-zero for any release that follows app work. A commit that
+ * changes no file at all changes nothing, so it does not count either.
  */
 export function countCommitsSince({ appRoot, previousTag }) {
   if (!previousTag) {
@@ -315,14 +336,22 @@ export function countCommitsSince({ appRoot, previousTag }) {
   }
 
   try {
-    return Number.parseInt(
-      execFileSync('git', ['rev-list', '--count', `${previousTag}..HEAD`], {
+    const log = execFileSync(
+      'git',
+      ['log', '--no-renames', '--format=%x00%H', '--name-only', `${previousTag}..HEAD`],
+      {
         cwd: appRoot,
         encoding: 'utf8',
+        maxBuffer: 64 * 1024 * 1024,
         stdio: ['ignore', 'pipe', 'ignore'],
-      }).trim(),
-      10,
+      },
     );
+
+    return log
+      .split('\0')
+      .slice(1)
+      .map((block) => block.split('\n').slice(1).filter(Boolean))
+      .filter((files) => files.some((file) => !isNonAppPath(file))).length;
   } catch {
     return null;
   }

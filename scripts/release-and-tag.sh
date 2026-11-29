@@ -354,7 +354,8 @@ fi
 # written yet.
 #
 # The unattended data-only chain is exempt inside the check itself, on the generator's own
-# definition - zero commits since the previous tag - so the nightly path reaches the generator
+# definition - zero commits since the previous tag that change the app (docs, workflows, specs and
+# the What's New list alone do not count, 1amndjnqeqr) - so the nightly path reaches the generator
 # below exactly as before.
 node "${PROJECT_ROOT}/scripts/check-release-whats-new-ready.mjs" \
     --app-root "${PROJECT_ROOT}" \
