@@ -14,9 +14,9 @@
  * exactly as it is - it is the backstop, not the gate.
  *
  * The data-only path is untouched, and shares the generator's own definition of data-only rather
- * than inventing a second one: zero commits since the previous tag. The nightly chain releases
- * straight off an unchanged `main`, so it is exempt here and the generator writes its entry as
- * before.
+ * than inventing a second one: zero commits since the previous tag that change the app (1amndjnqeqr:
+ * docs, workflows, specs and the What's New list alone do not). The nightly chain releases straight
+ * off `main`, so it is exempt here and the generator writes its entry as before.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -71,6 +71,7 @@ export function checkReleaseWhatsNewReady({
     commitsSince,
     message: [
       `[release] ${version} has no What's New entry, and ${commitsSince} commit(s) landed since ${previousTag ?? 'the previous tag'}.`,
+      `[release] (Only commits that change the app count; docs, workflows, specs and the What's New list alone do not.)`,
       `[release] A code release writes its own entry - the generator refuses to, because the only thing it can describe is`,
       `[release] which characters appeared, and for a code release that publishes "nothing changed on any screen".`,
       `[release] Add one entry at the top of ${WHATS_NEW_DATA_PATH} for ${version}, then re-run.`,

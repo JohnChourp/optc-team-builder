@@ -7,10 +7,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import {
   buildEntry,
+  countCommitsSince,
   diffCharacters,
   generateWhatsNewEntry,
   hasEntryFor,
   insertEntry,
+  isNonAppPath,
   parseSeedCharacters,
   renderEntry,
 } from './generate-whats-new-entry.mjs';
@@ -286,7 +288,8 @@ describe('generate-whats-new-entry', () => {
     const git = (...args: string[]) => execFileSync('git', args, { cwd: root, stdio: 'ignore' });
 
     git('tag', 'v0.1.0');
-    writeFileSync(path.join(root, 'CODE.md'), 'a code change', 'utf8');
+    mkdirSync(path.join(root, 'src/app/pages'), { recursive: true });
+    writeFileSync(path.join(root, 'src/app/pages/code.ts'), 'a code change', 'utf8');
     git('add', '-A');
     git('commit', '-q', '-m', 'feat: something a player would notice');
 
@@ -301,6 +304,116 @@ describe('generate-whats-new-entry', () => {
     expect(result.reason).toBe('code-release');
     expect(result.commitsSince).toBe(1);
     expect(readData(root)).not.toContain("version: '0.2.0'");
+  });
+
+  /*
+   * 1amndjnqeqr. A commit that ships nothing to a player must not turn the next
+   * nightly data release into a code release. Measured 2026-11-19: three docs
+   * commits blocked v0.8.1 (run 44470035644), and every manual release is
+   * followed by a PR that only names its new characters in the What's New list.
+   */
+  describe('countCommitsSince counts only commits that change the app', () => {
+    function repoWithCommits(commits: Array<string[] | 'empty'>) {
+      const root = makeRepo({ previousCharacters: [] });
+      const git = (...args: string[]) => execFileSync('git', args, { cwd: root, stdio: 'ignore' });
+
+      git('tag', 'v0.1.0');
+      commits.forEach((files, index) => {
+        if (files === 'empty') {
+          git('commit', '-q', '--allow-empty', '-m', `empty ${index}`);
+          return;
+        }
+        for (const file of files) {
+          mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+          writeFileSync(path.join(root, file), `change ${index}`, 'utf8');
+        }
+        git('add', '--', ...files);
+        git('commit', '-q', '-m', `commit ${index}`);
+      });
+
+      return root;
+    }
+
+    it("does not count docs, workflows, Markdown, specs or the What's New list", () => {
+      const root = repoWithCommits([
+        ['docs/release-secrets-register.md'],
+        ['README.md', 'docs/feature-coverage-map.md'],
+        ['.github/workflows/release-android.yml'],
+        ['src/app/core/data/whats-new.data.ts'],
+        ['scripts/lib/thing.spec.ts'],
+        'empty',
+      ]);
+
+      expect(countCommitsSince({ appRoot: root, previousTag: 'v0.1.0' })).toBe(0);
+    });
+
+    it('counts a commit that also touches one app file', () => {
+      const root = repoWithCommits([
+        ['docs/a.md'],
+        ['.github/workflows/test.yml', 'src/app/pages/settings/settings.page.ts'],
+        ['scripts/auto-team-builder-ability-parser.mjs'],
+      ]);
+
+      expect(countCommitsSince({ appRoot: root, previousTag: 'v0.1.0' })).toBe(2);
+    });
+
+    it('counts a rename out of docs as an app change', () => {
+      const root = repoWithCommits([['docs/moved.ts']]);
+      const git = (...args: string[]) => execFileSync('git', args, { cwd: root, stdio: 'ignore' });
+
+      git('mv', 'docs/moved.ts', 'src/moved.ts');
+      git('commit', '-q', '-m', 'move');
+
+      expect(countCommitsSince({ appRoot: root, previousTag: 'v0.1.0' })).toBe(1);
+    });
+
+    it('returns null when the tag is unknown', () => {
+      const root = repoWithCommits([]);
+
+      expect(countCommitsSince({ appRoot: root, previousTag: 'v9.9.9' })).toBeNull();
+      expect(countCommitsSince({ appRoot: root, previousTag: '' })).toBeNull();
+    });
+
+    it('keeps the non-app list narrow', () => {
+      for (const file of [
+        'src/app/pages/home/home.page.ts',
+        'public/i18n/en.json',
+        'public/assets/data/optc-seed.sql',
+        'scripts/release-and-tag.sh',
+        'package.json',
+        'android/app/build.gradle',
+        'src/app/core/data/dataset-measurements.json',
+      ]) {
+        expect(isNonAppPath(file), file).toBe(false);
+      }
+    });
+
+    it('lets the generator write for a release that follows only docs commits', () => {
+      const root = makeRepo({
+        previousCharacters: [{ id: 1, name: 'Luffy' }],
+        nextCharacters: [
+          { id: 1, name: 'Luffy' },
+          { id: 2, name: 'Newcomer' },
+        ],
+      });
+      const git = (...args: string[]) => execFileSync('git', args, { cwd: root, stdio: 'ignore' });
+
+      git('tag', 'v0.1.0');
+      mkdirSync(path.join(root, 'docs'), { recursive: true });
+      writeFileSync(path.join(root, 'docs/notes.md'), 'docs only', 'utf8');
+      git('add', 'docs/notes.md');
+      git('commit', '-q', '-m', 'docs: notes');
+
+      const result = generateWhatsNewEntry({
+        appRoot: root,
+        version: '0.2.0',
+        date: '2026-09-04',
+        previousTag: 'v0.1.0',
+      });
+
+      expect(result.written).toBe(true);
+      expect(result.added).toEqual(['Newcomer']);
+    });
   });
 
   it('still writes when the release follows no commits at all', () => {
