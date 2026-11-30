@@ -311,9 +311,17 @@ describe('a missing brain checkout', () => {
     const { errors } = checkFeatureCoverageGrades({ markdown: MAP, ...withoutBrain });
     const brainError = errors.find((error) => error.includes('the brain checkout is not at'));
 
-    expect(brainError).toMatch(/lines [^)]*\b68\b/u);
-    expect(brainError).toMatch(/\b75\b/u);
-    expect(brainError).toMatch(/\b92\b/u);
+    const lineOf = (flow: string) => MAP.split('\n').findIndex((line) => line.startsWith(`| ${flow} |`)) + 1;
+    const listed = brainError?.match(/lines ([^)]+)\)/u)?.[1].split(', ').map(Number);
+
+    for (const flow of [
+      'Captain Coverage and captain ability semantics',
+      'Pirate Rumble character ranking, auto builder, and saved Rumble teams',
+      'i18n namespace ownership',
+    ]) {
+      expect(lineOf(flow)).toBeGreaterThan(0);
+      expect(listed).toContain(lineOf(flow));
+    }
   });
 });
 
