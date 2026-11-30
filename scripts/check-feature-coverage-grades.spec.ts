@@ -9,6 +9,8 @@ import {
   checkFeatureCoverageGrades,
   codeTokens,
   deriveGrade,
+  isBrainToken,
+  missingBrainError,
   parseCoverageRows,
   readSmokeRoutes,
   resolveBrowserAxis,
@@ -245,6 +247,48 @@ describe('checkFeatureCoverageGrades', () => {
     });
 
     expect(errors.some((error) => error.includes('names no evidence file that exists'))).toBe(true);
+  });
+});
+
+describe('missingBrainError', () => {
+  const brainRow = [
+    'Flow A', 'surface', 'sources', '`a.spec.ts`', '`e2e/x.spec.ts`', '`npm run build`',
+    '`../optc-team-builder-brain/audits/a.md`', 'owner', 'Strong',
+  ];
+  const appRow = [
+    'Flow B', 'surface', 'sources', '`a.spec.ts`', '`e2e/x.spec.ts`', '`npm run build`',
+    '`docs/a.md`', 'owner', 'Strong',
+  ];
+
+  it('names the missing checkout once, with the rows that need it', () => {
+    const error = missingBrainError({
+      markdown: table(appRow, brainRow, brainRow),
+      brainExists: false,
+      brainRoot: '/x/optc-team-builder-brain',
+    });
+
+    expect(error).toContain('the brain checkout is not at /x/optc-team-builder-brain');
+    expect(error).toContain('2 row(s)');
+    expect(error).toContain('lines 4, 5');
+  });
+
+  it('stays quiet when the brain is there', () => {
+    expect(missingBrainError({ markdown: table(brainRow), brainExists: true, brainRoot: '/x' })).toBeNull();
+  });
+
+  it('stays quiet when no row needs the brain', () => {
+    expect(missingBrainError({ markdown: table(appRow), brainExists: false, brainRoot: '/x' })).toBeNull();
+  });
+
+  it('treats the names the resolver looks up in the brain as brain names', () => {
+    expect(isBrainToken('../optc-team-builder-brain/CLAUDE.md')).toBe(true);
+    expect(isBrainToken('.claude/skills/optc-release/SKILL.md')).toBe(true);
+    expect(isBrainToken('audits/x.md')).toBe(true);
+    expect(isBrainToken('docs/a.md')).toBe(false);
+  });
+
+  it('finds the brain rows of the committed map, so the check cannot go quiet on it', () => {
+    expect(missingBrainError({ markdown: MAP, brainExists: false, brainRoot: '/x' })).toContain('row(s)');
   });
 });
 
