@@ -198,37 +198,10 @@ export function isBrainToken(token) {
   const candidate = token.replace(/^\.\//u, '');
 
   return (
+    candidate === '../optc-team-builder-brain' ||
     candidate.startsWith('../optc-team-builder-brain/') ||
     candidate.startsWith('.claude/') ||
     candidate.startsWith('audits/')
-  );
-}
-
-/**
- * 1amndjnrmxe. Without the brain beside this checkout, every row whose evidence
- * lives there failed as "names no evidence file that exists" - 13 of them - and
- * three sessions read that as a broken map. One error naming the missing
- * checkout says what is actually wrong.
- */
-export function missingBrainError({ markdown, brainExists, brainRoot }) {
-  if (brainExists) {
-    return null;
-  }
-
-  const evidenceIndex = COVERAGE_COLUMNS.indexOf('evidence');
-  const brainRows = parseCoverageRows(markdown).filter(
-    (row) =>
-      row.cellCount === COVERAGE_COLUMNS.length && codeTokens(row.cells[evidenceIndex]).some(isBrainToken),
-  );
-
-  if (brainRows.length === 0) {
-    return null;
-  }
-
-  return (
-    `the brain checkout is not at ${brainRoot}, and ${brainRows.length} row(s) name evidence there ` +
-    `(lines ${brainRows.map((row) => row.line).join(', ')}). Clone optc-team-builder-brain beside ` +
-    'this checkout and run again; the map itself was not checked.'
   );
 }
 
@@ -244,10 +217,18 @@ export function deriveGrade({ unit, browser, gate }) {
   return 'Partial';
 }
 
-export function checkFeatureCoverageGrades({ markdown, fileExists, scriptExists, smokeRoutes }) {
+/**
+ * 1amndjnrmxe. `brainRoot` is set only when the brain checkout beside this one is
+ * missing. Without it, every row whose only evidence lives there failed as "names
+ * no evidence file that exists" - 13 of them - and three sessions read that as a
+ * broken map. Those rows now become one error naming the missing checkout; every
+ * other check still runs.
+ */
+export function checkFeatureCoverageGrades({ markdown, fileExists, scriptExists, smokeRoutes, brainRoot = null }) {
   const errors = [];
   const rows = parseCoverageRows(markdown);
   const graded = [];
+  const brainOnlyLines = [];
 
   for (const row of rows) {
     if (row.cellCount !== COVERAGE_COLUMNS.length) {
@@ -284,12 +265,22 @@ export function checkFeatureCoverageGrades({ markdown, fileExists, scriptExists,
       );
     }
 
-    if (!axes.evidence) {
+    if (!axes.evidence && brainRoot && codeTokens(evidenceCell).some(isBrainToken)) {
+      brainOnlyLines.push(row.line);
+    } else if (!axes.evidence) {
       errors.push(
         `line ${row.line}: "${flow}" names no evidence file that exists. The Evidence/docs cell is ` +
           'where a reader goes next; a name that resolves to nothing is worse than an empty cell.',
       );
     }
+  }
+
+  if (brainOnlyLines.length > 0) {
+    errors.push(
+      `the brain checkout is not at ${brainRoot}, and ${brainOnlyLines.length} row(s) name evidence only ` +
+        `there (lines ${brainOnlyLines.join(', ')}). Clone optc-team-builder-brain beside this checkout ` +
+        'and run again.',
+    );
   }
 
   return { errors, graded, rowCount: rows.length };
@@ -350,20 +341,12 @@ function main() {
   const markdown = readFileSync(MAP_PATH, 'utf8');
   const scripts = JSON.parse(readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')).scripts;
   const smokeRoutes = readSmokeRoutes(readFileSync(path.join(REPO_ROOT, SMOKE_SPEC), 'utf8'));
-  const brainError = missingBrainError({ markdown, brainExists: existsSync(BRAIN_ROOT), brainRoot: BRAIN_ROOT });
-
-  if (brainError) {
-    process.stderr.write(`  - ${brainError}\n\nFAIL feature coverage grades: the brain checkout is missing.\n`);
-    process.exitCode = 1;
-
-    return;
-  }
-
   const { errors, graded, rowCount } = checkFeatureCoverageGrades({
     markdown,
     fileExists: buildFileExists(),
     scriptExists: (name) => Object.hasOwn(scripts, name),
     smokeRoutes,
+    brainRoot: existsSync(BRAIN_ROOT) ? null : BRAIN_ROOT,
   });
 
   if (errors.length > 0) {

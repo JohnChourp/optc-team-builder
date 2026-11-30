@@ -10,7 +10,6 @@ import {
   codeTokens,
   deriveGrade,
   isBrainToken,
-  missingBrainError,
   parseCoverageRows,
   readSmokeRoutes,
   resolveBrowserAxis,
@@ -250,45 +249,71 @@ describe('checkFeatureCoverageGrades', () => {
   });
 });
 
-describe('missingBrainError', () => {
+describe('a missing brain checkout', () => {
   const brainRow = [
     'Flow A', 'surface', 'sources', '`a.spec.ts`', '`e2e/x.spec.ts`', '`npm run build`',
     '`../optc-team-builder-brain/audits/a.md`', 'owner', 'Strong',
   ];
-  const appRow = [
+  const mixedRow = [
     'Flow B', 'surface', 'sources', '`a.spec.ts`', '`e2e/x.spec.ts`', '`npm run build`',
+    '`docs/a.md`; `../optc-team-builder-brain/audits/b.md`', 'owner', 'Strong',
+  ];
+  const splitRow = [
+    'Flow C', 'surface', 'sources', '`enem(y|ies)`', '`e2e/x.spec.ts`', '`npm run build`',
     '`docs/a.md`', 'owner', 'Strong',
   ];
+  const withoutBrain = {
+    scriptExists: always,
+    smokeRoutes: [],
+    fileExists: (token: string) => !isBrainToken(token),
+    brainRoot: '/x/optc-team-builder-brain',
+  };
 
-  it('names the missing checkout once, with the rows that need it', () => {
-    const error = missingBrainError({
-      markdown: table(appRow, brainRow, brainRow),
-      brainExists: false,
-      brainRoot: '/x/optc-team-builder-brain',
+  it('turns the rows whose only evidence is in the brain into one error that names the checkout', () => {
+    const { errors } = checkFeatureCoverageGrades({ markdown: table(brainRow, brainRow), ...withoutBrain });
+
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('the brain checkout is not at /x/optc-team-builder-brain');
+    expect(errors[0]).toContain('2 row(s)');
+    expect(errors[0]).toContain('lines 3, 4');
+  });
+
+  it('does not count a row that also has evidence in the app', () => {
+    expect(checkFeatureCoverageGrades({ markdown: table(mixedRow), ...withoutBrain }).errors).toEqual([]);
+  });
+
+  it('still reports every other problem in the map', () => {
+    const { errors } = checkFeatureCoverageGrades({ markdown: table(brainRow, splitRow), ...withoutBrain });
+
+    expect(errors.some((error) => error.includes('splits into 10 cells'))).toBe(true);
+    expect(errors.some((error) => error.includes('the brain checkout is not at'))).toBe(true);
+  });
+
+  it('keeps the per-row error when the brain is there and the file is not', () => {
+    const { errors } = checkFeatureCoverageGrades({
+      markdown: table(brainRow),
+      ...withoutBrain,
+      brainRoot: null,
     });
 
-    expect(error).toContain('the brain checkout is not at /x/optc-team-builder-brain');
-    expect(error).toContain('2 row(s)');
-    expect(error).toContain('lines 4, 5');
-  });
-
-  it('stays quiet when the brain is there', () => {
-    expect(missingBrainError({ markdown: table(brainRow), brainExists: true, brainRoot: '/x' })).toBeNull();
-  });
-
-  it('stays quiet when no row needs the brain', () => {
-    expect(missingBrainError({ markdown: table(appRow), brainExists: false, brainRoot: '/x' })).toBeNull();
+    expect(errors[0]).toContain('names no evidence file that exists');
   });
 
   it('treats the names the resolver looks up in the brain as brain names', () => {
     expect(isBrainToken('../optc-team-builder-brain/CLAUDE.md')).toBe(true);
+    expect(isBrainToken('../optc-team-builder-brain')).toBe(true);
     expect(isBrainToken('.claude/skills/optc-release/SKILL.md')).toBe(true);
     expect(isBrainToken('audits/x.md')).toBe(true);
     expect(isBrainToken('docs/a.md')).toBe(false);
   });
 
-  it('finds the brain rows of the committed map, so the check cannot go quiet on it', () => {
-    expect(missingBrainError({ markdown: MAP, brainExists: false, brainRoot: '/x' })).toContain('row(s)');
+  it('finds the brain-only rows of the committed map', () => {
+    const { errors } = checkFeatureCoverageGrades({ markdown: MAP, ...withoutBrain });
+    const brainError = errors.find((error) => error.includes('the brain checkout is not at'));
+
+    expect(brainError).toMatch(/lines [^)]*\b68\b/u);
+    expect(brainError).toMatch(/\b75\b/u);
+    expect(brainError).toMatch(/\b92\b/u);
   });
 });
 
