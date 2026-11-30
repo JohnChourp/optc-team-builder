@@ -55,4 +55,13 @@ describe('stored ability text is read once', () => {
 
     expect(turns).toEqual([4]);
   });
+
+  it('keeps a captain clause written upstream as "&lt;...&gt;"', async () => {
+    // The captain path also runs splitCaptainConditionalAbilityText first.
+    const captain =
+      'Boosts ATK of all characters by 2.5x &lt;and increase the rate of [PSY] orbs&gt;.';
+    const keys = (await importedAbilities({ captain })).map((ability) => ability.key);
+
+    expect(keys).toContain('change_slot_chance');
+  });
 });
