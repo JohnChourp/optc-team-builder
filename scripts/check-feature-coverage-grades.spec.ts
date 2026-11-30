@@ -9,6 +9,7 @@ import {
   checkFeatureCoverageGrades,
   codeTokens,
   deriveGrade,
+  isBrainToken,
   parseCoverageRows,
   readSmokeRoutes,
   resolveBrowserAxis,
@@ -245,6 +246,82 @@ describe('checkFeatureCoverageGrades', () => {
     });
 
     expect(errors.some((error) => error.includes('names no evidence file that exists'))).toBe(true);
+  });
+});
+
+describe('a missing brain checkout', () => {
+  const brainRow = [
+    'Flow A', 'surface', 'sources', '`a.spec.ts`', '`e2e/x.spec.ts`', '`npm run build`',
+    '`../optc-team-builder-brain/audits/a.md`', 'owner', 'Strong',
+  ];
+  const mixedRow = [
+    'Flow B', 'surface', 'sources', '`a.spec.ts`', '`e2e/x.spec.ts`', '`npm run build`',
+    '`docs/a.md`; `../optc-team-builder-brain/audits/b.md`', 'owner', 'Strong',
+  ];
+  const splitRow = [
+    'Flow C', 'surface', 'sources', '`enem(y|ies)`', '`e2e/x.spec.ts`', '`npm run build`',
+    '`docs/a.md`', 'owner', 'Strong',
+  ];
+  const withoutBrain = {
+    scriptExists: always,
+    smokeRoutes: [],
+    fileExists: (token: string) => !isBrainToken(token),
+    brainRoot: '/x/optc-team-builder-brain',
+  };
+
+  it('turns the rows whose only evidence is in the brain into one error that names the checkout', () => {
+    const { errors } = checkFeatureCoverageGrades({ markdown: table(brainRow, brainRow), ...withoutBrain });
+
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('the brain checkout is not at /x/optc-team-builder-brain');
+    expect(errors[0]).toContain('2 row(s)');
+    expect(errors[0]).toContain('lines 3, 4');
+  });
+
+  it('does not count a row that also has evidence in the app', () => {
+    expect(checkFeatureCoverageGrades({ markdown: table(mixedRow), ...withoutBrain }).errors).toEqual([]);
+  });
+
+  it('still reports every other problem in the map', () => {
+    const { errors } = checkFeatureCoverageGrades({ markdown: table(brainRow, splitRow), ...withoutBrain });
+
+    expect(errors.some((error) => error.includes('splits into 10 cells'))).toBe(true);
+    expect(errors.some((error) => error.includes('the brain checkout is not at'))).toBe(true);
+  });
+
+  it('keeps the per-row error when the brain is there and the file is not', () => {
+    const { errors } = checkFeatureCoverageGrades({
+      markdown: table(brainRow),
+      ...withoutBrain,
+      brainRoot: null,
+    });
+
+    expect(errors[0]).toContain('names no evidence file that exists');
+  });
+
+  it('treats the names the resolver looks up in the brain as brain names', () => {
+    expect(isBrainToken('../optc-team-builder-brain/CLAUDE.md')).toBe(true);
+    expect(isBrainToken('../optc-team-builder-brain')).toBe(true);
+    expect(isBrainToken('.claude/skills/optc-release/SKILL.md')).toBe(true);
+    expect(isBrainToken('audits/x.md')).toBe(true);
+    expect(isBrainToken('docs/a.md')).toBe(false);
+  });
+
+  it('finds the brain-only rows of the committed map', () => {
+    const { errors } = checkFeatureCoverageGrades({ markdown: MAP, ...withoutBrain });
+    const brainError = errors.find((error) => error.includes('the brain checkout is not at'));
+
+    const lineOf = (flow: string) => MAP.split('\n').findIndex((line) => line.startsWith(`| ${flow} |`)) + 1;
+    const listed = brainError?.match(/lines ([^)]+)\)/u)?.[1].split(', ').map(Number);
+
+    for (const flow of [
+      'Captain Coverage and captain ability semantics',
+      'Pirate Rumble character ranking, auto builder, and saved Rumble teams',
+      'i18n namespace ownership',
+    ]) {
+      expect(lineOf(flow)).toBeGreaterThan(0);
+      expect(listed).toContain(lineOf(flow));
+    }
   });
 });
 
