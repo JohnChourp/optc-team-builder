@@ -4202,6 +4202,20 @@ const SWAP_DATA_ALLOWED_KEYS = new Set([
   'apply_weakened',
 ]);
 
+// The importer stores these texts already normalised (normalizeCharacterDetail), and a
+// manual character's text is typed as plain text. The parser normalises what it reads once
+// more, and that second HTML pass would read a stored "<...>" (decoded from "&lt;...&gt;")
+// as a tag and drop it (1amndjnrnem). Escaping &, < and > first makes that pass give the
+// stored text back unchanged; its whitespace and ".." tidying still runs.
+// swapData, supportData and finalTapData are stored as upstream wrote them, so they keep
+// their one pass. superTandemData is stored either way (normalizeSuperTandemData keeps an
+// upstream object as is), so it keeps its pass too.
+function readAsStoredText(value) {
+  return typeof value === 'string'
+    ? value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    : value;
+}
+
 function resolveSwapDataTexts(character) {
   const swapData = character?.detail?.swapData ?? null;
 
@@ -4237,13 +4251,18 @@ export async function enrichCharactersWithBuilderAbilities(
       const captainAbilityTexts = resolveCaptainAbilityTexts(character);
       const sailorAbilityText = resolveSailorAbilityText(character);
       const derivedAbilities = [
-        ...analyzeBuilderAbilityText(character.detail?.specialText ?? null, 'specialText'),
         ...analyzeBuilderAbilityText(
-          character.detail?.superSpecialText ?? null,
+          readAsStoredText(character.detail?.specialText ?? null),
+          'specialText',
+        ),
+        ...analyzeBuilderAbilityText(
+          readAsStoredText(character.detail?.superSpecialText ?? null),
           'superSpecialText',
         ),
-        ...captainAbilityTexts.flatMap((text) => analyzeBuilderAbilityText(text, 'captainAbility')),
-        ...analyzeBuilderAbilityText(sailorAbilityText, 'sailorAbilities'),
+        ...captainAbilityTexts.flatMap((text) =>
+          analyzeBuilderAbilityText(readAsStoredText(text), 'captainAbility'),
+        ),
+        ...analyzeBuilderAbilityText(readAsStoredText(sailorAbilityText), 'sailorAbilities'),
         // Rows are labelled source 'specialText' deliberately: AutoBuildAbilitySource
         // is a closed union consumed via `satisfies Record<AutoBuildAbilitySource,
         // string>`, so a new 'swapData' member would fail typecheck and demand an
