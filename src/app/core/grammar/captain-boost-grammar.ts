@@ -302,7 +302,8 @@ export function captainValueInRange(value: number, range: CaptainValueRange | un
  *    they were taken for HP.
  *
  * The build runs it before it writes the tiers and the app before it reads a Captain's coverage,
- * so both read one wording. The dataset's `captain_*_boost` columns do not go through it.
+ * so both read one wording. `resolveCaptainBoosts` runs it too (1amndjnrqtv), so the dataset's
+ * `captain_*_boost` columns, a Local edit and the Auto Team Builder read the same wording.
  */
 export function normalizeCaptainBoostWordingVariants(text: string): string {
   if (!text) {
@@ -334,7 +335,11 @@ function extractDefaultCaptainBoostText(
   text: string,
   normalizeText: (text: string) => string,
 ): string {
-  const normalizedText = normalizeSharedCaptainBoostMultipliers(normalizeText(text));
+  // 1amndjnrqtv. The same wording rule the tiers read through, so the boost columns stop reading
+  // #4044 as ATK 0 and #2097's PERFECT alternatives as HP.
+  const normalizedText = normalizeSharedCaptainBoostMultipliers(
+    normalizeCaptainBoostWordingVariants(normalizeText(text)),
+  );
   const branches = extractCaptainBranches(normalizedText);
 
   if (!branches.length) {
