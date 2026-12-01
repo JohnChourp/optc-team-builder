@@ -50,22 +50,26 @@ Strictly pinned workflows:
 | `.github/workflows/public-entry-synthetics.yml` | Monitors production entry points with Playwright. |
 | `.github/workflows/performance-budgets.yml` | Runs browser-backed performance reporting and baseline artifact reads. |
 | `.github/workflows/guide-discoverability.yml` | Builds production Pages output and verifies public guide discoverability. |
+| `.github/workflows/dataset-change-digest.yml` | Uploads an artifact; every artifact-uploading workflow in this repo is strict. |
+| `.github/workflows/refresh-visual-baselines.yml` | Regenerates the Linux visual baselines and uploads them as an artifact for review. |
 
-Current strict action inventory:
+Strictly pinned actions: `actions/checkout`, `actions/setup-node`,
+`actions/cache`, `actions/upload-artifact`, `actions/download-artifact`,
+`actions/configure-pages`, `actions/upload-pages-artifact`,
+`actions/deploy-pages`, `actions/setup-java`, and
+`android-actions/setup-android`.
 
-| Action | Pinned source tag | Commit SHA |
-| --- | --- | --- |
-| `actions/checkout` | `v7` | `9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0` |
-| `actions/setup-node` | `v6` | `48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e` |
-| `actions/cache` | `v6` | `55cc8345863c7cc4c66a329aec7e433d2d1c52a9` |
-| `actions/upload-artifact` | `v7` | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
-| `actions/download-artifact` | `v7` | `37930b1c2abaa49bbe596cd826c3c89aef350131` |
-| `actions/download-artifact` | `v8` | `9000827ccba6bdab643e8b6fd33ac0654aef8333` |
-| `actions/configure-pages` | `v6` | `45bfe0192ca1faeb007ade9deae92b16b8254a0d` |
-| `actions/upload-pages-artifact` | `v5` | `fc324d3547104276b827a68afc52ff2a11cc49c9` |
-| `actions/deploy-pages` | `v5` | `cd2ce8fcbc39b97be8ca5fce6e763baed58fa128` |
-| `actions/setup-java` | `v5` | `1bcf9fb12cf4aa7d266a90ae39939e61372fe520` |
-| `android-actions/setup-android` | `v4` | `40fd30fb8d7440372e1316f5d1809ec01dcd3699` |
+The pinned commit SHA and its source-tag comment live only in the workflow
+files; this document does not copy them, so it cannot fall behind. The strict
+workflow list is `STRICT_GITHUB_ACTION_WORKFLOWS` in
+`scripts/check-github-actions-pins.mjs`, and `npm run actions:pins` checks
+every pin against it. To see the current pins:
+
+Command status: manual/illustrative.
+<!-- docs-command: manual/illustrative -->
+```bash
+grep -rhoE 'uses: *[^ ]+@[0-9a-f]{40}( *# *[^ ]+)?' .github/workflows | sort | uniq -c
+```
 
 To refresh a strict action pin, resolve the intended tag from the upstream
 action repository, update every strict workflow reference to the new SHA, and
@@ -85,8 +89,8 @@ or token behavior changes, and run the pin guard locally with
 `npm run verify:local -- --only=actions-pins`. GitHub Actions does not re-run the
 guard for the PR: workflows never trigger on pull requests or main pushes, so
 local validation is the review evidence (see `docs/ci-trigger-policy.md`).
-Non-strict workflows such as CodeQL, Docs Integrity, PR Traceability, and
-Dataset Change Digest remain on explicit major tags unless they become
+Non-strict workflows (CodeQL, Docs Integrity, and PR Traceability, listed in
+`PIN_EXEMPT_WORKFLOWS`) remain on explicit major tags unless they become
 release-critical or browser/test-critical; they still stay covered by
 Dependabot, CODEOWNERS, PR traceability, and default-branch monitoring.
 
