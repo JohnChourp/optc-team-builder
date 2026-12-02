@@ -192,6 +192,31 @@ describe('captain grammar parity over the shipped dataset', () => {
     expect(drifted).toEqual([]);
   });
 
+  it('reads boosts before "restores … when rewinded" in Captain Coverage too (1amndjnrqtx)', () => {
+    /*
+     * The app keeps its own clause splitter. Without "restores" in it, the trailing rewind
+     * condition hid these boosts from Captain Coverage even after the build was fixed. Each
+     * Captain is read against itself, which every one of them boosts.
+     */
+    const expected: Record<number, { hp: number; atk: number }> = {
+      3060: { hp: 0, atk: 3 },
+      3700: { hp: 0, atk: 3 },
+      4215: { hp: 1.25, atk: 4 },
+      4226: { hp: 1.5, atk: 5 },
+      4260: { hp: 1.25, atk: 3.5 },
+    };
+
+    const read = Object.fromEntries(
+      Object.keys(expected).map((id) => {
+        const captain = seedCharacters.find(({ record }) => record.id === Number(id))!.record;
+        const { detail: _detail, detailImageUrl: _detailImageUrl, ...target } = captain;
+        return [id, resolveCaptainCoverage(captain, target).boosts];
+      }),
+    );
+
+    expect(read).toEqual(expected);
+  });
+
   it('keeps the case that exposed the old override parser', () => {
     // #1044 Trafalgar Law read ATK 2 on the Local edit path while the dataset shipped 4.
     const law = seedCharacters.find(({ record }) => record.id === 1044);
