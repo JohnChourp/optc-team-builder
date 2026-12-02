@@ -31,6 +31,27 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    version: '0.10.2',
+    date: '2026-12-02',
+    userVisible: true,
+    headline: {
+      en: '25 captains now show their HP boost in Captain Coverage',
+      el: '25 captains δείχνουν πλέον το HP boost τους στο Captain Coverage',
+    },
+    summaryEn:
+      'Captains whose ability says "boosts ATK of X characters by …, boosts their HP by …" lost the HP part, so **Captain Coverage** and **Auto Team Builder** showed only their ATK boost. 25 captains, such as Law: Midnight Doctor and Bartholomew Kuma - All Repelling Paws, now show their HP boost too.',
+    summaryEl:
+      'Captains με ability που γράφει «boosts ATK of X characters by …, boosts their HP by …» έχαναν το κομμάτι του HP, οπότε το **Captain Coverage** και το **Auto Team Builder** έδειχναν μόνο το ATK boost τους. 25 captains, όπως οι Law: Midnight Doctor και Bartholomew Kuma - All Repelling Paws, δείχνουν πλέον και το HP boost τους.',
+    added: [],
+    improved: [],
+    fixed: [
+      {
+        en: 'In **Captain Coverage** and **Auto Team Builder**, 25 captains whose ability adds ", boosts their HP by …" after their ATK boost now carry that HP boost, including the Limit Break ability of two of them.',
+        el: 'Στο **Captain Coverage** και στο **Auto Team Builder**, 25 captains που γράφουν «, boosts their HP by …» μετά το ATK boost τους έχουν πλέον αυτό το HP boost, μαζί με το Limit Break ability δύο από αυτούς.',
+      },
+    ],
+  },
+  {
     version: '0.10.1',
     date: '2026-11-29',
     userVisible: true,
