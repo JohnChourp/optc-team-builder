@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-02T07:40:49.493Z",
+  "generatedAt": "2026-12-02T11:03:54.990Z",
   "sourceVersion": "36",
-  "total": 594,
-  "distinctClauses": 109,
+  "total": 596,
+  "distinctClauses": 110,
   "totals": {
-    "triggerClauses": 880,
+    "triggerClauses": 882,
     "teamConditions": 316,
-    "clauses": 1196
+    "clauses": 1198
   },
   "unresolvedShare": {
-    "triggerClause": 0.5977,
+    "triggerClause": 0.5986,
     "teamConditionRawOnly": 0.2152,
-    "overall": 0.4967
+    "overall": 0.4975
   },
   "byKind": {
     "teamConditionRawOnly": 68,
-    "triggerClause": 526
+    "triggerClause": 528
   },
   "items": [
     {
@@ -525,6 +525,15 @@
       "characterIds": [
         2439,
         2956
+      ]
+    },
+    {
+      "kind": "triggerClause",
+      "clause": "if there's a Fighter, Slasher, Shooter, Driven, Free Spirit and Powerhouse character in your crew",
+      "instances": 2,
+      "characterIds": [
+        1431,
+        1432
       ]
     },
     {
