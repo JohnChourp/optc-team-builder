@@ -31,6 +31,27 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    version: '0.10.3',
+    date: '2026-12-02',
+    userVisible: true,
+    headline: {
+      en: '13 captains no longer hide a boost behind "when rewinded"',
+      el: '13 captains δεν κρύβουν πια ένα boost πίσω από το «when rewinded»',
+    },
+    summaryEn:
+      'Captains whose ability ends with "and restores Special Cooldown … when they are rewinded" had the boost before it read as if it only worked after a rewind. In **Captain Coverage** and **Auto Team Builder**, 13 captains, such as Dr. Vegapunk - Head of the Punk Hazard Research Facility and S-Bear, now show that HP or ATK boost as always on.',
+    summaryEl:
+      'Captains με ability που τελειώνει σε «and restores Special Cooldown … when they are rewinded» είχαν το boost πριν από αυτό σαν να ισχύει μόνο μετά από rewind. Στο **Captain Coverage** και στο **Auto Team Builder**, 13 captains, όπως οι Dr. Vegapunk - Head of the Punk Hazard Research Facility και S-Bear, δείχνουν πλέον αυτό το HP ή ATK boost ως μόνιμο.',
+    added: [],
+    improved: [],
+    fixed: [
+      {
+        en: 'In **Captain Coverage** and **Auto Team Builder**, 13 captains whose ability ends with "restores … when they are rewinded" now carry their HP or ATK boost without that condition, and S-Bear gets its HP boost back.',
+        el: 'Στο **Captain Coverage** και στο **Auto Team Builder**, 13 captains με ability που τελειώνει σε «restores … when they are rewinded» έχουν πλέον το HP ή ATK boost τους χωρίς αυτόν τον όρο, και ο S-Bear ξαναπαίρνει το HP boost του.',
+      },
+    ],
+  },
+  {
     version: '0.10.2',
     date: '2026-12-02',
     userVisible: true,
