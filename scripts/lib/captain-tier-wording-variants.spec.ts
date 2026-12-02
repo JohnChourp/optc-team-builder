@@ -153,4 +153,8 @@ describe('captain boost columns read the wording variants of a Captain boost', (
     expect(boostsOf(LAW_2001)).toEqual({ hp: 0, atk: 4 });
     expect(boostsOf(ZORO_2096)).toEqual({ hp: 0, atk: 2.75 });
   });
+
+  it('keeps a self-only boost out of the columns', () => {
+    expect(boostsOf('Boosts ATK of this character by 2x')).toEqual({ hp: 0, atk: 0 });
+  });
 });
