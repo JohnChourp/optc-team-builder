@@ -3,6 +3,7 @@ import {
   hasCaptainCostOrRarityScope,
   normalizeCaptainBoostWordingVariants,
   readCaptainClauseRanges,
+  resolveTheirStatRiders,
 } from '../../src/app/core/grammar/captain-boost-grammar.ts';
 
 const AUTO_TEAM_BUILDER_TYPES = ['DEX', 'STR', 'QCK', 'PSY', 'INT'];
@@ -34,8 +35,6 @@ const DEFAULT_CAPTAIN_BRANCH_LABELS = new Set([
 ]);
 const CAPTAIN_EFFECT_CLAUSE_SEPARATOR =
   /,\s+(?=(?:and\s+)?(?:boosts?|reduces?|cuts?|makes?|changes?|increases?|decreases?|adds?|recovers?|heals?|sets?|guarantees?)\b)|\s+and\s+(?=(?:boosts?|reduces?|cuts?|makes?|changes?|increases?|decreases?|adds?|recovers?|heals?|sets?|guarantees?)\b)/gi;
-const THEIR_STAT_RIDER_PATTERN = /^(?:and\s+)?boosts?\s+their\s+(ATK|HP)\s+by\s+(.+)$/i;
-const BOOST_TARGET_PATTERN = /\bboosts?\s+(?:ATK|HP)(?:\s+and\s+(?:ATK|HP))?\s+of\s+(.+?)\s+by\s+\d/i;
 const SHARED_CAPTAIN_BOOST_MULTIPLIER_PATTERN =
   /\b(boosts?\s+(?:ATK|HP)\s+of\s+)((?:(?!\bby\s+\d).)+?)(\s+and\s+boosts?\s+(?:ATK|HP)\s+of\s+(?:(?!\bby\s+\d).)+?)(\s+by\s+(\d+(?:\.\d+)?)x)\b/gi;
 const CONDITIONAL_CAPTAIN_BOOST_PREFIX_PATTERN =
@@ -262,22 +261,6 @@ function splitCaptainEffectClauses(text) {
     )
     .map((clause) => clause.trim())
     .filter(Boolean);
-}
-
-// "boosts ATK of [INT] characters by 4.25x, boosts their HP by 1.4x": once split, the rider names
-// nobody, so it takes its target from the closest earlier boost in the same sentence.
-function resolveTheirStatRiders(clauses) {
-  let lastTarget = null;
-
-  return clauses.map((clause) => {
-    const rider = THEIR_STAT_RIDER_PATTERN.exec(clause.trim());
-    if (rider) {
-      return lastTarget ? `boosts ${rider[1]} of ${lastTarget} by ${rider[2]}` : clause;
-    }
-
-    lastTarget = BOOST_TARGET_PATTERN.exec(clause)?.[1]?.trim() ?? lastTarget;
-    return clause;
-  });
 }
 
 function splitCaptainSentences(text) {
@@ -1322,9 +1305,11 @@ function extractEffectClausesFromConditionalSentence(sentence) {
     .replace(/^\s*for\s+\d+\s+turns?\s+/i, '')
     .trim();
 
-  return effectText
-    .split(CAPTAIN_EFFECT_CLAUSE_SEPARATOR)
-    .flatMap(expandTrailingCaptainBoostAlternatives)
+  return resolveTheirStatRiders(
+    effectText
+      .split(CAPTAIN_EFFECT_CLAUSE_SEPARATOR)
+      .flatMap(expandTrailingCaptainBoostAlternatives),
+  )
     .map((clause) => clause.trim())
     .filter(Boolean);
 }

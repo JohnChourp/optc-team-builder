@@ -1108,6 +1108,27 @@ describe('extractCoverageTiers', () => {
     expect(hpTier?.triggerConditions.length ?? 0).toBeGreaterThan(0);
   });
 
+  it('keeps the HP rider inside a sentence that opens with a condition', () => {
+    const tiers = extractCoverageTiers(
+      "If there's a [STR] character in your crew, boosts ATK of [STR] characters by 3x, boosts their HP by 1.2x",
+    );
+
+    expect(tiers[0]).toMatchObject({
+      kind: 'conditional',
+      characterConditions: { types: ['STR'] },
+      atkBoost: 3,
+      hpBoost: 1.2,
+    });
+  });
+
+  it('keeps a "boosts their ATK and HP by" rider', () => {
+    const tiers = extractCoverageTiers(
+      'Boosts ATK of [DEX] characters by 2x, boosts their ATK and HP by 1.2x',
+    );
+
+    expect(tiers[0]).toMatchObject({ characterConditions: { types: ['DEX'] }, hpBoost: 1.2 });
+  });
+
   it('leaves a "boosts their HP" rider alone when no earlier boost names a target', () => {
     expect(extractCoverageTiers('Boosts their HP by 1.2x.')).toEqual([]);
   });
