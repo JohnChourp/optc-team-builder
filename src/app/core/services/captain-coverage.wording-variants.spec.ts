@@ -135,6 +135,27 @@ describe('a tier scoped to "Cost 54 or 20 or less"', () => {
   });
 });
 
+/*
+ * 1amndjntg8d. A self-only owner written before the stat is not a boost the covered crewmate gets,
+ * so it never raises the Captain's multiplier. The "own ATK" case failed before the fix; the
+ * "this character's ATK" case was already right (its clause is uncovered) and guards a regression.
+ */
+describe('Captain Coverage keeps a self-only boost out of the multiplier', () => {
+  it('ignores "own ATK" next to a crew boost', () => {
+    expect(
+      coverageOf('Boosts ATK of Slasher characters by 2x and own ATK by 4x.', { classes: ['Slasher', 'Fighter'] }),
+    ).toEqual({ matches: true, boosts: { hp: 0, atk: 2 } });
+  });
+
+  it('ignores "this character\'s ATK" next to a crew boost', () => {
+    expect(
+      coverageOf("Boosts ATK of Slasher characters by 2x, boosts this character's ATK by 4x", {
+        classes: ['Slasher', 'Fighter'],
+      }),
+    ).toEqual({ matches: true, boosts: { hp: 0, atk: 2 } });
+  });
+});
+
 interface TargetShape {
   captainAbility?: string;
   classes?: string[];

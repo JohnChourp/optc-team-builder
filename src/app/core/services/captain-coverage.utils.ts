@@ -95,6 +95,10 @@ export interface CaptainCoverageBranchOption extends CaptainCoverageBranchText {
 
 const FALLBACK_OTHER_SCOPE_PATTERN = /\ball other (?:characters|units|crewmates)\b/i;
 const SELF_SCOPE_PATTERN = /\b(?:this character|own attacks|their own attacks)\b/i;
+// 1amndjntg8d. "this character's" or "own" before the stat: the stat match starts after it.
+// Twin of the one in captain-boost-grammar.ts; change both together.
+const SELF_ONLY_STAT_OWNER_LEAD_IN_PATTERN =
+  /\b(?:this\s+character['’]s|own)(?:\s+(?:atk|hp)\s+and)?\s*$/i;
 const DOMINANT_TYPE_SCOPE_PATTERN = /\b(?:the\s+)?Dominant Type\b/i;
 const SAME_TYPE_CREW_CONDITION_PATTERN =
   /\b(?:(?:your\s+)?crew\s+has|you\s+have)\s+\d+\s*(?:\+|or\s+more)?\s+characters?\s+(?:of|with)\s+the\s+same\s+Type\b/i;
@@ -1362,7 +1366,10 @@ function extractCaptainBoost(clause: string, stat: 'atk' | 'hp'): number {
   );
 
   return [...clause.matchAll(pattern)].reduce((highest, match) => {
-    if (isSelfOnlyCaptainBoostMatch(match[0])) {
+    if (
+      isSelfOnlyCaptainBoostMatch(match[0]) ||
+      SELF_ONLY_STAT_OWNER_LEAD_IN_PATTERN.test(clause.slice(0, match.index ?? 0))
+    ) {
       return highest;
     }
 

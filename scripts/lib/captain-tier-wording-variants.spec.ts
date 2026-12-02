@@ -157,4 +157,20 @@ describe('captain boost columns read the wording variants of a Captain boost', (
   it('keeps a self-only boost out of the columns', () => {
     expect(boostsOf('Boosts ATK of this character by 2x')).toEqual({ hp: 0, atk: 0 });
   });
+
+  // 1amndjntg8d. The owner written before the stat is self-only too. No shipped Captain uses
+  // "this character's ATK" today; #1229 is the shipped "own ATK" text.
+  it('keeps a "this character\'s ATK" boost out of the columns', () => {
+    expect(boostsOf("Boosts this character's ATK by 2x")).toEqual({ hp: 0, atk: 0 });
+    expect(boostsOf("Boosts this character's ATK and HP by 2x")).toEqual({ hp: 0, atk: 0 });
+    expect(boostsOf("Boosts ATK of Slasher characters by 2x and this character's ATK by 4x")).toEqual({
+      hp: 0,
+      atk: 2,
+    });
+  });
+
+  it('keeps an "own ATK" boost out of the columns (#1229)', () => {
+    expect(boostsOf('Boosts ATK of Powerhouse characters by 2x and own ATK by 2x.')).toEqual({ hp: 0, atk: 2 });
+    expect(boostsOf('Boosts ATK of Powerhouse characters by 2x and own ATK by 4x.')).toEqual({ hp: 0, atk: 2 });
+  });
 });

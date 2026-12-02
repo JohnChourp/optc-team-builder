@@ -117,6 +117,10 @@ const SINGULAR_POSSESSIVE_BOOST_PATTERN =
   /(\bboosts?\s+(?:(?!\bboosts?\b|\bby\b|\bthis\s+character\b)[^.;,])+?\s)character['’]s(\s+(?:ATK|HP|RCV)\b)/gi;
 const MISSING_BY_BOOST_PATTERN =
   /(\bboosts?\s+(?:ATK|HP|RCV)(?:(?:,\s*|\s+and\s+)(?:ATK|HP|RCV))*\s+of\s+(?:(?!\bboosts?\b|\bby\b)[^.;])+?\s+characters)\s+(\d+(?:\.\d+)?x)\b/gi;
+// 1amndjntg8d. "this character's" or "own" right before the stat, optionally before "ATK and"
+// ("... HP by Nx"). Twin of the one in captain-coverage.utils.ts; change both together.
+const SELF_ONLY_STAT_OWNER_LEAD_IN_PATTERN =
+  /\b(?:this\s+character['’]s|own)(?:\s+(?:atk|hp)\s+and)?\s*$/i;
 const SINGULAR_ALL_CHARACTER_PATTERN = /\ball\s+character\b(?!['’])/gi;
 const RCV_THEN_THEIR_STAT_BOOST_PATTERN =
   /\b(boosts?)\s+RCV\s+of\s+((?:(?!\bboosts?\b|\bby\b)[^.;])+?\s+characters)\s+by\s+(\d+(?:\.\d+)?x)\s+and\s+their\s+(ATK|HP)\s+by\b/gi;
@@ -428,7 +432,10 @@ function extractHighestCaptainBoost(
 
   return extractDefaultCaptainBoostClauses(text).reduce((highest, clause) => {
     return [...clause.matchAll(pattern)].reduce((clauseHighest, match) => {
-      if (isSelfOnlyCaptainBoostMatch(match[0], normalizeText)) {
+      if (
+        isSelfOnlyCaptainBoostMatch(match[0], normalizeText) ||
+        isSelfOnlyCaptainBoostLeadIn(clause.slice(0, match.index ?? 0), normalizeText)
+      ) {
         return clauseHighest;
       }
 
@@ -614,4 +621,13 @@ function isSelfOnlyCaptainBoostMatch(
     /\b(?:atk|hp)\b[^,.;]{0,80}\b(?:this character|self)\b/i.test(normalizedText) ||
     /\bown\s+(?:atk|hp)\b/i.test(normalizedText)
   );
+}
+
+// 1amndjntg8d. The stat pattern starts at "ATK"/"HP", so a self-only owner written before the stat
+// ("Boosts this character's ATK by 2x", "... and own ATK by 2x") never reaches the test above.
+function isSelfOnlyCaptainBoostLeadIn(
+  leadIn: string,
+  normalizeText: (text: string) => string,
+): boolean {
+  return SELF_ONLY_STAT_OWNER_LEAD_IN_PATTERN.test(normalizeText(leadIn));
 }
