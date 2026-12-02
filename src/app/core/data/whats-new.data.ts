@@ -53,6 +53,10 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
         en: 'In **Captain Coverage** and on the **Character** screen, a captain that boosts one exact cost besides a range, such as "Cost 54 or 20 or less", gets its tier, and the tier reads "Cost ≤ 20 · or Cost 54".',
         el: 'Στο **Captain Coverage** και στην **οθόνη χαρακτήρα**, ένας captain που ενισχύει ένα συγκεκριμένο κόστος εκτός από ένα εύρος, όπως «Cost 54 or 20 or less», παίρνει το tier του, που γράφει «Κόστος ≤ 20 · ή Κόστος 54».',
       },
+      {
+        en: 'Four captains (Kozuki Sukiyaki, Zoro, Tashigi and Emet) now carry their real ATK and HP boost, so sorting by boost in **Captain Coverage** and the leader boost controls in **Auto Team Builder** place them correctly.',
+        el: 'Τέσσερις captains (Kozuki Sukiyaki, Zoro, Tashigi και Emet) έχουν πλέον το πραγματικό ATK και HP boost τους, οπότε η ταξινόμηση κατά boost στο **Captain Coverage** και οι ρυθμίσεις leader boost στο **Auto Team Builder** τους βάζουν στη σωστή θέση.',
+      },
     ],
   },
   {
