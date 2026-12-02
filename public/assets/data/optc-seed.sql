@@ -115071,9 +115071,9 @@ DROP TABLE IF EXISTS meta;
         1471,
         175,
         0,
+        1.2,
         3.3,
-        2.75,
-        3.025,
+        2.25,
         3,
         30,
         15,
@@ -222186,8 +222186,8 @@ DROP TABLE IF EXISTS meta;
         217,
         0,
         0,
-        0,
-        0,
+        3.25,
+        1.625,
         4,
         19,
         13,
@@ -233128,8 +233128,8 @@ DROP TABLE IF EXISTS meta;
         157,
         0,
         1.2,
-        0,
-        0.6,
+        4,
+        2.6,
         4,
         21,
         15,
@@ -246717,9 +246717,9 @@ DROP TABLE IF EXISTS meta;
         1802,
         225,
         0,
-        1.25,
+        1.5,
         5.5,
-        3.375,
+        3.5,
         5,
         22,
         17,
@@ -258053,4 +258053,4 @@ DROP TABLE IF EXISTS meta;
 
 
     INSERT INTO meta (key, value)
-    VALUES ('manifest', '{"schemaVersion":2,"generatedAt":"2026-11-27T10:53:11.866Z","sourceVersion":"36","sourceRepository":"2Shankz/optc-db.github.io","sourceCommit":"54dcb6a5c8a93856a1189d8719475dd94daf81ba","characterCount":4661,"detailCount":4564,"shipCount":66,"rumbleCount":4642,"availableTypes":["DEX","INT","PSY","QCK","STR"],"availableClasses":["Booster","Cerebral","Driven","Evolver","Fighter","Free Spirit","Powerhouse","Shooter","Slasher","Striker"],"packs":[{"key":"thumbnailsGlo","id":"thumbnails-glo","label":"Global thumbnails","localBasePath":"assets/offline-packs/thumbnails-glo","fileCount":5439,"totalBytes":55351413,"installed":true,"checksum":"df94f79786955eedd082930b70946c4aa0d71e27"},{"key":"thumbnailsJapan","id":"thumbnails-jap","label":"Japan thumbnails","localBasePath":"assets/offline-packs/thumbnails-jap","fileCount":5631,"totalBytes":114595927,"installed":true,"checksum":"dd8283e86a3614e7105a6c59d6d153c189ecab65"},{"key":"shipThumbnails","id":"ship-thumbnails","label":"Ship thumbnails","localBasePath":"assets/offline-packs/ship-thumbnails","fileCount":63,"totalBytes":502890,"installed":true,"checksum":"5f01f0889be3aa7a901634609253bf50146595b1"}]}');
+    VALUES ('manifest', '{"schemaVersion":2,"generatedAt":"2026-12-01T21:16:28.389Z","sourceVersion":"36","sourceRepository":"2Shankz/optc-db.github.io","sourceCommit":"54dcb6a5c8a93856a1189d8719475dd94daf81ba","characterCount":4661,"detailCount":4564,"shipCount":66,"rumbleCount":4642,"availableTypes":["DEX","INT","PSY","QCK","STR"],"availableClasses":["Booster","Cerebral","Driven","Evolver","Fighter","Free Spirit","Powerhouse","Shooter","Slasher","Striker"],"packs":[{"key":"thumbnailsGlo","id":"thumbnails-glo","label":"Global thumbnails","localBasePath":"assets/offline-packs/thumbnails-glo","fileCount":5439,"totalBytes":55351413,"installed":true,"checksum":"df94f79786955eedd082930b70946c4aa0d71e27"},{"key":"thumbnailsJapan","id":"thumbnails-jap","label":"Japan thumbnails","localBasePath":"assets/offline-packs/thumbnails-jap","fileCount":5631,"totalBytes":114595927,"installed":true,"checksum":"dd8283e86a3614e7105a6c59d6d153c189ecab65"},{"key":"shipThumbnails","id":"ship-thumbnails","label":"Ship thumbnails","localBasePath":"assets/offline-packs/ship-thumbnails","fileCount":63,"totalBytes":502890,"installed":true,"checksum":"5f01f0889be3aa7a901634609253bf50146595b1"}]}');

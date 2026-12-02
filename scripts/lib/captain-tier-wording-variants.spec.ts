@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { normalizeCaptainBoostWordingVariants } from '../../src/app/core/grammar/captain-boost-grammar.ts';
+import {
+  normalizeCaptainBoostWordingVariants,
+  resolveCaptainBoosts,
+} from '../../src/app/core/grammar/captain-boost-grammar.ts';
 import { buildCaptainAbilityCoverage } from './captain-ability-coverage.mjs';
+import { normalizeHtmlToText } from './html-text.mjs';
 
 /*
  * 1amndjnqk7g. Captains whose ATK boost is written a way the tier reader did not know got no
@@ -22,6 +26,10 @@ const NAMI_1366 =
   'Boosts RCV of Cerebral characters by 1.5x and their ATK by 1.5x, by 2.75x instead if they have a beneficial orb';
 const SENGOKU_459 =
   'Reduces Special Cooldown of all characters by 2 turns at the start of the fight, boosts ATK of Cost 54 or 20 or less characters by 3x.';
+const TASHIGI_4244 =
+  'Boosts ATK of all characters 4x, boosts HP of all characters by 1.2x, and makes [QCK] orbs beneficial for all characters. Boosts ATK of all characters by an additive 0.1x after each PERFECT in a row, up to 4.5x.';
+const EMET_4493 =
+  "Reduces Special Cooldown of all characters by 2 turns at the start of the fight, boosts ATK of [STR], [INT], Powerhouse and Free Spirit characters by 5.5x, boosts HP of [STR], [INT], Powerhouse and Free Spirit characters by 1.25x, boosts HP of [Egghead Arc] characters 1.5x, increases boost effects of Chain Lock buffs by +0.5x, and increases duration of any Chain Lock buffs applied by specials by 3 turns. If your crew has 4+ [Egghead Arc] characters, reduces damage received by 25%, and [BOMB] and [SUPERBOMB] orbs will deal 90% less damage to the crew. Up to 1 time per adventure, when Monkey D. Luffy uses a special as crewmate, ignores Debuff Protection and delays all enemies by 1 turn, reduces enemies' positive buffs duration by 1 turn, reduces damage received by 100% for 1 turn, reduces any damage received above 1,000 HP by 100% for 1 turn, and activates HP Guard of 100% effect for 1 turn.";
 const BUGGY_DELIVERY_3399 =
   'Reduces Special Cooldown of all characters by 1 turn at the start of the fight, boosts ATK of Cost 50 or 30 or less characters by 3x, boosts their HP by 1.2x and gives chance of duplicating a drop upon completion of the island.';
 
@@ -111,5 +119,42 @@ describe('normalizeCaptainBoostWordingVariants', () => {
       const once = normalizeCaptainBoostWordingVariants(text);
       expect(normalizeCaptainBoostWordingVariants(once)).toBe(once);
     }
+  });
+});
+
+/*
+ * 1amndjnrqtv. The dataset's `captain_*_boost` columns, a Local edit and the Auto Team Builder read
+ * the same wording rule as the tiers. Before it #4044 and #4244 read ATK 0, #2097 read its PERFECT
+ * alternatives as HP 3.3, and #4493 missed its HP 1.5x.
+ */
+function boostsOf(text: string) {
+  const boosts = resolveCaptainBoosts(
+    { captainAbilityVariants: [{ key: 'captain', text }] },
+    normalizeHtmlToText,
+  );
+  return { hp: boosts.captainHpBoost, atk: boosts.captainAtkBoost };
+}
+
+describe('captain boost columns read the wording variants of a Captain boost', () => {
+  it('reads an ATK boost written without "by" (#4044, #4244)', () => {
+    expect(boostsOf(SUKIYAKI_4044)).toEqual({ hp: 0, atk: 3.25 });
+    expect(boostsOf(TASHIGI_4244)).toEqual({ hp: 1.2, atk: 4 });
+  });
+
+  it('gives the PERFECT alternatives to ATK, not to the HP rider before them (#2097)', () => {
+    expect(boostsOf(ZORO_2097)).toEqual({ hp: 1.2, atk: 3.3 });
+  });
+
+  it('reads an HP boost written without "by" (#4493)', () => {
+    expect(boostsOf(EMET_4493)).toEqual({ hp: 1.5, atk: 5.5 });
+  });
+
+  it('reads the possessive wording the same as before (#2001, #2096)', () => {
+    expect(boostsOf(LAW_2001)).toEqual({ hp: 0, atk: 4 });
+    expect(boostsOf(ZORO_2096)).toEqual({ hp: 0, atk: 2.75 });
+  });
+
+  it('keeps a self-only boost out of the columns', () => {
+    expect(boostsOf('Boosts ATK of this character by 2x')).toEqual({ hp: 0, atk: 0 });
   });
 });
