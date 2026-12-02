@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-11-27T10:56:36.218Z",
+  "generatedAt": "2026-12-02T07:40:49.493Z",
   "sourceVersion": "36",
-  "total": 595,
-  "distinctClauses": 110,
+  "total": 594,
+  "distinctClauses": 109,
   "totals": {
     "triggerClauses": 880,
     "teamConditions": 316,
     "clauses": 1196
   },
   "unresolvedShare": {
-    "triggerClause": 0.5989,
+    "triggerClause": 0.5977,
     "teamConditionRawOnly": 0.2152,
-    "overall": 0.4975
+    "overall": 0.4967
   },
   "byKind": {
     "teamConditionRawOnly": 68,
-    "triggerClause": 527
+    "triggerClause": 526
   },
   "items": [
     {
@@ -757,14 +757,6 @@
       "instances": 1,
       "characterIds": [
         1245
-      ]
-    },
-    {
-      "kind": "triggerClause",
-      "clause": "If 5 or more [New Giant Pirate Crew] [Elbaph Arc] [Giant] characters are on the crew] Reduces crew's Special Bind duration by 10 turns",
-      "instances": 1,
-      "characterIds": [
-        4687
       ]
     },
     {
