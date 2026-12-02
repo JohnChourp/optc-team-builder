@@ -3,6 +3,7 @@ import {
   hasCaptainCostOrRarityScope,
   normalizeCaptainBoostWordingVariants,
   readCaptainClauseRanges,
+  resolveTheirStatRiders,
 } from '../../src/app/core/grammar/captain-boost-grammar.ts';
 
 const AUTO_TEAM_BUILDER_TYPES = ['DEX', 'STR', 'QCK', 'PSY', 'INT'];
@@ -252,9 +253,11 @@ function splitCaptainEffectClauses(text) {
     .flatMap((clause) =>
       isConditionalCaptainBoostClause(clause)
         ? [clause]
-        : clause
-            .split(CAPTAIN_EFFECT_CLAUSE_SEPARATOR)
-            .flatMap(expandTrailingCaptainBoostAlternatives),
+        : resolveTheirStatRiders(
+            clause
+              .split(CAPTAIN_EFFECT_CLAUSE_SEPARATOR)
+              .flatMap(expandTrailingCaptainBoostAlternatives),
+          ),
     )
     .map((clause) => clause.trim())
     .filter(Boolean);
@@ -1302,9 +1305,11 @@ function extractEffectClausesFromConditionalSentence(sentence) {
     .replace(/^\s*for\s+\d+\s+turns?\s+/i, '')
     .trim();
 
-  return effectText
-    .split(CAPTAIN_EFFECT_CLAUSE_SEPARATOR)
-    .flatMap(expandTrailingCaptainBoostAlternatives)
+  return resolveTheirStatRiders(
+    effectText
+      .split(CAPTAIN_EFFECT_CLAUSE_SEPARATOR)
+      .flatMap(expandTrailingCaptainBoostAlternatives),
+  )
     .map((clause) => clause.trim())
     .filter(Boolean);
 }

@@ -150,6 +150,48 @@ describe('captain grammar parity over the shipped dataset', () => {
     expect(drifted).toEqual([]);
   });
 
+  it('reads the same baseline HP boost in Captain Coverage as the shipped tiers (1amndjnrqtw)', () => {
+    /*
+     * PR #704 first fixed ", boosts their HP by" only in the build's splitter, and every check
+     * above stayed green while the app still read HP 0 for 25 Captains. Compare the app's live
+     * read with the shipped tier for each one-ability Captain whose baseline tier is scoped by
+     * Type alone, against a target of that Type.
+     */
+    let compared = 0;
+    const drifted = seedCharacters.flatMap(({ record }) => {
+      const entries = record.detail?.captainAbilityCoverage?.entries ?? [];
+      const tier = entries.length === 1 ? entries[0]?.tiers?.[0] : undefined;
+      const conditions = tier?.characterConditions;
+      if (
+        tier?.kind !== 'baseline' ||
+        !tier.hpBoost ||
+        !conditions?.types?.length ||
+        conditions.classes?.length ||
+        conditions.characterTags?.length ||
+        conditions.costRange ||
+        conditions.rarityRange ||
+        conditions.selfOnly
+      ) {
+        return [];
+      }
+
+      compared += 1;
+      const { detail: _detail, detailImageUrl: _detailImageUrl, ...target } = record;
+      const read = resolveCaptainCoverage(record, {
+        ...target,
+        type: conditions.types[0],
+        classes: [],
+        primaryClass: '',
+        secondaryClass: null,
+      }).boosts.hp;
+
+      return read === tier.hpBoost ? [] : [`#${record.id} tier HP ${tier.hpBoost}, app read ${read}`];
+    });
+
+    expect(compared).toBeGreaterThan(100);
+    expect(drifted).toEqual([]);
+  });
+
   it('keeps the case that exposed the old override parser', () => {
     // #1044 Trafalgar Law read ATK 2 on the Local edit path while the dataset shipped 4.
     const law = seedCharacters.find(({ record }) => record.id === 1044);

@@ -305,6 +305,32 @@ export function captainValueInRange(value: number, range: CaptainValueRange | un
  * so both read one wording. `resolveCaptainBoosts` runs it too (1amndjnrqtv), so the dataset's
  * `captain_*_boost` columns, a Local edit and the Auto Team Builder read the same wording.
  */
+const THEIR_STAT_RIDER_PATTERN =
+  /^(?:and\s+)?boosts?\s+their\s+(ATK(?:\s+and\s+HP)?|HP(?:\s+and\s+ATK)?)\s+by\s+(.+)$/i;
+const BOOST_TARGET_PATTERN =
+  /\bboosts?\s+(?:ATK|HP)(?:\s+and\s+(?:ATK|HP))?\s+of\s+(.+?)\s+by\s+\d/i;
+
+/**
+ * 1amndjnrqtw. "Boosts ATK of [INT] characters by 4.25x, boosts their HP by 1.4x": once the text
+ * is split at ", boosts", the rider "boosts their HP by 1.4x" names nobody and every scope check
+ * throws it away. Give it the target of the closest earlier boost among the clauses of one
+ * sentence, so it reads "boosts HP of [INT] characters by 1.4x". A rider with no earlier boost
+ * is left as it is. The build and the app both call this right after their clause split.
+ */
+export function resolveTheirStatRiders(clauses: readonly string[]): string[] {
+  let lastTarget: string | null = null;
+
+  return clauses.map((clause) => {
+    const rider = THEIR_STAT_RIDER_PATTERN.exec(clause.trim());
+    if (rider) {
+      return lastTarget ? `boosts ${rider[1]} of ${lastTarget} by ${rider[2]}` : clause;
+    }
+
+    lastTarget = BOOST_TARGET_PATTERN.exec(clause)?.[1]?.trim() ?? lastTarget;
+    return clause;
+  });
+}
+
 export function normalizeCaptainBoostWordingVariants(text: string): string {
   if (!text) {
     return text;

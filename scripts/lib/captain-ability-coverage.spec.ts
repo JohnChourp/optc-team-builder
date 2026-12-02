@@ -1045,6 +1045,94 @@ describe('extractCoverageTiers', () => {
     });
   });
 
+  it('keeps a ", boosts their HP by" rider on the target of the boost before it (#3101)', () => {
+    const tiers = extractCoverageTiers(
+      'Boosts ATK of [INT] characters by 4.25x at the start of the chain, boosts their HP by 1.4x, reduces Despair duration by 10 turns',
+    );
+
+    expect(tiers).toHaveLength(1);
+    expect(tiers[0]).toMatchObject({
+      kind: 'baseline',
+      characterConditions: { types: ['INT'] },
+      atkBoost: 4.25,
+      hpBoost: 1.4,
+    });
+  });
+
+  it('keeps the HP rider after a split "until … otherwise" boost (#3099)', () => {
+    const tiers = extractCoverageTiers(
+      'Reduces Special Cooldown of all characters by 1 turn at the start of the fight, boosts ATK of [INT] characters by 5x until the first hit other than PERFECT, by 4x otherwise, boosts their HP by 1.3x and reduces Paralysis duration by 5 turns',
+    );
+
+    expect(tiers[0]).toMatchObject({ atkBoost: 5, hpBoost: 1.3 });
+  });
+
+  it('keeps the HP rider for a cost-scoped captain (#3399)', () => {
+    const tiers = extractCoverageTiers(
+      'Reduces Special Cooldown of all characters by 1 turn at the start of the fight, boosts ATK of Cost 50 or 30 or less characters by 3x, boosts their HP by 1.2x',
+    );
+
+    expect(tiers[0]).toMatchObject({
+      characterConditions: { costRange: { max: 30, orValues: [50] } },
+      atkBoost: 3,
+      hpBoost: 1.2,
+    });
+  });
+
+  it('keeps the HP rider on the baseline when an "instead" boost sits between them (#3490)', () => {
+    const tiers = extractCoverageTiers(
+      'Boosts ATK of Driven characters by 3.5x, by 3.75x instead if they have a [STR] orb, boosts their HP by 1.5x and boosts chances of getting [STR] orbs.',
+    );
+
+    expect(tiers[0]).toMatchObject({ kind: 'baseline', atkBoost: 3.5, hpBoost: 1.5 });
+    expect(tiers[1]).toMatchObject({ kind: 'conditional', atkBoost: 3.75 });
+  });
+
+  it('gives the HP rider to the closest boost, not an earlier one (#2657)', () => {
+    const tiers = extractCoverageTiers(
+      'Boosts ATK of [QCK] characters by 2.5x, boosts their HP by 1.2x and boosts ATK of [STR] and [INT] characters by 2x.',
+    );
+
+    expect(tiers[0]).toMatchObject({ characterConditions: { types: ['QCK'] }, hpBoost: 1.2 });
+    expect(tiers[1]).toMatchObject({ characterConditions: { types: ['STR', 'INT'] } });
+    expect(tiers[1].hpBoost).toBeUndefined();
+  });
+
+  it('keeps the condition of an "and boosts their HP by … if" rider (#1431)', () => {
+    const tiers = extractCoverageTiers(
+      "Boosts ATK of all characters by 2x if there's a [STR], [DEX], [QCK], [PSY] and [INT] character in your crew and boosts their HP by 1.2x if there's a Fighter, Slasher, Shooter, Driven, Free Spirit and Powerhouse character in your crew",
+    );
+
+    const hpTier = tiers.find((tier) => tier.hpBoost === 1.2);
+    expect(hpTier).toMatchObject({ kind: 'conditional', characterConditions: { universal: true } });
+    expect(hpTier?.triggerConditions.length ?? 0).toBeGreaterThan(0);
+  });
+
+  it('keeps the HP rider inside a sentence that opens with a condition', () => {
+    const tiers = extractCoverageTiers(
+      "If there's a [STR] character in your crew, boosts ATK of [STR] characters by 3x, boosts their HP by 1.2x",
+    );
+
+    expect(tiers[0]).toMatchObject({
+      kind: 'conditional',
+      characterConditions: { types: ['STR'] },
+      atkBoost: 3,
+      hpBoost: 1.2,
+    });
+  });
+
+  it('keeps a "boosts their ATK and HP by" rider', () => {
+    const tiers = extractCoverageTiers(
+      'Boosts ATK of [DEX] characters by 2x, boosts their ATK and HP by 1.2x',
+    );
+
+    expect(tiers[0]).toMatchObject({ characterConditions: { types: ['DEX'] }, hpBoost: 1.2 });
+  });
+
+  it('leaves a "boosts their HP" rider alone when no earlier boost names a target', () => {
+    expect(extractCoverageTiers('Boosts their HP by 1.2x.')).toEqual([]);
+  });
+
   it('returns empty tiers for empty captain text', () => {
     expect(extractCoverageTiers('')).toEqual([]);
     expect(extractCoverageTiers(null)).toEqual([]);
