@@ -1129,6 +1129,39 @@ describe('extractCoverageTiers', () => {
     expect(tiers[0]).toMatchObject({ characterConditions: { types: ['DEX'] }, hpBoost: 1.2 });
   });
 
+  it('does not let ", and restores … when they are rewinded" gate the HP before it (#4260)', () => {
+    const tiers = extractCoverageTiers(
+      'Reduces Special Cooldown of this character by 4 turns at the start of the fight, boosts ATK of all character by 3.5x, boosts HP of all character by 1.25x, and restores Special Cooldown of all characters by 2 turns when they are rewinded.',
+    );
+
+    expect(tiers).toHaveLength(1);
+    expect(tiers[0]).toMatchObject({ kind: 'baseline', atkBoost: 3.5, hpBoost: 1.25 });
+    expect(tiers[0].triggerConditions).toEqual([]);
+  });
+
+  it('does not let " and restores … when they are rewinded" gate the ATK before it (#3150)', () => {
+    const tiers = extractCoverageTiers(
+      'Boosts ATK of [STR] characters by 3.5x and restores Special Cooldown of all characters by 1 turn when they are rewinded.',
+    );
+
+    expect(tiers).toHaveLength(1);
+    expect(tiers[0]).toMatchObject({
+      kind: 'baseline',
+      characterConditions: { types: ['STR'] },
+      atkBoost: 3.5,
+    });
+  });
+
+  it('keeps an HP boost that a later ", restores … when it is rewinded" used to swallow (#4226)', () => {
+    const tiers = extractCoverageTiers(
+      'Boosts ATK of Shooter and Powerhouse characters by 5x-5.5x based on the timing of the attack of the previous unit in the chain, boosts HP of Shooter and Powerhouse characters by 1.5x, deals 80x the damage taken from enemies in the previous turn in Typeless damage to all enemies at the end of each turn, restores Special Cooldown of this character completely when it is rewinded, removes Burn duration completely.',
+    );
+
+    expect(tiers).toHaveLength(1);
+    expect(tiers[0]).toMatchObject({ kind: 'baseline', atkBoost: 5, hpBoost: 1.5 });
+    expect([...tiers[0].characterConditions.classes].sort()).toEqual(['Powerhouse', 'Shooter']);
+  });
+
   it('leaves a "boosts their HP" rider alone when no earlier boost names a target', () => {
     expect(extractCoverageTiers('Boosts their HP by 1.2x.')).toEqual([]);
   });

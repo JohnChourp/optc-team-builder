@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-02T13:35:19.993Z",
+  "generatedAt": "2026-12-02T15:19:40.048Z",
   "sourceVersion": "36",
-  "total": 596,
-  "distinctClauses": 110,
+  "total": 579,
+  "distinctClauses": 108,
   "totals": {
-    "triggerClauses": 882,
+    "triggerClauses": 865,
     "teamConditions": 316,
-    "clauses": 1198
+    "clauses": 1181
   },
   "unresolvedShare": {
-    "triggerClause": 0.5986,
+    "triggerClause": 0.5908,
     "teamConditionRawOnly": 0.2152,
-    "overall": 0.4975
+    "overall": 0.4903
   },
   "byKind": {
     "teamConditionRawOnly": 68,
-    "triggerClause": 528
+    "triggerClause": 511
   },
   "items": [
     {
@@ -100,18 +100,6 @@
         648,
         649,
         934
-      ]
-    },
-    {
-      "kind": "triggerClause",
-      "clause": "when they are rewinded",
-      "instances": 17,
-      "characterIds": [
-        2690,
-        3060,
-        3060,
-        3060,
-        3115
       ]
     },
     {
@@ -547,6 +535,15 @@
     },
     {
       "kind": "triggerClause",
+      "clause": "if they have a [DEX] [RCV], [TND], [RAINBOW] or [WANO] orb",
+      "instances": 2,
+      "characterIds": [
+        4529,
+        4529
+      ]
+    },
+    {
+      "kind": "triggerClause",
       "clause": "if they have a [DEX] [TND] or [WANO] orb",
       "instances": 2,
       "characterIds": [
@@ -838,22 +835,6 @@
       "instances": 1,
       "characterIds": [
         4336
-      ]
-    },
-    {
-      "kind": "triggerClause",
-      "clause": "if they have a [DEX] [RCV], [TND], [RAINBOW] or [WANO] orb",
-      "instances": 1,
-      "characterIds": [
-        4529
-      ]
-    },
-    {
-      "kind": "triggerClause",
-      "clause": "if they have a [DEX] [RCV], [TND], [RAINBOW] or [WANO] orb, and restores Special Cooldown of all characters by 10 turns when they are rewinded",
-      "instances": 1,
-      "characterIds": [
-        4529
       ]
     },
     {
