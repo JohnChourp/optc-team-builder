@@ -31,6 +31,31 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    version: '0.10.4',
+    date: '2026-12-03',
+    userVisible: true,
+    headline: {
+      en: 'Firetank Pirates - Familial Bonds shows its HP boost, and own-ATK boosts stay out of the crew boost',
+      el: 'Ο Firetank Pirates - Familial Bonds δείχνει το HP boost του, και τα boosts στο δικό του ATK μένουν εκτός του crew boost',
+    },
+    summaryEn:
+      'In **Captain Coverage** and **Auto Team Builder**, Firetank Pirates - Familial Bonds now shows the HP ×1.3 it gives Shooter and Driven characters; the words "but boosts ATK of this character" in its ability had hidden it. A captain\'s boost to its own ATK, written as "this character\'s ATK" or "own ATK", no longer counts as a boost for the whole crew.',
+    summaryEl:
+      'Στο **Captain Coverage** και στο **Auto Team Builder**, ο Firetank Pirates - Familial Bonds δείχνει πλέον το HP ×1.3 που δίνει στους Shooter και Driven χαρακτήρες· το «but boosts ATK of this character» στο ability του το έκρυβε. Ένα boost του captain στο δικό του ATK, γραμμένο ως «this character\'s ATK» ή «own ATK», δεν μετράει πια ως boost για όλη την ομάδα.',
+    added: [],
+    improved: [],
+    fixed: [
+      {
+        en: 'In **Captain Coverage** and **Auto Team Builder**, both versions of Firetank Pirates - Familial Bonds now give Shooter and Driven characters their HP ×1.3 boost.',
+        el: 'Στο **Captain Coverage** και στο **Auto Team Builder**, και οι δύο εκδοχές του Firetank Pirates - Familial Bonds δίνουν πλέον στους Shooter και Driven χαρακτήρες το HP ×1.3 boost τους.',
+      },
+      {
+        en: 'In **Captain Coverage**, a captain that boosts a class and its own ATK more, such as "Slasher characters by 2x and own ATK by 4x", now shows the class boost (×2), not its own (×4).',
+        el: 'Στο **Captain Coverage**, ένας captain που δίνει boost σε μια κλάση και μεγαλύτερο στο δικό του ATK, όπως «Slasher characters by 2x and own ATK by 4x», δείχνει πλέον το boost της κλάσης (×2), όχι το δικό του (×4).',
+      },
+    ],
+  },
+  {
     version: '0.10.3',
     date: '2026-12-02',
     userVisible: true,
