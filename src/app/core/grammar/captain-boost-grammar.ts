@@ -313,6 +313,19 @@ const THEIR_STAT_RIDER_PATTERN =
   /^(?:and\s+)?boosts?\s+their\s+(ATK(?:\s+and\s+HP)?|HP(?:\s+and\s+ATK)?)\s+by\s+(.+)$/i;
 const BOOST_TARGET_PATTERN =
   /\bboosts?\s+(?:ATK|HP)(?:\s+and\s+(?:ATK|HP))?\s+of\s+(.+?)\s+by\s+\d/i;
+const SELF_ONLY_BOOST_TARGET_PATTERN = /^this\s+character$/i;
+const SELF_ONLY_BOOST_THEIR_RIDER_PATTERN =
+  /\bboosts?\s+(?:(?:ATK|HP)(?:\s+and\s+(?:ATK|HP))?\s+of\s+this\s+character|own\s+(?:attack|ATK))\s+by\s+\d+(?:\.\d+)?x(?:\s+instead)?(,\s+their\s+(ATK(?:\s+and\s+HP)?|HP(?:\s+and\s+ATK)?)\s+by\s+(\d+(?:\.\d+)?x))/i;
+
+/**
+ * 1amndjntmpc. Where a Captain's effect text breaks into clauses, for the build (stored tiers) and
+ * the app (Captain Coverage, Auto Team Builder) alike. They kept two copies until 2026-12-03, and
+ * only the app's broke before "but", so they read 5 Captain texts differently. One copy now for
+ * those two. The boost columns keep their own CAPTAIN_EFFECT_CLAUSE_SEPARATOR above (1amndjntmpd
+ * measured that it changes no boost). Global flag: use it with `.split()` only, never `.test()`.
+ */
+export const CAPTAIN_COVERAGE_CLAUSE_SEPARATOR =
+  /,\s+(?=(?:(?:and|but)\s+)?(?:boosts?|reduces?|cuts?|makes?|changes?|increases?|decreases?|adds?|recovers?|heals?|sets?|guarantees?|restores?)\b)|\s+(?:and|but)\s+(?=(?:boosts?|reduces?|cuts?|makes?|changes?|increases?|decreases?|adds?|recovers?|heals?|sets?|guarantees?|restores?)\b)/gi;
 
 /**
  * 1amndjnrqtw. "Boosts ATK of [INT] characters by 4.25x, boosts their HP by 1.4x": once the text
@@ -323,16 +336,45 @@ const BOOST_TARGET_PATTERN =
  */
 export function resolveTheirStatRiders(clauses: readonly string[]): string[] {
   let lastTarget: string | null = null;
+  const resolved: string[] = [];
 
-  return clauses.map((clause) => {
-    const rider = THEIR_STAT_RIDER_PATTERN.exec(clause.trim());
-    if (rider) {
-      return lastTarget ? `boosts ${rider[1]} of ${lastTarget} by ${rider[2]}` : clause;
+  for (const clause of clauses) {
+    for (const part of lastTarget ? splitSelfOnlyBoostTheirRider(clause) : [clause]) {
+      const rider = THEIR_STAT_RIDER_PATTERN.exec(part.trim());
+      if (rider) {
+        resolved.push(lastTarget ? `boosts ${rider[1]} of ${lastTarget} by ${rider[2]}` : part);
+        continue;
+      }
+
+      const target = BOOST_TARGET_PATTERN.exec(part)?.[1]?.trim();
+      // 1amndjntmpc. "this character" is the Captain alone, never whom a later "their" means.
+      if (target && !SELF_ONLY_BOOST_TARGET_PATTERN.test(target)) {
+        lastTarget = target;
+      }
+      resolved.push(part);
     }
+  }
 
-    lastTarget = BOOST_TARGET_PATTERN.exec(clause)?.[1]?.trim() ?? lastTarget;
-    return clause;
-  });
+  return resolved;
+}
+
+/**
+ * 1amndjntmpc. "Boosts ATK of Shooter and Driven characters by 3.75x, but boosts ATK of this
+ * character by 4.5x, their HP by 1.3x" (#3299, #3300): once the text is split at "but", the HP
+ * rider is left inside the Captain's own boost, and the app dropped it with that clause. Split it
+ * off as "boosts their HP by 1.3x", so it takes the target of the closest earlier boost that is
+ * not the Captain alone, which is what the build read before it split at "but". Called only once
+ * such a target exists: with none, the clause stays whole, as it was.
+ */
+function splitSelfOnlyBoostTheirRider(clause: string): string[] {
+  const match = SELF_ONLY_BOOST_THEIR_RIDER_PATTERN.exec(clause);
+  if (!match) {
+    return [clause];
+  }
+
+  const [whole, rider = '', stat, multiplier] = match;
+  const riderStart = match.index + whole.length - rider.length;
+  return [clause.slice(0, riderStart), `boosts their ${stat} by ${multiplier}`];
 }
 
 export function normalizeCaptainBoostWordingVariants(text: string): string {

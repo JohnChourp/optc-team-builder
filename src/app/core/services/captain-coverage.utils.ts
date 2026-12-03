@@ -6,6 +6,7 @@ import {
   type AutoTeamBuilderType,
 } from '../models/auto-team-builder.models';
 import {
+  CAPTAIN_COVERAGE_CLAUSE_SEPARATOR,
   captainValueInRange,
   hasCaptainCostOrRarityScope,
   normalizeCaptainBoostWordingVariants,
@@ -113,8 +114,6 @@ const DEFAULT_CAPTAIN_BRANCH_LABELS = new Set([
   'base captain ability',
   'llb base captain ability',
 ]);
-const CAPTAIN_EFFECT_CLAUSE_SEPARATOR =
-  /,\s+(?=(?:(?:and|but)\s+)?(?:boosts?|reduces?|cuts?|makes?|changes?|increases?|decreases?|adds?|recovers?|heals?|sets?|guarantees?|restores?)\b)|\s+(?:and|but)\s+(?=(?:boosts?|reduces?|cuts?|makes?|changes?|increases?|decreases?|adds?|recovers?|heals?|sets?|guarantees?|restores?)\b)/gi;
 const CONDITIONAL_CAPTAIN_BOOST_PREFIX_PATTERN =
   /^(?:(?:and|or|also|additionally|furthermore|then|otherwise)\b,?\s*)*(?:if|when)\b/i;
 const INLINE_CAPTAIN_BOOST_CONDITION_PATTERN = /\b(?:if|when)\b/i;
@@ -1045,7 +1044,7 @@ function extractDominantTypeCaptainBoostClauses(text: string): string[] {
 
 function extractFallbackOtherCaptainBoostClauses(text: string): string[] {
   return splitCaptainSentences(text.replace(BRANCH_LABEL_PATTERN, '. '))
-    .flatMap((sentence) => sentence.split(CAPTAIN_EFFECT_CLAUSE_SEPARATOR))
+    .flatMap((sentence) => sentence.split(CAPTAIN_COVERAGE_CLAUSE_SEPARATOR))
     .map(stripInlineConditionalBoostRiders)
     .map(stripSelfActivationRider)
     .map(stripBoostInsteadSuffix)
@@ -1115,7 +1114,7 @@ function extractCaptainStartOfFightCooldownTagClauses(text: string): string[] {
           (sentence) =>
             START_OF_FIGHT_EFFECT_PATTERN.test(sentence) && /\bSpecial Cooldown\b/i.test(sentence),
         )
-        .flatMap((sentence) => sentence.split(CAPTAIN_EFFECT_CLAUSE_SEPARATOR))
+        .flatMap((sentence) => sentence.split(CAPTAIN_COVERAGE_CLAUSE_SEPARATOR))
         .map(stripCooldownClausePrefix)
         .filter(isCaptainCooldownTagScopeClause),
     ),
@@ -1175,7 +1174,7 @@ function splitCaptainEffectClauses(text: string): string[] {
         ? [clause]
         : resolveTheirStatRiders(
             clause
-              .split(CAPTAIN_EFFECT_CLAUSE_SEPARATOR)
+              .split(CAPTAIN_COVERAGE_CLAUSE_SEPARATOR)
               .flatMap(expandTrailingCaptainBoostAlternatives),
           ),
     )
@@ -1226,7 +1225,7 @@ function extractEffectClausesFromConditionalSentence(sentence: string): string[]
 
   return resolveTheirStatRiders(
     effectText
-      .split(CAPTAIN_EFFECT_CLAUSE_SEPARATOR)
+      .split(CAPTAIN_COVERAGE_CLAUSE_SEPARATOR)
       .flatMap(expandTrailingCaptainBoostAlternatives),
   )
     .map((clause) => clause.trim())
