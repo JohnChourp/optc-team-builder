@@ -1,5 +1,6 @@
 import { normalizeHtmlToText } from './html-text.mjs';
 import {
+  CAPTAIN_COVERAGE_CLAUSE_SEPARATOR,
   hasCaptainCostOrRarityScope,
   normalizeCaptainBoostWordingVariants,
   readCaptainClauseRanges,
@@ -33,8 +34,6 @@ const DEFAULT_CAPTAIN_BRANCH_LABELS = new Set([
   'base captain ability',
   'llb base captain ability',
 ]);
-const CAPTAIN_EFFECT_CLAUSE_SEPARATOR =
-  /,\s+(?=(?:and\s+)?(?:boosts?|reduces?|cuts?|makes?|changes?|increases?|decreases?|adds?|recovers?|heals?|sets?|guarantees?|restores?)\b)|\s+and\s+(?=(?:boosts?|reduces?|cuts?|makes?|changes?|increases?|decreases?|adds?|recovers?|heals?|sets?|guarantees?|restores?)\b)/gi;
 const SHARED_CAPTAIN_BOOST_MULTIPLIER_PATTERN =
   /\b(boosts?\s+(?:ATK|HP)\s+of\s+)((?:(?!\bby\s+\d).)+?)(\s+and\s+boosts?\s+(?:ATK|HP)\s+of\s+(?:(?!\bby\s+\d).)+?)(\s+by\s+(\d+(?:\.\d+)?)x)\b/gi;
 const CONDITIONAL_CAPTAIN_BOOST_PREFIX_PATTERN =
@@ -255,7 +254,7 @@ function splitCaptainEffectClauses(text) {
         ? [clause]
         : resolveTheirStatRiders(
             clause
-              .split(CAPTAIN_EFFECT_CLAUSE_SEPARATOR)
+              .split(CAPTAIN_COVERAGE_CLAUSE_SEPARATOR)
               .flatMap(expandTrailingCaptainBoostAlternatives),
           ),
     )
@@ -1307,7 +1306,7 @@ function extractEffectClausesFromConditionalSentence(sentence) {
 
   return resolveTheirStatRiders(
     effectText
-      .split(CAPTAIN_EFFECT_CLAUSE_SEPARATOR)
+      .split(CAPTAIN_COVERAGE_CLAUSE_SEPARATOR)
       .flatMap(expandTrailingCaptainBoostAlternatives),
   )
     .map((clause) => clause.trim())

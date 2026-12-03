@@ -313,6 +313,17 @@ const THEIR_STAT_RIDER_PATTERN =
   /^(?:and\s+)?boosts?\s+their\s+(ATK(?:\s+and\s+HP)?|HP(?:\s+and\s+ATK)?)\s+by\s+(.+)$/i;
 const BOOST_TARGET_PATTERN =
   /\bboosts?\s+(?:ATK|HP)(?:\s+and\s+(?:ATK|HP))?\s+of\s+(.+?)\s+by\s+\d/i;
+const SELF_ONLY_BOOST_TARGET_PATTERN = /^this\s+character$/i;
+const SELF_ONLY_BOOST_THEIR_RIDER_PATTERN =
+  /(?<=\bboosts?\s+(?:ATK|HP)(?:\s+and\s+(?:ATK|HP))?\s+of\s+this\s+character\s+by\s+\d+(?:\.\d+)?x),\s+their\s+(ATK(?:\s+and\s+HP)?|HP(?:\s+and\s+ATK)?)\s+by\s+(\d+(?:\.\d+)?x)/i;
+
+/**
+ * 1amndjntmpc. Where a Captain's effect text breaks into clauses, for the build (stored tiers) and
+ * the app (Captain Coverage, Auto Team Builder) alike. They kept two copies until 2026-12-03, and
+ * only the app's broke before "but", so they read 5 Captain texts differently. One copy now.
+ */
+export const CAPTAIN_COVERAGE_CLAUSE_SEPARATOR =
+  /,\s+(?=(?:(?:and|but)\s+)?(?:boosts?|reduces?|cuts?|makes?|changes?|increases?|decreases?|adds?|recovers?|heals?|sets?|guarantees?|restores?)\b)|\s+(?:and|but)\s+(?=(?:boosts?|reduces?|cuts?|makes?|changes?|increases?|decreases?|adds?|recovers?|heals?|sets?|guarantees?|restores?)\b)/gi;
 
 /**
  * 1amndjnrqtw. "Boosts ATK of [INT] characters by 4.25x, boosts their HP by 1.4x": once the text
@@ -324,15 +335,35 @@ const BOOST_TARGET_PATTERN =
 export function resolveTheirStatRiders(clauses: readonly string[]): string[] {
   let lastTarget: string | null = null;
 
-  return clauses.map((clause) => {
+  return clauses.flatMap(splitSelfOnlyBoostTheirRider).map((clause) => {
     const rider = THEIR_STAT_RIDER_PATTERN.exec(clause.trim());
     if (rider) {
       return lastTarget ? `boosts ${rider[1]} of ${lastTarget} by ${rider[2]}` : clause;
     }
 
-    lastTarget = BOOST_TARGET_PATTERN.exec(clause)?.[1]?.trim() ?? lastTarget;
+    const target = BOOST_TARGET_PATTERN.exec(clause)?.[1]?.trim();
+    // 1amndjntmpc. "this character" is the Captain alone, never whom a later "their" means.
+    if (target && !SELF_ONLY_BOOST_TARGET_PATTERN.test(target)) {
+      lastTarget = target;
+    }
     return clause;
   });
+}
+
+/**
+ * 1amndjntmpc. "Boosts ATK of Shooter and Driven characters by 3.75x, but boosts ATK of this
+ * character by 4.5x, their HP by 1.3x" (#3299, #3300): once the text is split at "but", the HP
+ * rider is left inside the Captain's own boost, and the app dropped it with that clause. Split it
+ * off as "boosts their HP by 1.3x", so it takes the target of the closest earlier boost that is
+ * not the Captain alone, which is what the build read before it split at "but".
+ */
+function splitSelfOnlyBoostTheirRider(clause: string): string[] {
+  const match = SELF_ONLY_BOOST_THEIR_RIDER_PATTERN.exec(clause);
+  if (!match) {
+    return [clause];
+  }
+
+  return [clause.slice(0, match.index), `boosts their ${match[1]} by ${match[2]}`];
 }
 
 export function normalizeCaptainBoostWordingVariants(text: string): string {

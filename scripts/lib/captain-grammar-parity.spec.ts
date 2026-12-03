@@ -192,6 +192,68 @@ describe('captain grammar parity over the shipped dataset', () => {
     expect(drifted).toEqual([]);
   });
 
+  it('reads the same baseline HP boost in Captain Coverage as the shipped tiers for Class-scoped Captains (1amndjntmpc)', () => {
+    /*
+     * The Type-only check above missed #3299 and #3300: their "but boosts ATK of this character
+     * by 4.5x, their HP by 1.3x" left the Shooter and Driven HP inside the Captain's own boost,
+     * and the app dropped it while the shipped tier kept it. Compare each one-ability Captain
+     * whose only tier is a baseline scoped by Class alone, against a target of its first Class.
+     * A Captain with more tiers ("Boosted Ability:", #3370) is left out: the app reads its best
+     * tier there, not the first.
+     */
+    let compared = 0;
+    const drifted = seedCharacters.flatMap(({ record }) => {
+      const entries = record.detail?.captainAbilityCoverage?.entries ?? [];
+      const tiers = entries.length === 1 ? (entries[0]?.tiers ?? []) : [];
+      const tier = tiers.length === 1 ? tiers[0] : undefined;
+      const conditions = tier?.characterConditions;
+      if (
+        tier?.kind !== 'baseline' ||
+        !tier.hpBoost ||
+        !conditions?.classes?.length ||
+        conditions.types?.length ||
+        conditions.characterTags?.length ||
+        conditions.costRange ||
+        conditions.rarityRange ||
+        conditions.selfOnly
+      ) {
+        return [];
+      }
+
+      compared += 1;
+      const { detail: _detail, detailImageUrl: _detailImageUrl, ...target } = record;
+      const read = resolveCaptainCoverage(record, {
+        ...target,
+        classes: [conditions.classes[0]],
+        primaryClass: conditions.classes[0],
+        secondaryClass: null,
+      }).boosts.hp;
+
+      return read === tier.hpBoost ? [] : [`#${record.id} tier HP ${tier.hpBoost}, app read ${read}`];
+    });
+
+    expect(compared).toBeGreaterThan(100);
+    expect(drifted).toEqual([]);
+  });
+
+  it('gives "their HP" after a boost of this character to the Class boost before it (1amndjntmpc)', () => {
+    const read = [3299, 3300].map((id) => {
+      const captain = seedCharacters.find(({ record }) => record.id === id)!.record;
+      const { detail: _detail, detailImageUrl: _detailImageUrl, ...target } = captain;
+      return resolveCaptainCoverage(captain, {
+        ...target,
+        classes: ['Shooter'],
+        primaryClass: 'Shooter',
+        secondaryClass: null,
+      }).boosts;
+    });
+
+    expect(read).toEqual([
+      { hp: 1.3, atk: 3.75 },
+      { hp: 1.3, atk: 3.75 },
+    ]);
+  });
+
   it('reads boosts before "restores … when rewinded" in Captain Coverage too (1amndjnrqtx)', () => {
     /*
      * The app keeps its own clause splitter. Without "restores" in it, the trailing rewind
