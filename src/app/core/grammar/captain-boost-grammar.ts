@@ -372,8 +372,9 @@ function splitSelfOnlyBoostTheirRider(clause: string): string[] {
     return [clause];
   }
 
-  const riderStart = (match.index ?? 0) + match[0].length - match[1].length;
-  return [clause.slice(0, riderStart), `boosts their ${match[2]} by ${match[3]}`];
+  const [whole, rider = '', stat, multiplier] = match;
+  const riderStart = match.index + whole.length - rider.length;
+  return [clause.slice(0, riderStart), `boosts their ${stat} by ${multiplier}`];
 }
 
 export function normalizeCaptainBoostWordingVariants(text: string): string {
