@@ -315,12 +315,14 @@ const BOOST_TARGET_PATTERN =
   /\bboosts?\s+(?:ATK|HP)(?:\s+and\s+(?:ATK|HP))?\s+of\s+(.+?)\s+by\s+\d/i;
 const SELF_ONLY_BOOST_TARGET_PATTERN = /^this\s+character$/i;
 const SELF_ONLY_BOOST_THEIR_RIDER_PATTERN =
-  /(?<=\bboosts?\s+(?:ATK|HP)(?:\s+and\s+(?:ATK|HP))?\s+of\s+this\s+character\s+by\s+\d+(?:\.\d+)?x),\s+their\s+(ATK(?:\s+and\s+HP)?|HP(?:\s+and\s+ATK)?)\s+by\s+(\d+(?:\.\d+)?x)/i;
+  /\bboosts?\s+(?:(?:ATK|HP)(?:\s+and\s+(?:ATK|HP))?\s+of\s+this\s+character|own\s+(?:attack|ATK))\s+by\s+\d+(?:\.\d+)?x(?:\s+instead)?(,\s+their\s+(ATK(?:\s+and\s+HP)?|HP(?:\s+and\s+ATK)?)\s+by\s+(\d+(?:\.\d+)?x))/i;
 
 /**
  * 1amndjntmpc. Where a Captain's effect text breaks into clauses, for the build (stored tiers) and
  * the app (Captain Coverage, Auto Team Builder) alike. They kept two copies until 2026-12-03, and
- * only the app's broke before "but", so they read 5 Captain texts differently. One copy now.
+ * only the app's broke before "but", so they read 5 Captain texts differently. One copy now for
+ * those two. The boost columns keep their own CAPTAIN_EFFECT_CLAUSE_SEPARATOR above (1amndjntmpd
+ * measured that it changes no boost). Global flag: use it with `.split()` only, never `.test()`.
  */
 export const CAPTAIN_COVERAGE_CLAUSE_SEPARATOR =
   /,\s+(?=(?:(?:and|but)\s+)?(?:boosts?|reduces?|cuts?|makes?|changes?|increases?|decreases?|adds?|recovers?|heals?|sets?|guarantees?|restores?)\b)|\s+(?:and|but)\s+(?=(?:boosts?|reduces?|cuts?|makes?|changes?|increases?|decreases?|adds?|recovers?|heals?|sets?|guarantees?|restores?)\b)/gi;
@@ -334,20 +336,26 @@ export const CAPTAIN_COVERAGE_CLAUSE_SEPARATOR =
  */
 export function resolveTheirStatRiders(clauses: readonly string[]): string[] {
   let lastTarget: string | null = null;
+  const resolved: string[] = [];
 
-  return clauses.flatMap(splitSelfOnlyBoostTheirRider).map((clause) => {
-    const rider = THEIR_STAT_RIDER_PATTERN.exec(clause.trim());
-    if (rider) {
-      return lastTarget ? `boosts ${rider[1]} of ${lastTarget} by ${rider[2]}` : clause;
-    }
+  for (const clause of clauses) {
+    for (const part of lastTarget ? splitSelfOnlyBoostTheirRider(clause) : [clause]) {
+      const rider = THEIR_STAT_RIDER_PATTERN.exec(part.trim());
+      if (rider) {
+        resolved.push(lastTarget ? `boosts ${rider[1]} of ${lastTarget} by ${rider[2]}` : part);
+        continue;
+      }
 
-    const target = BOOST_TARGET_PATTERN.exec(clause)?.[1]?.trim();
-    // 1amndjntmpc. "this character" is the Captain alone, never whom a later "their" means.
-    if (target && !SELF_ONLY_BOOST_TARGET_PATTERN.test(target)) {
-      lastTarget = target;
+      const target = BOOST_TARGET_PATTERN.exec(part)?.[1]?.trim();
+      // 1amndjntmpc. "this character" is the Captain alone, never whom a later "their" means.
+      if (target && !SELF_ONLY_BOOST_TARGET_PATTERN.test(target)) {
+        lastTarget = target;
+      }
+      resolved.push(part);
     }
-    return clause;
-  });
+  }
+
+  return resolved;
 }
 
 /**
@@ -355,7 +363,8 @@ export function resolveTheirStatRiders(clauses: readonly string[]): string[] {
  * character by 4.5x, their HP by 1.3x" (#3299, #3300): once the text is split at "but", the HP
  * rider is left inside the Captain's own boost, and the app dropped it with that clause. Split it
  * off as "boosts their HP by 1.3x", so it takes the target of the closest earlier boost that is
- * not the Captain alone, which is what the build read before it split at "but".
+ * not the Captain alone, which is what the build read before it split at "but". Called only once
+ * such a target exists: with none, the clause stays whole, as it was.
  */
 function splitSelfOnlyBoostTheirRider(clause: string): string[] {
   const match = SELF_ONLY_BOOST_THEIR_RIDER_PATTERN.exec(clause);
@@ -363,7 +372,8 @@ function splitSelfOnlyBoostTheirRider(clause: string): string[] {
     return [clause];
   }
 
-  return [clause.slice(0, match.index), `boosts their ${match[1]} by ${match[2]}`];
+  const riderStart = (match.index ?? 0) + match[0].length - match[1].length;
+  return [clause.slice(0, riderStart), `boosts their ${match[2]} by ${match[3]}`];
 }
 
 export function normalizeCaptainBoostWordingVariants(text: string): string {
