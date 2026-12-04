@@ -31,6 +31,37 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    version: '0.10.5',
+    date: '2026-12-04',
+    userVisible: true,
+    headline: {
+      en: '4 new characters join the roster',
+      el: '4 νέοι χαρακτήρες μπαίνουν στη λίστα',
+    },
+    summaryEn: 'The nightly check of the game\'s data brought in 4 new characters: Saintess Gunko - Mission-Fulfilling Arrow, Hajrudin & Stansen - Heading to the Underworld to Prevent Tragedy, Goldberg - With His Living Shield and Gerd - Praising Thumbs-Up. They are already everywhere the app lists characters - search, Characters, Captain Coverage, both team builders and the ability filters - with their Captain Ability, special and potentials read and sorted like every other card. Nothing else in the app changed in this release.',
+    summaryEl: 'Ο νυχτερινός έλεγχος των δεδομένων του παιχνιδιού έφερε 4 νέους χαρακτήρες: Saintess Gunko - Mission-Fulfilling Arrow, Hajrudin & Stansen - Heading to the Underworld to Prevent Tragedy, Goldberg - With His Living Shield και Gerd - Praising Thumbs-Up. Βρίσκονται ήδη παντού όπου η εφαρμογή δείχνει χαρακτήρες - στην αναζήτηση, στα Characters, στο Captain Coverage, και στους δύο team builders και στα φίλτρα ικανοτήτων - με το Captain Ability, το special και τα potentials τους διαβασμένα και ταξινομημένα όπως κάθε άλλης κάρτας. Τίποτε άλλο δεν άλλαξε σε αυτή την έκδοση.',
+    added: [
+      {
+        en: 'Saintess Gunko - Mission-Fulfilling Arrow (5-star DEX Striker/Free Spirit), with its Captain Ability, special, sailor ability and potentials read in - so it turns up in the **ability filters** and on **Captain Coverage** the same way every other character does.',
+        el: 'Saintess Gunko - Mission-Fulfilling Arrow (5 αστέρων DEX Striker/Free Spirit), με το Captain Ability, το special, το sailor ability και τα potentials του διαβασμένα - οπότε εμφανίζεται στα **φίλτρα ικανοτήτων** και στο **Captain Coverage** όπως κάθε άλλος χαρακτήρας.',
+      },
+      {
+        en: 'Hajrudin & Stansen - Heading to the Underworld to Prevent Tragedy (6-star PSY,STR Striker/Powerhouse), with its Captain Ability, special, sailor ability and potentials read in - so it turns up in the **ability filters** and on **Captain Coverage** the same way every other character does.',
+        el: 'Hajrudin & Stansen - Heading to the Underworld to Prevent Tragedy (6 αστέρων PSY,STR Striker/Powerhouse), με το Captain Ability, το special, το sailor ability και τα potentials του διαβασμένα - οπότε εμφανίζεται στα **φίλτρα ικανοτήτων** και στο **Captain Coverage** όπως κάθε άλλος χαρακτήρας.',
+      },
+      {
+        en: 'Goldberg - With His Living Shield (5-star STR Striker/Powerhouse), with its Captain Ability, special, sailor ability and potentials read in - so it turns up in the **ability filters** and on **Captain Coverage** the same way every other character does.',
+        el: 'Goldberg - With His Living Shield (5 αστέρων STR Striker/Powerhouse), με το Captain Ability, το special, το sailor ability και τα potentials του διαβασμένα - οπότε εμφανίζεται στα **φίλτρα ικανοτήτων** και στο **Captain Coverage** όπως κάθε άλλος χαρακτήρας.',
+      },
+      {
+        en: 'Gerd - Praising Thumbs-Up (5-star STR Striker/Powerhouse), with its Captain Ability, special, sailor ability and potentials read in - so it turns up in the **ability filters** and on **Captain Coverage** the same way every other character does.',
+        el: 'Gerd - Praising Thumbs-Up (5 αστέρων STR Striker/Powerhouse), με το Captain Ability, το special, το sailor ability και τα potentials του διαβασμένα - οπότε εμφανίζεται στα **φίλτρα ικανοτήτων** και στο **Captain Coverage** όπως κάθε άλλος χαρακτήρας.',
+      },
+    ],
+    improved: [],
+    fixed: [],
+  },
+  {
     version: '0.10.4',
     date: '2026-12-03',
     userVisible: true,

@@ -5,10 +5,10 @@ import {
 } from '../models/optc.models';
 
 /**
- * Verified over all 4661 [@dataset characterRows] rows of public/assets/data/optc-seed.sql:
- * 191 [@dataset charactersWithTwoTypes] characters carry two types
- * (4470 [@dataset charactersWithOneType] carry one) and
- * 4159 [@dataset charactersWithTwoClasses] carry two classes
+ * Verified over all 4665 [@dataset characterRows] rows of public/assets/data/optc-seed.sql:
+ * 192 [@dataset charactersWithTwoTypes] characters carry two types
+ * (4473 [@dataset charactersWithOneType] carry one) and
+ * 4163 [@dataset charactersWithTwoClasses] carry two classes
  * (484 [@dataset charactersWithOneClass] carry one,
  * 18 [@dataset charactersWithNoClasses] carry none). No row carries three of either. `all` across
  * more than this can never match, so the normalizer refuses to represent it.

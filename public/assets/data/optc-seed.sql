@@ -256790,8 +256790,68 @@ DROP TABLE IF EXISTS meta;
       VALUES (4685, '{"characterId":4685,"captainAbility":null,"captainAbilityVariants":[],"captainAbilityCoverage":{"entries":[]},"captainNotes":null,"specialName":"Aloe Aimed at the Children","specialText":"Reduces Paralysis duration by 2 turns, and reduces enemies'' Resilience duration by 2 turns. If your crew has Status ATK Boost when the special is activated, increases boost effects of Status ATK Boost buffs by +0.25x, and delays all enemies by 1 turn; boosts ATK against delayed enemies by 2.5x for 1 turn otherwise. If your crew has 5+ [World Government], [Holy Knights], [Elbaph Arc], [Celestial Dragon] or [Paramythia-type] characters, reduces enemies'' Free Spirit and Striker Resistance by -5% for 1 turn.","specialNotes":null,"superSpecialText":null,"superSpecialCriteriaText":null,"superSpecialNotes":null,"superSpecialCriteria":null,"partyConflictKeys":["saintess gunko","gunko"],"characterTags":["Holy Knights","World Government","Celestial Dragon","Paramythia-type / Devil Fruit User","Elbaph Arc"],"builderAbilities":[{"key":"remove_paralysis","label":"Remove Paralysis","minTurns":2,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"remove_resilience","label":"Remove Resilience","minTurns":2,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"boost_atk","label":"Boost ATK","minTurns":1,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"boost_against_delayed_enemies","label":"Delayed Enemies","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"effect_boost","label":"Effect Boost","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"apply_delay","label":"Delay","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"apply_resistance_reduction","label":"Resistance Reduction","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"crewmate_make_slots_favorable","label":"Make Slots Favorable","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"crewmate_atk_boost_striker","label":"ATK Boost: Striker","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"crewmate_rcv_boost_striker","label":"RCV Boost: Striker","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"crewmate_hp_boost_striker","label":"HP Boost: Striker","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"potential_pinch_healing","label":"Pinch Healing","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_special_double_launch","label":"Special Double Launch","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"support_base_atk_boost","label":"Base ATK Boost","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"supportData","coverageMode":"explicit"},{"key":"support_effect_activation_on_designated_turn","label":"Effect Activation on Designated Turn","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"supportData","coverageMode":"explicit"}],"sailorAbilities":["Boosts base ATK, HP and RCV of Striker characters by 100.. Makes [DEX] orbs beneficial for all characters."],"sailorNotes":null,"potentialAbilities":[{"Name":"No Healing","description":["Reduces No Healing duration by 5 turns"]},{"Name":"Pinch Healing","description":["If HP is below 50% at the start of the turn, recovers 1x this character''s RCV at the end of the turn for each time you hit a PERFECT with this character"]},{"Name":"Double Special Activation","description":["Once per adventure, reduces Special Cooldown of this character completely after the first time this special is used"]}],"supportData":[{"supportedCharactersText":"Striker [Elbaph Arc] characters","levelDescriptions":["Adds 8% of this character''s base ATK to the supported character''s base ATK. <b>[AUTO+]</b> When you reach the 5th stage, activates supported character''s Super Effect. When you reach the final stage, activates supported character''s Special."]}],"swapData":null,"vsSpecial":null,"superType":null,"superTandemData":null,"finalTapData":null,"rushSugoSpecialData":null,"superClass":null,"rumbleData":{"id":4685,"ability":[{"effects":[{"attributes":["HP","SPD"],"effect":"buff","level":5,"targeting":{"targets":["[DEX]","[Holy Knights]"]}},{"amount":3,"effect":"recharge","type":"Special CT","targeting":{"targets":["[Holy Knights]"]},"condition":{"type":"trigger","stat":"receives healing","count":10}},{"attributes":["Special CT"],"effect":"hinderance","amount":3,"targeting":{"targets":["[QCK]"]},"condition":{"type":"trigger","stat":"receives healing","count":10}}]}],"special":[{"cooldown":28,"effects":[{"amount":1.5,"effect":"recharge","type":"RCV","targeting":{"targets":["[DEX]","[Holy Knights]"]}},{"amount":300,"duration":10,"interval":3,"effect":"recharge","type":"fixed","targeting":{"targets":["[DEX]","[Holy Knights]"]}},{"attributes":["Damage Reflect"],"effect":"boon","percentage":30,"amount":0.5,"duration":10,"targeting":{"targets":["[DEX]","[Holy Knights]"],"excludes":["self"]},"condition":{"type":"enemies","composition":true,"count":5,"comparator":"more","targets":["[QCK]"]}},{"attributes":["Damage Reflect"],"effect":"boon","percentage":50,"amount":0.2,"duration":10,"targeting":{"targets":["self"]},"condition":{"type":"enemies","composition":true,"count":5,"comparator":"more","targets":["[QCK]"]}}]}],"resilience":[{"attribute":"Special Bind","chance":60,"type":"debuff"}],"pattern":[{"type":"Normal","action":"attack"},{"level":2,"area":"Medium","action":"heal"},{"type":"Normal","action":"attack"},{"level":2,"area":"Small","action":"heal"}],"target":{"criteria":"near"},"stats":{"rumbleType":"RCV","def":131,"spd":157},"cost":20}}');
 
 
+        INSERT INTO character_evolutions (character_id, evolves_to_json, evolves_from_json)
+        VALUES (
+          4685,
+          '[{"toId":4686,"materials":[{"characterId":null,"token":"4686-skull"},{"characterId":null,"token":"4686-skull"},{"characterId":null,"token":"4686-skull"},{"characterId":null,"token":"4686-skull"},{"characterId":null,"token":"4686-skull"}]}]',
+          '[]'
+        );
+
+
         INSERT INTO character_drops (character_id, sources_json)
         VALUES (4685, '[{"group":"Pirate King Adventure","stage":"Saintess Gunko","dropId":"pka41","slot":"Defeat Level Rewards","global":true}]');
+
+
+      INSERT INTO characters (
+        id, name, is_incomplete, type, primary_class, secondary_class, classes_json, stars, stars_label, cost, combo,
+        min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv, growth,
+        captain_hp_boost, captain_atk_boost, captain_average_boost,
+        max_sockets, special_cooldown_max, special_cooldown_min, region_json, region_release_json,
+        assets_json, search_text, families_json, search_aliases
+      ) VALUES (
+        4686,
+        'Saintess Gunko - Mission-Fulfilling Arrow',
+        0,
+        'DEX',
+        'Striker',
+        'Free Spirit',
+        '["Striker","Free Spirit"]',
+        5,
+        '5+',
+        40,
+        4,
+        1669,
+        804,
+        104,
+        3338,
+        1607,
+        208,
+        0,
+        0,
+        0,
+        0,
+        4,
+        20,
+        14,
+        '{"exactLocal":false,"thumbnailGlobal":true,"thumbnailJapan":true}',
+        '{"availableOnGlobal":null}',
+        '{"exactLocal":null,"thumbnailLocal":null,"thumbnailGlobal":"4/600/4686.png","thumbnailJapan":"4/600/4686.png"}',
+        'saintess gunko - mission-fulfilling arrow dex striker free spirit holy knights world government celestial dragon paramythia-type / devil fruit user elbaph arc',
+        '["Saintess Gunko","St. Gunko"]',
+        ''
+      );
+
+
+      INSERT INTO character_details (character_id, detail_json)
+      VALUES (4686, '{"characterId":4686,"captainAbility":null,"captainAbilityVariants":[],"captainAbilityCoverage":{"entries":[]},"captainNotes":null,"specialName":"Aloe Aimed at the Children","specialText":"Reduces crew''s Paralysis duration by 3 turns, and reduces all enemies'' Resilience duration by 3 turns [If crew has damage dealt to enemies with a specific status effect boost when Special is launched] Allows crew''s damage dealt to enemies with a specific status effect boost to be further increased up to 2 times, further increases crew''s damage dealt to enemies with a specific status effect boost by +0.25, and delays all enemies by 1 turn [Otherwise] Boosts damage dealt to delayed enemies by 2.75x for 1 turn [If 5 or more [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] characters are on the crew] Applies -10% Free Spirit and Striker Resistance to all enemies for 1 turn","specialNotes":null,"superSpecialText":null,"superSpecialCriteriaText":null,"superSpecialNotes":null,"superSpecialCriteria":null,"partyConflictKeys":["saintess gunko","gunko"],"characterTags":["Holy Knights","World Government","Celestial Dragon","Paramythia-type / Devil Fruit User","Elbaph Arc"],"builderAbilities":[{"key":"remove_paralysis","label":"Remove Paralysis","minTurns":3,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"remove_resilience","label":"Remove Resilience","minTurns":3,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"other_damage_boosts","label":"Other Damage Boosts","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"effect_boost","label":"Effect Boost","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"apply_delay","label":"Delay","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"apply_resistance_reduction","label":"Resistance Reduction","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"crewmate_make_slots_favorable","label":"Make Slots Favorable","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"potential_pinch_healing","label":"Pinch Healing","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_special_double_launch","label":"Special Double Launch","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"}],"sailorAbilities":["Boosts Striker characters'' base stats by 100. Makes crew''s [DEX] slots have matching slot effects"],"sailorNotes":null,"potentialAbilities":[{"Name":"No Healing","description":["Reduces No Healing duration by 5 turns"]},{"Name":"Pinch Healing","description":["If HP is below 50% at the start of the turn, recovers 1x this character''s RCV at the end of the turn for each time you hit a PERFECT with this character"]},{"Name":"Double Special Activation","description":["Once per adventure, reduces Special Cooldown of this character completely after the first time this special is used"]}],"supportData":[{"supportedCharactersText":"Striker characters with the following Character Tag: [Elbaph Arc]","levelDescriptions":["Adds 8% of character''s base ATK to supported character''s base ATK [AUTO+] At battle 5, activates supported character''s Super Effect. At final battle, activates supported character''s Special"]}],"swapData":null,"vsSpecial":null,"superType":null,"superTandemData":null,"finalTapData":null,"rushSugoSpecialData":null,"superClass":null,"rumbleData":null}');
+
+
+        INSERT INTO character_evolutions (character_id, evolves_to_json, evolves_from_json)
+        VALUES (
+          4686,
+          '[]',
+          '[4685]'
+        );
 
 
       INSERT INTO characters (
@@ -256840,6 +256900,188 @@ DROP TABLE IF EXISTS meta;
 
         INSERT INTO character_acquisition (character_id, sources_json)
         VALUES (4687, '{"flags":["rr","lrr","pflrr"],"shops":[],"banners":[]}');
+
+
+      INSERT INTO characters (
+        id, name, is_incomplete, type, primary_class, secondary_class, classes_json, stars, stars_label, cost, combo,
+        min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv, growth,
+        captain_hp_boost, captain_atk_boost, captain_average_boost,
+        max_sockets, special_cooldown_max, special_cooldown_min, region_json, region_release_json,
+        assets_json, search_text, families_json, search_aliases
+      ) VALUES (
+        4688,
+        'Hajrudin & Stansen - Heading to the Underworld to Prevent Tragedy',
+        0,
+        'PSY,STR',
+        'Striker',
+        'Powerhouse',
+        '["Striker","Powerhouse"]',
+        6,
+        '6',
+        55,
+        4,
+        2307,
+        993,
+        110,
+        4614,
+        1986,
+        219,
+        0,
+        1.35,
+        4.5,
+        2.925,
+        5,
+        23,
+        18,
+        '{"exactLocal":false,"thumbnailGlobal":true,"thumbnailJapan":true}',
+        '{"availableOnGlobal":false}',
+        '{"exactLocal":null,"thumbnailLocal":null,"thumbnailGlobal":"4/600/4688.png","thumbnailJapan":"4/600/4688.png"}',
+        'hajrudin & stansen - heading to the underworld to prevent tragedy psy,str striker powerhouse new giant pirate crew former / royalty giant elbaph arc',
+        '["Hajrudin","Stansen"]',
+        ''
+      );
+
+
+      INSERT INTO character_details (character_id, detail_json)
+      VALUES (4688, '{"characterId":4688,"captainAbility":"Reduces crew''s Special charge time by 2 turns and Switch Effect by 2 at start of quest, boosts [STR], [PSY], and Striker characters'' ATK by 4.5x, HP by 1.35x, and makes crew''s [TND] slots have matching slot effects [If 4 or more [New Giant Pirate Crew] [Straw Hat Pirates] [Giant] [Royalty] characters are on the crew] Crew cannot be blown away by attack, and boosts Striker characters'' ATK by a further 1.1x","captainAbilityVariants":[{"key":"character1","label":"Captain Ability (Character 1)","text":"Reduces crew''s Special charge time by 2 turns and Switch Effect by 2 at start of quest, boosts [STR], [PSY], and Striker characters'' ATK by 4.5x, HP by 1.35x, and makes crew''s [TND] slots have matching slot effects [If 4 or more [New Giant Pirate Crew] [Straw Hat Pirates] [Giant] [Royalty] characters are on the crew] Crew cannot be blown away by attack, and boosts Striker characters'' ATK by a further 1.1x"},{"key":"character2","label":"Captain Ability (Character 2)","text":"Reduces crew''s Special charge time by 2 turns and Switch Effect by 2 at start of quest, boosts [STR], [PSY], and Striker characters'' ATK by 4.5x, HP by 1.35x, and makes crew''s [STR] slots have matching slot effects [If 4 or more [New Giant Pirate Crew] [Straw Hat Pirates] [Giant] [Royalty] characters are on the crew] Crew cannot be blown away by attack, and boosts Striker characters'' ATK by a further 1.1x"},{"key":"combined","label":"Captain Ability (Combined)","text":"Reduces crew''s Special charge time by 2 turns and Switch Effect by 2 at start of quest, boosts [STR], [PSY], and Striker characters'' ATK by 5.25x, HP by 1.35x, and makes crew''s [STR][TND] slots have matching slot effects [If field has \"Territory: Striker class\"] Boosts [STR] and [PSY] characters'' ATK by a further 1.1x [If 4 or more [New Giant Pirate Crew] [Straw Hat Pirates] [Giant] [Royalty] characters are on the crew] Crew cannot be blown away by attack, and boosts Striker characters'' ATK by a further 1.1x"}],"captainAbilityCoverage":{"entries":[{"key":"character1","label":"Captain Ability (Character 1)","tiers":[{"tier":1,"kind":"baseline","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":["STR","PSY"],"classes":["Striker"],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["boosts [STR], [PSY], and Striker characters'' ATK by 4.5x, HP by 1.35x"],"atkBoost":4.5,"hpBoost":1.35},{"tier":2,"kind":"unconditional-top","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":[],"classes":["Striker"],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["and boosts Striker characters'' ATK by a further 1.1x"],"atkBoost":1.1}]},{"key":"character2","label":"Captain Ability (Character 2)","tiers":[{"tier":1,"kind":"baseline","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":["STR","PSY"],"classes":["Striker"],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["boosts [STR], [PSY], and Striker characters'' ATK by 4.5x, HP by 1.35x"],"atkBoost":4.5,"hpBoost":1.35},{"tier":2,"kind":"unconditional-top","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":[],"classes":["Striker"],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["and boosts Striker characters'' ATK by a further 1.1x"],"atkBoost":1.1}]},{"key":"combined","label":"Captain Ability (Combined)","tiers":[{"tier":1,"kind":"baseline","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":["STR","PSY"],"classes":["Striker"],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["boosts [STR], [PSY], and Striker characters'' ATK by 5.25x, HP by 1.35x"],"atkBoost":5.25,"hpBoost":1.35},{"tier":2,"kind":"unconditional-top","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":["STR","PSY"],"classes":[],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["and makes crew''s [STR][TND] slots have matching slot effects [If field has \"Territory: Striker class\"] Boosts [STR] and [PSY] characters'' ATK by a further 1.1x [If 4 or more [New Giant Pirate Crew] [Straw Hat Pirates] [Giant] [Royalty] characters are on the crew] Crew cannot be blown away by attack"],"atkBoost":1.1},{"tier":3,"kind":"unconditional-top","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":[],"classes":["Striker"],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["and boosts Striker characters'' ATK by a further 1.1x"],"atkBoost":1.1}]}]},"captainNotes":null,"specialName":"Saved Giants","specialText":"Deals 300x character''s ATK in non-type damage to one enemy (ignoring all defensive effects and DEF), reduces crew''s Paralysis/ATK Down duration by 6 turns, and boosts damage dealt to delayed enemies by 3x for 1 turn [If 6 Striker characters are on the crew and crew has ATK Up status when Special is launched] Boosts [STR], [PSY], and Striker characters'' ATK by 4x for 1 turn, and reduces crew''s Special charge time by 2 turns [If 1 ~ 5 Striker characters are on the crew or crew does not have ATK Up status when Special is launched] Boosts [STR], [PSY], and Striker characters'' ATK by 3.5x for 1 turn (effect can be overwritten) [After that] Applies \"Territory: Striker class\" to the field for 1 turn, and becomes \"Hajrudin & Stansen\" for 3 turns","specialNotes":null,"superSpecialText":"Locks crew''s slots for 1 turn, boosts the ATK of the next final tap performed by a [STR], [PSY], or Striker character by 40%, and changes Striker characters to Super Striker","superSpecialCriteriaText":"When character becomes \"Hajrudin & Stansen\" with Super Switch effect and 6 Striker characters are on the crew (can be launched when character is a crewmate)","superSpecialNotes":null,"superSpecialCriteria":{"rawText":"When character becomes \"Hajrudin & Stansen\" with Super Switch effect and 6 Striker characters are on the crew (can be launched when character is a crewmate)","requiresCaptain":false,"excludesSelf":false,"rosterBranches":[],"hasNonRosterBranches":true,"parserStatus":"non_roster_only"},"partyConflictKeys":["hajrudin & stansen","hajrudin","stansen"],"characterTags":["New Giant Pirate Crew","Former / Royalty","Giant","Elbaph Arc"],"builderAbilities":[{"key":"remove_paralysis","label":"Remove Paralysis","minTurns":6,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"remove_atk_down","label":"Remove ATK Down","minTurns":6,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"special_damage","label":"Damage","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"boost_atk","label":"Boost ATK","minTurns":1,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"other_damage_boosts","label":"Other Damage Boosts","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"territory","label":"Territory","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"reduce_switch_effect_use","label":"Reduce Switch Effect (Super Switch Effect Requirement)","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"captainAbility","coverageMode":"explicit"},{"key":"make_slots_favorable","label":"Make Orbs Beneficial","minTurns":null,"isCompleteRemoval":false,"slotTokens":["TND"],"source":"captainAbility","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"make_slots_favorable","label":"Make Orbs Beneficial","minTurns":null,"isCompleteRemoval":false,"slotTokens":["STR"],"source":"captainAbility","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"make_slots_favorable","label":"Make Orbs Beneficial","minTurns":null,"isCompleteRemoval":false,"slotTokens":["STR","TND"],"source":"captainAbility","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"remove_damage_reduction","label":"Remove Damage Reduction","minTurns":3,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"crewmate_recover_special_reverse","label":"Status Effect Recovery: Special Reverse","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"crewmate_make_slots_favorable","label":"Make Slots Favorable","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"potential_pinch_healing","label":"Pinch Healing","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_provoked_atk_boost_received_damage_up_resistance","label":"Provoked ATK Boost/Received Damage Up Resistance","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_super_tandem_boost","label":"Super Tandem Boost","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"}],"sailorAbilities":["Makes [STR], [PSY], and Striker characters'' [TND] slots have matching slot effects, and reduces character''s Special Reverse by 3 turns. If 4 or more [New Giant Pirate Crew] [Straw Hat Pirates] [Giant] [Royalty] characters are on the crew and enemy launches Percent Damage Reduction effect, reduces all enemies'' Percent Damage Reduction duration by 3 turns at start of crew''s next turn (only once per quest)"],"sailorNotes":null,"potentialAbilities":[{"Name":"Pinch Healing","description":["If HP is below 50% at the start of the turn, recovers 2x this character''s RCV at the end of the turn for each time you hit a PERFECT with this character"]},{"Name":"Enrage/Increase Damage Taken","description":["Boosts base ATK by 300 the turn after taking damage and reduces Increase Damage Taken duration by 3 turns"]},{"Name":"Super Tandem Boost","description":["Obtain Super Tandem Boost Lv.5"]}],"supportData":[],"swapData":{"base":"Completely removes character''s Despair/Slot Bind, and changes adjacent slots to [TND]","super":"Completely removes character''s Despair/Slot Bind, changes crew''s slots to [TND], delays all enemies by 1 turn ignoring immunity to Delay, immunity to all status effects, or immunity (excluding certain status effect), and becomes \"Hajrudin & Stansen\" for 3 turns","superTurns":8},"vsSpecial":null,"superType":null,"superTandemData":null,"finalTapData":null,"rushSugoSpecialData":null,"superClass":null,"rumbleData":null}');
+
+
+        INSERT INTO character_acquisition (character_id, sources_json)
+        VALUES (4688, '{"flags":["rr","lrr","tmlrr"],"shops":[],"banners":[]}');
+
+
+        INSERT INTO character_forms (
+          character_id, form_key, name, type, classes_json, combo,
+          min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv
+        ) VALUES (
+          4688,
+          '1',
+          'Hajrudin',
+          'PSY',
+          '["Striker","Powerhouse"]',
+          4,
+          2187,
+          963,
+          90,
+          4374,
+          1926,
+          179
+        );
+
+
+        INSERT INTO character_forms (
+          character_id, form_key, name, type, classes_json, combo,
+          min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv
+        ) VALUES (
+          4688,
+          '2',
+          'Stansen',
+          'STR',
+          '["Striker","Powerhouse"]',
+          4,
+          2202,
+          933,
+          97,
+          4404,
+          1866,
+          194
+        );
+
+
+      INSERT INTO characters (
+        id, name, is_incomplete, type, primary_class, secondary_class, classes_json, stars, stars_label, cost, combo,
+        min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv, growth,
+        captain_hp_boost, captain_atk_boost, captain_average_boost,
+        max_sockets, special_cooldown_max, special_cooldown_min, region_json, region_release_json,
+        assets_json, search_text, families_json, search_aliases
+      ) VALUES (
+        4689,
+        'Goldberg - With His Living Shield',
+        0,
+        'STR',
+        'Striker',
+        'Powerhouse',
+        '["Striker","Powerhouse"]',
+        5,
+        '5',
+        30,
+        4,
+        1710,
+        891,
+        93,
+        3420,
+        1782,
+        186,
+        0,
+        0,
+        0,
+        0,
+        4,
+        19,
+        14,
+        '{"exactLocal":false,"thumbnailGlobal":true,"thumbnailJapan":true}',
+        '{"availableOnGlobal":false}',
+        '{"exactLocal":null,"thumbnailLocal":null,"thumbnailGlobal":"4/600/4689.png","thumbnailJapan":"4/600/4689.png"}',
+        'goldberg - with his living shield str striker powerhouse new giant pirate crew homies giant elbaph arc',
+        '["Goldberg"]',
+        ''
+      );
+
+
+      INSERT INTO character_details (character_id, detail_json)
+      VALUES (4689, '{"characterId":4689,"captainAbility":null,"captainAbilityVariants":[],"captainAbilityCoverage":{"entries":[]},"captainNotes":null,"specialName":"Attack-Blocking Talking Shield","specialText":"Reduces all enemies'' damage nullification duration by 2 turns, and reduces crew''s Special Bind duration by 6 turns [If 4 or more [New Giant Pirate Crew] [Elbaph Arc] [Giant] [Homies] characters are on the crew] Sets the chain multiplier''s minimum value at 2.75 and maximum value at 30.0 for 3 turns [During \"Treasure Map\" when facing [Holy Knights] enemies in the Mid-Boss encounter, if 4 or more [New Giant Pirate Crew] [Giant] characters are on the crew and enemy Percent Damage Reduction status is completely removed after last enemy action when Special is launched] Deals 15,000,000 damage to all enemies (ignoring all defensive effects, DEF, and Non-Normal Attacks Deal 1 Damage effect; if at least 1 enemy is defeated, effect will not trigger enemies'' defeated or interrupting actions)","specialNotes":null,"superSpecialText":null,"superSpecialCriteriaText":null,"superSpecialNotes":null,"superSpecialCriteria":null,"partyConflictKeys":["goldberg"],"characterTags":["New Giant Pirate Crew","Homies","Giant","Elbaph Arc"],"builderAbilities":[{"key":"remove_enemy_damage_nullification","label":"Remove Damage Nullification","minTurns":2,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"remove_special_bind","label":"Remove Special Bind","minTurns":6,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"ignore_normal_attack_only","label":"Ignore Normal Attack Only (NAO)","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"special_damage","label":"Damage","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"crewmate_atk_boost_str","label":"ATK Boost: STR","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"crewmate_atk_boost_striker","label":"ATK Boost: Striker","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"potential_critical_atk","label":"Critical ATK","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_pinch_healing","label":"Pinch Healing","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"support_status_effect_recovery_special_bind","label":"Status Effect Recovery: Special Bind","minTurns":2,"isCompleteRemoval":false,"slotTokens":[],"source":"supportData","coverageMode":"explicit"}],"sailorAbilities":["Boosts [STR] and Striker characters'' base ATK by 100. Tapping on this character with a [TND] slot will apply -5% [STR] and [PSY] Resistance to all enemies for 1 turn"],"sailorNotes":null,"potentialAbilities":[{"Name":"Critical Hit","description":["If you hit a PERFECT with this character, there is a 70% chance to deal 8% of this character''s attack in extra damage"]},{"Name":"Pinch Healing","description":["If HP is below 50% at the start of the turn, recovers 1.5x this character''s RCV at the end of the turn for each time you hit a PERFECT with this character"]}],"supportData":[{"supportedCharactersText":"Striker characters with the following Character Tag: [Giant]","levelDescriptions":["Once per quest, if inflicted with Special Bind status from the enemy, reduces crew''s Special Bind duration by 2 turns at start of crew''s next turn"]}],"swapData":null,"vsSpecial":null,"superType":null,"superTandemData":null,"finalTapData":null,"rushSugoSpecialData":null,"superClass":null,"rumbleData":null}');
+
+
+        INSERT INTO character_acquisition (character_id, sources_json)
+        VALUES (4689, '{"flags":["rr","lrr","tmlrr"],"shops":[],"banners":[]}');
+
+
+      INSERT INTO characters (
+        id, name, is_incomplete, type, primary_class, secondary_class, classes_json, stars, stars_label, cost, combo,
+        min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv, growth,
+        captain_hp_boost, captain_atk_boost, captain_average_boost,
+        max_sockets, special_cooldown_max, special_cooldown_min, region_json, region_release_json,
+        assets_json, search_text, families_json, search_aliases
+      ) VALUES (
+        4690,
+        'Gerd - Praising Thumbs-Up',
+        0,
+        'STR',
+        'Striker',
+        'Powerhouse',
+        '["Striker","Powerhouse"]',
+        5,
+        '5',
+        30,
+        4,
+        1680,
+        846,
+        113,
+        3360,
+        1692,
+        226,
+        0,
+        0,
+        0,
+        0,
+        4,
+        19,
+        14,
+        '{"exactLocal":false,"thumbnailGlobal":true,"thumbnailJapan":true}',
+        '{"availableOnGlobal":false}',
+        '{"exactLocal":null,"thumbnailLocal":null,"thumbnailGlobal":"4/600/4690.png","thumbnailJapan":"4/600/4690.png"}',
+        'gerd - praising thumbs-up str striker powerhouse new giant pirate crew giant elbaph arc',
+        '["Gerd"]',
+        ''
+      );
+
+
+      INSERT INTO character_details (character_id, detail_json)
+      VALUES (4690, '{"characterId":4690,"captainAbility":null,"captainAbilityVariants":[],"captainAbilityCoverage":{"entries":[]},"captainNotes":null,"specialName":"Silent Message for Straw Hat","specialText":"Reduces all enemies'' Resilience duration by 6 turns, and reduces crew''s Burn duration by 6 turns [If 4 or more [New Giant Pirate Crew] [Elbaph Arc] [Giant] characters are on the crew] Boosts the type effects of normal attacks for [STR] and Striker characters by 2.75x for 3 turns [During \"Treasure Map\" when facing [Ancient Giant] enemies in the Mid-Boss encounter, if 4 or more [New Giant Pirate Crew] [Giant] characters are on the crew and enemy Percent Damage Reduction status is completely removed after last enemy action when Special is launched] Deals 15,000,000 damage to all enemies (ignoring all defensive effects, DEF, and Non-Normal Attacks Deal 1 Damage effect; if at least 1 enemy is defeated, effect will not trigger enemies'' defeated or interrupting actions)","specialNotes":null,"superSpecialText":null,"superSpecialCriteriaText":null,"superSpecialNotes":null,"superSpecialCriteria":null,"partyConflictKeys":["gerd"],"characterTags":["New Giant Pirate Crew","Giant","Elbaph Arc"],"builderAbilities":[{"key":"remove_resilience","label":"Remove Resilience","minTurns":6,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"remove_burn","label":"Remove Burn","minTurns":6,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"ignore_normal_attack_only","label":"Ignore Normal Attack Only (NAO)","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"special_damage","label":"Damage","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"boost_type_effects","label":"Boost Type Effects (Color Affinity)","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"crewmate_hp_boost_str","label":"HP Boost: STR","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"crewmate_hp_boost_striker","label":"HP Boost: Striker","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"potential_critical_atk","label":"Critical ATK","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_pinch_healing","label":"Pinch Healing","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"support_status_effect_recovery_burn","label":"Status Effect Recovery: Burn","minTurns":2,"isCompleteRemoval":false,"slotTokens":[],"source":"supportData","coverageMode":"explicit"}],"sailorAbilities":["Boosts [STR] and Striker characters'' base HP by 100. Tapping on this character with a [TND] slot will apply -5% Striker Resistance to all enemies for 1 turn"],"sailorNotes":null,"potentialAbilities":[{"Name":"Critical Hit","description":["If you hit a PERFECT with this character, there is a 70% chance to deal 8% of this character''s attack in extra damage"]},{"Name":"Pinch Healing","description":["If HP is below 50% at the start of the turn, recovers 1.5x this character''s RCV at the end of the turn for each time you hit a PERFECT with this character"]}],"supportData":[{"supportedCharactersText":"Striker characters with the following Character Tag: [Giant]","levelDescriptions":["Once per quest, if inflicted with Burn status from the enemy, reduces crew''s Burn duration by 2 turns at start of crew''s next turn"]}],"swapData":null,"vsSpecial":null,"superType":null,"superTandemData":null,"finalTapData":null,"rushSugoSpecialData":null,"superClass":null,"rumbleData":null}');
+
+
+        INSERT INTO character_acquisition (character_id, sources_json)
+        VALUES (4690, '{"flags":["rr","lrr","tmlrr"],"shops":[],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -258053,4 +258295,4 @@ DROP TABLE IF EXISTS meta;
 
 
     INSERT INTO meta (key, value)
-    VALUES ('manifest', '{"schemaVersion":2,"generatedAt":"2026-12-03T08:05:29.451Z","sourceVersion":"36","sourceRepository":"2Shankz/optc-db.github.io","sourceCommit":"1f28d9828c6355a2215fae69972e9a1d23f78e2c","characterCount":4661,"detailCount":4564,"shipCount":66,"rumbleCount":4643,"availableTypes":["DEX","INT","PSY","QCK","STR"],"availableClasses":["Booster","Cerebral","Driven","Evolver","Fighter","Free Spirit","Powerhouse","Shooter","Slasher","Striker"],"packs":[{"key":"thumbnailsGlo","id":"thumbnails-glo","label":"Global thumbnails","localBasePath":"assets/offline-packs/thumbnails-glo","fileCount":5439,"totalBytes":55351413,"installed":true,"checksum":"df94f79786955eedd082930b70946c4aa0d71e27"},{"key":"thumbnailsJapan","id":"thumbnails-jap","label":"Japan thumbnails","localBasePath":"assets/offline-packs/thumbnails-jap","fileCount":5631,"totalBytes":114595927,"installed":true,"checksum":"dd8283e86a3614e7105a6c59d6d153c189ecab65"},{"key":"shipThumbnails","id":"ship-thumbnails","label":"Ship thumbnails","localBasePath":"assets/offline-packs/ship-thumbnails","fileCount":63,"totalBytes":502890,"installed":true,"checksum":"5f01f0889be3aa7a901634609253bf50146595b1"}]}');
+    VALUES ('manifest', '{"schemaVersion":2,"generatedAt":"2026-12-04T16:25:33.912Z","sourceVersion":"36","sourceRepository":"2Shankz/optc-db.github.io","sourceCommit":"2860055e69e20fb94626e80966525d62bc4203a6","characterCount":4665,"detailCount":4568,"shipCount":66,"rumbleCount":4643,"availableTypes":["DEX","INT","PSY","QCK","STR"],"availableClasses":["Booster","Cerebral","Driven","Evolver","Fighter","Free Spirit","Powerhouse","Shooter","Slasher","Striker"],"packs":[{"key":"thumbnailsGlo","id":"thumbnails-glo","label":"Global thumbnails","localBasePath":"assets/offline-packs/thumbnails-glo","fileCount":5448,"totalBytes":55466205,"installed":true,"checksum":"df94f79786955eedd082930b70946c4aa0d71e27"},{"key":"thumbnailsJapan","id":"thumbnails-jap","label":"Japan thumbnails","localBasePath":"assets/offline-packs/thumbnails-jap","fileCount":5640,"totalBytes":114710941,"installed":true,"checksum":"dd8283e86a3614e7105a6c59d6d153c189ecab65"},{"key":"shipThumbnails","id":"ship-thumbnails","label":"Ship thumbnails","localBasePath":"assets/offline-packs/ship-thumbnails","fileCount":63,"totalBytes":502890,"installed":true,"checksum":"5f01f0889be3aa7a901634609253bf50146595b1"}]}');
