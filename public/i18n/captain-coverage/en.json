@@ -105,6 +105,9 @@
   },
   "loading": "Loading captain data...",
   "results": {
+    "bonusForms": "Bonus as {{forms}}",
+    "combinedForm": "combined form",
+    "classFilter": "Class filter",
     "captainCount": "{{count}} of them are Captains",
     "cost": "Cost: {{cost}}",
     "eyebrow": "Character results",

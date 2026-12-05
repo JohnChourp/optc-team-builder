@@ -283,6 +283,25 @@ These commands cover the script-side import/captain coverage specs and the
 Angular builder-ability parser spec. Use the runtime row in the decision table
 when the change crosses into captain matching services or page behavior.
 
+To check the selected tier on a result card, open Captain Coverage with Nico
+Robin (#3370) as the only leader and find her own card. Tier 1 should show HP
+×1.2 and ATK ×3. Tier 2 should show HP ×1.3 and ATK ×5, including when both
+tiers are selected. Add Usopp (#3371) as Friend Captain. Robin’s card should
+now show HP ×1.44 and ATK ×9 on Tier 1, or HP ×1.69 and ATK ×25 on Tier 2.
+With Bon Clay (#3418) as Captain and Robin as Friend Captain, check Master of
+the Near Sea (#28). This Fighter stays listed on Tier 1 and receives only
+Bon Clay’s HP ×1.2 and ATK ×3. With Robin and Arlong (#65), Luffy & Law
+(#2533) should show HP ×1.2 and ATK ×3 on Tier 1. Only Luffy qualifies, and
+Arlong boosts Slashers. On Tier 2 the card should show HP ×1.3 and ATK ×10.
+For a dual character the card uses one eligible form’s HP and ATK together,
+choosing the highest ATK and then the highest HP on a tie. The page spec also covers Franky (#3372).
+
+On the Ace VS Akainu (#3253) Friend Captain card under Robin, Tier 1 should
+show Ace with HP ×1.56 and ATK ×15. Tier 2 should show Akainu with HP ×1.95
+and ATK ×25. With Caesar Clown (#837) as friend, Zoro & Sanji (#4062) should
+show the combined form and Sanji for Tier 1 (ATK ×3), and Zoro for Tier 2
+(ATK ×10). Selecting the Driven class filter adds a separate Zoro hint.
+
 ### Manual Character Dataset Integrity
 
 Run the focused manual-character script gate before changing the manual overlay,

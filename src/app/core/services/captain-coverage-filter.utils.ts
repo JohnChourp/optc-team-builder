@@ -8,6 +8,7 @@ import {
   type CaptainCoverageTeamCondition,
   type CharacterCaptainAbilityCoverageTier,
   type CharacterDetailRecord,
+  type CharacterForm,
   type CharacterListItem,
 } from '../models/optc.models';
 import {
@@ -48,6 +49,8 @@ export interface CaptainCoverageTargetSummary {
 
 export interface CaptainCoverageFilterTarget {
   character: CharacterListItem;
+  /** Set when the target is one concrete state. Null denotes the combined form. */
+  form?: CharacterForm | null;
   detail?: CharacterDetailRecord | null;
   /**
    * Supplied INSTEAD of `detail` by callers that only have the projection.
@@ -141,6 +144,7 @@ export function resolveCaptainCoverageFilterResult(
     coverageMode,
     includeTeamTagClauses: filterState.requireFullCoverage,
     targetCharacterTags: targetSummary.characterTags,
+    targetForm: target.form,
     scopeCache,
   });
   const matchesCaptainCoverage = filterState.requireCaptainCoverage ? coverage.matches : true;
@@ -401,7 +405,7 @@ export function matchesCaptainCoverageTier(
    * tier AND in the Driven tier, where a union of its classes would have dropped it from the first.
    * Every state keeps the unit's own type; only classes move.
    */
-  return resolveCaptainCoverageClassStates(target).some((state) =>
+  return resolveCaptainCoverageTargetStates(target, 'card').some((state) =>
     // Fallback tier: target matches iff it does NOT satisfy any more-specific subset tier in the
     // same entry. This is the natural complement reading of "all other characters".
     conditions.fallbackOther
@@ -412,18 +416,36 @@ export function matchesCaptainCoverageTier(
   );
 }
 
-/** 869f63gv6. The unit as it is, then as each of its forms - the same unit with that form's classes. */
-function resolveCaptainCoverageClassStates(target: CharacterListItem): CharacterListItem[] {
+/** Tier filters use the card's type. A bonus applied after swapping uses that form's type. */
+export function resolveCaptainCoverageTargetStates(
+  target: CharacterListItem,
+  typeSource: 'card' | 'form',
+): CharacterListItem[] {
+  if (!target.forms?.length) {
+    return [target];
+  }
   return [
-    target,
-    ...(target.forms ?? []).map((form) => ({
-      ...target,
-      classes: [...form.classes],
-      primaryClass: form.classes[0] ?? '',
-      secondaryClass: form.classes[1] ?? null,
-      forms: [],
-    })),
+    projectCaptainCoverageForm(target, null, typeSource),
+    ...target.forms.map((form) => projectCaptainCoverageForm(target, form, typeSource)),
   ];
+}
+
+export function projectCaptainCoverageForm(
+  target: CharacterListItem,
+  form: CharacterForm | null,
+  typeSource: 'card' | 'form',
+): CharacterListItem {
+  if (!form) {
+    return target.forms?.length ? { ...target, forms: [] } : target;
+  }
+  return {
+    ...target,
+    type: typeSource === 'form' ? form.type : target.type,
+    classes: [...form.classes],
+    primaryClass: form.classes[0] ?? '',
+    secondaryClass: form.classes[1] ?? null,
+    forms: [],
+  };
 }
 
 function resolveTargetDetailCharacterTags(target: CharacterListItem): readonly string[] {

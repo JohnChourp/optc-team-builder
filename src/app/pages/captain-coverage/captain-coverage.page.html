@@ -761,6 +761,11 @@
                       <span>HP:{{ formatBoost(card.leaderBoosts.hp) }}</span>
                       <span>ATK:{{ formatBoost(card.leaderBoosts.atk) }}</span>
                     </div>
+                    @if (card.bonusForms && card.bonusForms.length) {
+                      <small data-test="bonus-forms">
+                        {{ t('results.bonusForms', { forms: formatBonusForms(card.bonusForms) }) }}
+                      </small>
+                    }
                   }
 
                   @if (card.matchedAbilityBadges.length) {
@@ -772,6 +777,9 @@
                   }
 
                   <!-- 869f63gv6. Boosted or listed only after a swap into a form: said, never implied. -->
+                  @if (card.formClassMatch && card.bonusForms !== null) {
+                    <small>{{ t('results.classFilter') }}</small>
+                  }
                   <app-form-class-marker [match]="card.formClassMatch" />
                 </div>
               </article>

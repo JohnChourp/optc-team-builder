@@ -16,6 +16,7 @@ import {
 import {
   type CharacterCaptainAbilityVariant,
   type CharacterDetailRecord,
+  type CharacterForm,
   type CharacterListItem,
 } from '../models/optc.models';
 import {
@@ -69,6 +70,8 @@ export interface CaptainBoostScopeSummary {
 }
 
 export interface CaptainCoverageOptions {
+  /** An explicit target state selects its own ability when this card is also the leader. */
+  targetForm?: CharacterForm | null;
   coverageMode?: AutoBuildCaptainAbilityCoverageMode;
   branchMode?: AutoBuildCaptainBranchMode | null;
   targetCharacterTags?: readonly string[];
@@ -245,6 +248,21 @@ export function resolveCaptainCoverage(
   target: CharacterListItem,
   options: CaptainCoverageOptions = {},
 ): CaptainCoverageResult {
+  if (captain.id === target.id && options.targetForm !== undefined) {
+    const variants = captain.detail.captainAbilityVariants;
+    const key = options.targetForm?.key;
+    let ability: string | null = null;
+    if (options.targetForm === null) {
+      ability = resolveDualCombinedCaptainAbilityVariant(variants)?.text ?? null;
+    } else if (key === '1' || key === '2') {
+      const side = key === '1' ? 1 : 2;
+      ability = normalizeHtmlToText(variants.find((variant) => isDualBaseCaptainAbilityVariant(variant, side))?.text);
+    }
+    if (ability) {
+      return resolveCaptainCoverageForText(ability, target, options);
+    }
+  }
+
   const branches = resolveCaptainCoverageBranchTextsForOptions(captain, options);
 
   if (!branches.length) {
@@ -410,6 +428,16 @@ export function resolveCaptainCoverageBranchOptions(
       displayName: resolveCaptainCoverageBranchDisplayName(captain, mode, branch.label),
     };
   });
+}
+
+/** A VS unit has only its two side abilities; a dual unit also has a combined one. */
+export function hasOnlyVsCaptainAbilitySides(character: CharacterDetailRecord): boolean {
+  const variants = character.detail.captainAbilityVariants;
+
+  return (
+    resolveDualBaseCaptainAbilityVariants(variants).length === 2 &&
+    resolveDualCombinedCaptainAbilityVariant(variants) === null
+  );
 }
 
 export function isVsCaptainCoverageBranchCaptain(captain: CharacterDetailRecord): boolean {
