@@ -286,8 +286,11 @@ when the change crosses into captain matching services or page behavior.
 To check the selected tier on a result card, open Captain Coverage with Nico
 Robin (#3370) as the only leader and find her own card. Tier 1 should show HP
 ×1.2 and ATK ×3. Tier 2 should show HP ×1.3 and ATK ×5, including when both
-tiers are selected. The page spec also checks Usopp (#3371), Franky (#3372),
-Bon Clay (#3418) and the Friend Captain multiplier against the shipped data.
+tiers are selected. Add Usopp (#3371) as Friend Captain. Robin’s card should
+now show HP ×1.44 and ATK ×9 on Tier 1, or HP ×1.69 and ATK ×25 on Tier 2.
+With Bon Clay (#3418) as Captain and Robin as Friend Captain, check Master of
+the Near Sea (#28). This Fighter stays listed on Tier 1 and receives only
+Bon Clay’s HP ×1.2 and ATK ×3. The page spec also covers Franky (#3372).
 
 ### Manual Character Dataset Integrity
 

@@ -63,6 +63,7 @@ import {
 import {
   createCaptainCoverageFilterState,
   type CaptainCoverageFilterState,
+  type CaptainCoverageFilterTarget,
   getCaptainCoverageAvailableTierNumbers,
   getCaptainCoverageTiers,
   matchesCaptainCoverageRequiredTiers,
@@ -74,6 +75,7 @@ import {
 } from '../../core/services/captain-team-condition-status.utils';
 import {
   type CharacterBox,
+  type CharacterCaptainAbilityCoverageTier,
   type CharacterDetailRecord,
   type CharacterFacetSelection,
   type CharacterIdOrder,
@@ -1226,10 +1228,11 @@ export class CaptainCoveragePage implements OnInit {
     const charactersById = this.allCharactersById();
     const characterDetailsById = this.allCharacterDetailsById();
     const captainCoverageFilterState = this.captainCoverageFilterState();
-    const selectedBonusTiers = captain && EVENT_TIER_BONUS_CAPTAIN_IDS.has(captain.id)
-      ? getCaptainCoverageTiers(captain)
-          .filter((tier) => captainCoverageFilterState.requiredTiers.includes(tier.tier))
-          .sort((a, b) => b.tier - a.tier)
+    const requiredTiers = captainCoverageFilterState.requiredTiers;
+    const captainBonusTiers = getSelectedEventBonusTiers(captain, requiredTiers);
+    // A tier on an unrelated primary Captain does not select an event tier for the friend.
+    const friendBonusTiers = captainBonusTiers.length && friendCaptain?.id !== captain?.id
+      ? getSelectedEventBonusTiers(friendCaptain, requiredTiers)
       : [];
     const selectedAbilityRequirements = this.selectedAbilityRequirements();
     const captainAbilityRequirements = this.captainAbilityRequirements();
@@ -1262,15 +1265,9 @@ export class CaptainCoveragePage implements OnInit {
             scopeCache,
           )
         : null;
-      const selectedTier = captain && selectedBonusTiers.find(({ tier }) =>
-        matchesCaptainCoverageRequiredTiers(captain, character, [tier], characterDetail?.detail.characterTags),
-      );
-      const captainCoverage = selectedTier && filterResult
-        ? {
-            ...filterResult.coverage,
-            boosts: { hp: selectedTier.hpBoost ?? 0, atk: selectedTier.atkBoost ?? 0 },
-          }
-        : filterResult?.coverage ?? null;
+      const captainCoverage = captain && filterResult
+        ? applySelectedEventBonus(captain, captainBonusTiers, target, filterResult.coverage)
+        : null;
       /*
        * The Friend Captain contributes its own multiplier to the printed number
        * and nothing to list membership - which is why it is absent from the
@@ -1283,12 +1280,17 @@ export class CaptainCoveragePage implements OnInit {
         ? null
         : friendCaptain.id === captain?.id
           ? captainCoverage
-          : resolveCaptainCoverageFilterResult(
+          : applySelectedEventBonus(
               friendCaptain,
+              friendBonusTiers,
               target,
-              captainCoverageFilterState,
-              scopeCache,
-            ).coverage;
+              resolveCaptainCoverageFilterResult(
+                friendCaptain,
+                target,
+                captainCoverageFilterState,
+                scopeCache,
+              ).coverage,
+            );
       const leaderCoverages = [captainCoverage, friendCoverage].filter(
         (coverage): coverage is CaptainCoverageResult => coverage !== null,
       );
@@ -2433,6 +2435,33 @@ export class CaptainCoveragePage implements OnInit {
     private t(key: string, params?: Record<string, string | number>): string {
     return this.i18n.translate(`captain-coverage.${key}`, params);
   }
+}
+
+function getSelectedEventBonusTiers(
+  leader: CharacterDetailRecord | null,
+  requiredTiers: readonly number[],
+): CharacterCaptainAbilityCoverageTier[] {
+  if (!leader || !EVENT_TIER_BONUS_CAPTAIN_IDS.has(leader.id) || !requiredTiers.length) {
+    return [];
+  }
+  return getCaptainCoverageTiers(leader)
+    .filter(({ tier }) => requiredTiers.includes(tier))
+    .sort((a, b) => b.tier - a.tier);
+}
+
+function applySelectedEventBonus(
+  leader: CharacterDetailRecord,
+  selectedTiers: readonly CharacterCaptainAbilityCoverageTier[],
+  target: CaptainCoverageFilterTarget,
+  coverage: CaptainCoverageResult,
+): CaptainCoverageResult {
+  if (!selectedTiers.length) {
+    return coverage;
+  }
+  const tier = selectedTiers.find(({ tier }) =>
+    matchesCaptainCoverageRequiredTiers(leader, target.character, [tier], target.detail?.detail.characterTags),
+  );
+  return { ...coverage, boosts: { hp: tier?.hpBoost ?? 0, atk: tier?.atkBoost ?? 0 } };
 }
 
 function isCaptainCoverageSortMode(

@@ -519,13 +519,7 @@ describe('CaptainCoveragePage', () => {
       captainAbility: 'Boosts ATK of all characters by 2x.',
     });
 
-    const row = new RegExp(
-      `INSERT INTO character_details \\(character_id, detail_json\\)\\s*VALUES \\(\\s*${id},\\s*'((?:[^']|'')*)'`,
-      'u',
-    ).exec(seed);
-    expect(row, `shipped detail for #${id}`).toBeTruthy();
-    const leader = createCharacter({ id });
-    leader.detail = JSON.parse(row![1].replace(/''/gu, "'"));
+    const leader = readShippedCaptain(seed, id);
     const { page } = createPage({
       captains: [leader, friend],
       characters: [leader, friend, target, other],
@@ -549,6 +543,51 @@ describe('CaptainCoveragePage', () => {
     expect(card(other.id)?.leaderBoosts).toEqual({ hp: 1.3, atk: 5 });
     await page.onTierCoverageToggle(1, false);
     expect(card(target.id)?.leaderBoosts).toEqual({ hp: 1.3, atk: 5 });
+  });
+
+  it.each([
+    { captainId: 3370, friendId: 3371, targetClass: 'Free Spirit', hp: 1.44, atk: 9 },
+    { captainId: 3372, friendId: 3418, targetClass: 'Free Spirit', hp: 1.44, atk: 9 },
+    { captainId: 3418, friendId: 3370, targetClass: 'Fighter', hp: 1.2, atk: 3 },
+  ])('applies each selected tier for #$captainId and Friend Captain #$friendId on a $targetClass card', async ({
+    captainId, friendId, targetClass, hp, atk,
+  }) => {
+    const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
+    const captain = readShippedCaptain(seed, captainId);
+    const friend = readShippedCaptain(seed, friendId);
+    const target = createCharacter({ id: 2001, classes: [targetClass] });
+    const { page } = createPage({ captains: [captain, friend], characters: [captain, friend, target] });
+    const boosts = () =>
+      page.visibleResultCards().find((card) => card.character.id === target.id)?.leaderBoosts;
+
+    await page.ngOnInit();
+    await page.setTeamSlotCharacter(0, captain);
+    await page.setTeamSlotCharacter(1, friend);
+    expect(page.showCaptainBoosts()).toBe(false);
+
+    await page.onTierCoverageToggle(1, true);
+    expect(boosts()).toEqual({ hp, atk });
+    await page.onTierCoverageToggle(2, true);
+    expect(boosts()).toEqual({ hp: 1.3 * 1.3, atk: 25 });
+    await page.onTierCoverageToggle(1, false);
+    expect(boosts()).toEqual({ hp: 1.3 * 1.3, atk: 25 });
+  });
+
+  it('keeps an event friend’s usual bonus when the primary Captain has unrelated tiers', async () => {
+    const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
+    const captain = readShippedCaptain(seed, 3); // ATK ×1.5 for everyone.
+    const friend = readShippedCaptain(seed, 3371);
+    const target = createCharacter({ id: 2001, classes: ['Free Spirit'] });
+    const { page } = createPage({ captains: [captain, friend], characters: [captain, friend, target] });
+
+    await page.ngOnInit();
+    await page.setTeamSlotCharacter(0, captain);
+    await page.setTeamSlotCharacter(1, friend);
+    await page.onTierCoverageToggle(1, true);
+
+    const card = page.visibleResultCards().find((entry) => entry.character.id === target.id);
+    expect(page.showCaptainBoosts()).toBe(true);
+    expect(card?.leaderBoosts).toEqual({ hp: 1.3, atk: 7.5 });
   });
 
   it('opens one cost hint at a time and closes it on a second press', async () => {
@@ -4505,6 +4544,17 @@ function createAbilityCatalogItem(
     sampleCharacterIds: matchingCharacterIds.slice(0, 3),
     sampleTexts: [],
   };
+}
+
+function readShippedCaptain(seed: string, id: number): CharacterDetailRecord {
+  const row = new RegExp(
+    `INSERT INTO character_details \\(character_id, detail_json\\)\\s*VALUES \\(\\s*${id},\\s*'((?:[^']|'')*)'`,
+    'u',
+  ).exec(seed);
+  expect(row, `shipped detail for #${id}`).toBeTruthy();
+  const leader = createCharacter({ id });
+  leader.detail = JSON.parse(row![1].replace(/''/gu, "'"));
+  return leader;
 }
 
 function createCharacter(
