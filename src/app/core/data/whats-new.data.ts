@@ -31,6 +31,32 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    version: '0.10.7',
+    date: '2026-12-05',
+    userVisible: true,
+    headline: {
+      en: 'Seven dual Captains get their combined ability on Captain Coverage',
+      el: 'Επτά dual Captains παίρνουν την κοινή τους ικανότητα στο Captain Coverage',
+    },
+    summaryEn:
+      'Seven dual characters mention the VS Gauge in their Captain ability: Nami & Vivi, Crocodile & Mihawk, Burgess & Shiryu, St. Mars & St. Saturn, St. Peter & St. Warcury, Van Ogre & Catarina Devon, and Luffy & Zoro (Captain and His Right-Hand Man). They were treated as VS units, so as Captain they lost their combined ability. On **Captain Coverage**, the **character cards** in the **results list** now count it: with Van Ogre & Catarina Devon as Captain, an [INT] or [QCK] character shows ATK ×5.75 instead of ×5.25. On **Manual Team Builder** and **Auto Team Builder**, the Captain\'s branch choice now also offers **Both** for these seven; they still start on their best single side, so the numbers you saw before stay the same.',
+    summaryEl:
+      'Επτά dual χαρακτήρες αναφέρουν το VS Gauge στο Captain ability τους: Nami & Vivi, Crocodile & Mihawk, Burgess & Shiryu, St. Mars & St. Saturn, St. Peter & St. Warcury, Van Ogre & Catarina Devon και Luffy & Zoro (Captain and His Right-Hand Man). Θεωρούνταν VS, οπότε ως Captain έχαναν την κοινή τους ικανότητα. Στο **Captain Coverage**, οι **κάρτες χαρακτήρων** της **λίστας αποτελεσμάτων** τη μετράνε πλέον: με τους Van Ogre & Catarina Devon ως Captain, ένας [INT] ή [QCK] χαρακτήρας δείχνει ATK ×5.75 αντί για ×5.25. Στο **Manual Team Builder** και στο **Auto Team Builder**, η επιλογή branch του Captain δίνει πλέον και το **Both** για αυτούς τους επτά· ξεκινούν ακόμα από την καλύτερη μονή τους μορφή, οπότε τα νούμερα που έβλεπες μένουν ίδια.',
+    added: [],
+    improved: [
+      {
+        en: 'On **Manual Team Builder** and **Auto Team Builder**, the Captain\'s branch choice offers **Both** for these seven dual Captains, like every other dual Captain.',
+        el: 'Στο **Manual Team Builder** και στο **Auto Team Builder**, η επιλογή branch του Captain δίνει **Both** για αυτούς τους επτά dual Captains, όπως για κάθε άλλο dual Captain.',
+      },
+    ],
+    fixed: [
+      {
+        en: 'On **Captain Coverage**, the **character cards** count the combined Captain ability of these seven dual Captains instead of only their single sides.',
+        el: 'Στο **Captain Coverage**, οι **κάρτες χαρακτήρων** μετράνε την κοινή Captain ικανότητα αυτών των επτά dual Captains αντί μόνο για τις μονές τους μορφές.',
+      },
+    ],
+  },
+  {
     version: '0.10.6',
     date: '2026-12-05',
     userVisible: true,
