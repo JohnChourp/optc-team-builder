@@ -57,6 +57,7 @@ import {
   type AutoBuildLeaderBoostRange,
   type AutoBuildLeaderBoostRanges,
   type AutoBuildCaptainBranchMode,
+  type AutoBuildCaptainBranchSelection,
   type AutoBuildConstraints,
   type AutoTeamBuildExecutionPath,
   type AutoBuildManualSlotRole,
@@ -3411,7 +3412,7 @@ export class AutoTeamBuilderPage implements OnInit, OnDestroy, ViewWillEnter {
           characterTags: (slot.character.detail.characterTags ?? []).filter(
             (tag) => tag.trim().length > 0,
           ),
-          captainBranchLabel: slot.captainBranchSelection?.displayName ?? null,
+          captainBranchLabel: this.resolveResultCaptainBranchLabel(slot.captainBranchSelection),
           explanationSummaryLabel: explanationView.summaryLabel,
           explanationDetailLabels: explanationView.detailLabels,
           crewAbilities: (crewAbilities[index] ?? []).filter(
@@ -9776,11 +9777,28 @@ export class AutoTeamBuilderPage implements OnInit, OnDestroy, ViewWillEnter {
       return null;
     }
 
+    if (mode === 'both') {
+      return this.t('manual.branches.both');
+    }
+
     if (this.isDetailedCharacterRecord(character)) {
       return resolveCaptainCoverageBranchDisplay(character, mode).displayName;
     }
 
     return this.resolveFallbackCaptainBranchDisplayName(mode);
+  }
+
+  /** 1amndjnu14n. A leader on both sides gets a sentence of its own, not "Starts as Both". */
+  private resolveResultCaptainBranchLabel(
+    selection: AutoBuildCaptainBranchSelection | null | undefined,
+  ): string | null {
+    if (!selection) {
+      return null;
+    }
+
+    return selection.mode === 'both'
+      ? this.t('results.branches.usesBoth')
+      : this.t('results.branches.startsAs', { name: selection.displayName });
   }
 
   private resolveManualSlotCharacterBranchMode(

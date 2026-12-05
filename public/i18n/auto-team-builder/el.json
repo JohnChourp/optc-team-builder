@@ -453,7 +453,7 @@
       "addResult": "Add"
     },
     "branches": {
-      "both": "Και οι δύο",
+      "both": "Και οι δύο πλευρές",
       "side": "{{name}}"
     },
     "branchPicker": {
@@ -977,7 +977,8 @@
       "sourceSingle": "Προέκυψε από τον active captain"
     },
     "branches": {
-      "startsAs": "Ξεκινά ως {{name}}"
+      "startsAs": "Ξεκινά ως {{name}}",
+      "usesBoth": "Με τις δύο πλευρές"
     },
     "explanations": {
       "title": "Why picked?",

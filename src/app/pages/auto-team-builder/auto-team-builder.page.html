@@ -4215,9 +4215,7 @@
                         @if (slot.captainBranchLabel) {
                           <div class="chip-row result-branch-row">
                             <small class="coverage-chip reason-chip">
-                              {{
-                                t('results.branches.startsAs', { name: slot.captainBranchLabel })
-                              }}
+                              {{ slot.captainBranchLabel }}
                             </small>
                           </div>
                         }
