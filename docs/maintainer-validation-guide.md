@@ -290,7 +290,11 @@ tiers are selected. Add Usopp (#3371) as Friend Captain. Robin’s card should
 now show HP ×1.44 and ATK ×9 on Tier 1, or HP ×1.69 and ATK ×25 on Tier 2.
 With Bon Clay (#3418) as Captain and Robin as Friend Captain, check Master of
 the Near Sea (#28). This Fighter stays listed on Tier 1 and receives only
-Bon Clay’s HP ×1.2 and ATK ×3. The page spec also covers Franky (#3372).
+Bon Clay’s HP ×1.2 and ATK ×3. With Robin and Arlong (#65), Luffy & Law
+(#2533) should show HP ×1.2 and ATK ×3 on Tier 1. Only Luffy qualifies, and
+Arlong boosts Slashers. On Tier 2 the card should show HP ×1.3 and ATK ×10.
+For a dual character the card uses one eligible form’s HP and ATK together,
+choosing the highest ATK and then the highest HP on a tie. The page spec also covers Franky (#3372).
 
 ### Manual Character Dataset Integrity
 

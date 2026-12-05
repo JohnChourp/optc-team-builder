@@ -401,7 +401,7 @@ export function matchesCaptainCoverageTier(
    * tier AND in the Driven tier, where a union of its classes would have dropped it from the first.
    * Every state keeps the unit's own type; only classes move.
    */
-  return resolveCaptainCoverageClassStates(target).some((state) =>
+  return resolveCaptainCoverageTargetStates(target, 'card').some((state) =>
     // Fallback tier: target matches iff it does NOT satisfy any more-specific subset tier in the
     // same entry. This is the natural complement reading of "all other characters".
     conditions.fallbackOther
@@ -412,12 +412,19 @@ export function matchesCaptainCoverageTier(
   );
 }
 
-/** 869f63gv6. The unit as it is, then as each of its forms - the same unit with that form's classes. */
-function resolveCaptainCoverageClassStates(target: CharacterListItem): CharacterListItem[] {
+/** Tier filters use the card's type. A bonus applied after swapping uses that form's type. */
+export function resolveCaptainCoverageTargetStates(
+  target: CharacterListItem,
+  typeSource: 'card' | 'form',
+): CharacterListItem[] {
+  if (!target.forms?.length) {
+    return [target];
+  }
   return [
-    target,
-    ...(target.forms ?? []).map((form) => ({
+    { ...target, forms: [] },
+    ...target.forms.map((form) => ({
       ...target,
+      type: typeSource === 'form' ? form.type : target.type,
       classes: [...form.classes],
       primaryClass: form.classes[0] ?? '',
       secondaryClass: form.classes[1] ?? null,

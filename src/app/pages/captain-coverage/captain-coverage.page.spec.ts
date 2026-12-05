@@ -573,6 +573,44 @@ describe('CaptainCoveragePage', () => {
     expect(boosts()).toEqual({ hp: 1.3 * 1.3, atk: 25 });
   });
 
+  it.each([
+    { friendAbility: 'Arlong', tier1Atk: 3, tier2Atk: 10, tier1Hp: 1.2, tier2Hp: 1.3 },
+    { friendAbility: 'Boosts ATK of [QCK] characters by 4x.', tier1Atk: 3, tier2Atk: 20, tier1Hp: 1.2, tier2Hp: 1.3 },
+    { friendAbility: 'Boosts ATK of Fighter characters by 2x.', tier1Atk: 6, tier2Atk: 10, tier1Hp: 1.2, tier2Hp: 1.3 },
+    {
+      friendAbility: 'Boosts ATK of Slasher characters by 2x. Boosts HP of Free Spirit characters by 2x.',
+      tier1Atk: 3, tier2Atk: 10, tier1Hp: 2.4, tier2Hp: 1.3,
+    },
+    { friendAbility: 'Boosts HP of Free Spirit characters by 2x.', tier1Atk: 3, tier2Atk: 5, tier1Hp: 2.4, tier2Hp: 2.6 },
+  ])('combines bonuses on the same form of Luffy & Law with $friendAbility', async ({
+    friendAbility, tier1Atk, tier2Atk, tier1Hp, tier2Hp,
+  }) => {
+    const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
+    const robin = readShippedCaptain(seed, 3370);
+    const friend = friendAbility === 'Arlong'
+      ? readShippedCaptain(seed, 65)
+      : createCharacter({ id: 2003, captainAbility: friendAbility });
+    const target = createCharacter({ id: 2533, type: 'DEX,QCK', classes: ['Fighter', 'Slasher'] });
+    target.forms = [
+      { key: '1', name: 'Monkey D. Luffy', type: 'DEX', classes: ['Fighter', 'Free Spirit'], combo: 4, stats: target.stats },
+      { key: '2', name: 'Trafalgar Law', type: 'QCK', classes: ['Slasher', 'Cerebral'], combo: 4, stats: target.stats },
+    ];
+    const { page } = createPage({ captains: [robin, friend], characters: [robin, friend, target] });
+    const boosts = () =>
+      page.visibleResultCards().find((card) => card.character.id === target.id)?.leaderBoosts;
+
+    await page.ngOnInit();
+    await page.setTeamSlotCharacter(0, robin);
+    await page.setTeamSlotCharacter(1, friend);
+    await page.onTierCoverageToggle(1, true);
+    expect(boosts()).toEqual({ hp: tier1Hp, atk: tier1Atk });
+
+    await page.onTierCoverageToggle(2, true);
+    expect(boosts()).toEqual({ hp: tier2Hp, atk: tier2Atk });
+    await page.onTierCoverageToggle(1, false);
+    expect(boosts()).toEqual({ hp: tier2Hp, atk: tier2Atk });
+  });
+
   it('keeps an event friend’s usual bonus when the primary Captain has unrelated tiers', async () => {
     const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
     const captain = readShippedCaptain(seed, 3); // ATK ×1.5 for everyone.

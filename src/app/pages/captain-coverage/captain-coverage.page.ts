@@ -68,6 +68,7 @@ import {
   getCaptainCoverageTiers,
   matchesCaptainCoverageRequiredTiers,
   resolveCaptainCoverageFilterResult,
+  resolveCaptainCoverageTargetStates,
 } from '../../core/services/captain-coverage-filter.utils';
 import {
   resolveCaptainTeamConditionStatus,
@@ -1240,6 +1241,9 @@ export class CaptainCoveragePage implements OnInit {
     const allowedCaptainIdSet = this.allowedCaptainIdSet();
     const selectedConflictKeys = this.resolveSelectedTeamConflictKeys();
     const scopeCache = createCaptainBoostScopeCache();
+    const resolveFriendCoverage = (target: CaptainCoverageFilterTarget) => friendCaptain
+      ? resolveCaptainCoverageFilterResult(friendCaptain, target, captainCoverageFilterState, scopeCache).coverage
+      : null;
     const classFacet = this.classFacet();
     const cards: CaptainCoverageCardView[] = [];
 
@@ -1265,35 +1269,34 @@ export class CaptainCoveragePage implements OnInit {
             scopeCache,
           )
         : null;
-      const captainCoverage = captain && filterResult
-        ? applySelectedEventBonus(captain, captainBonusTiers, target, filterResult.coverage)
-        : null;
-      /*
-       * The Friend Captain contributes its own multiplier to the printed number
-       * and nothing to list membership - which is why it is absent from the
-       * pass entirely and appears only here.
-       *
-       * When both seats hold the same character - legal in this game - the
-       * coverage result is identical, so it is computed once and folded twice.
-       */
-      const friendCoverage = !friendCaptain
-        ? null
-        : friendCaptain.id === captain?.id
-          ? captainCoverage
-          : applySelectedEventBonus(
-              friendCaptain,
-              friendBonusTiers,
-              target,
-              resolveCaptainCoverageFilterResult(
-                friendCaptain,
-                target,
-                captainCoverageFilterState,
-                scopeCache,
-              ).coverage,
-            );
+      const captainCoverage = filterResult?.coverage ?? null;
+      const friendCoverage = friendCaptain?.id === captain?.id
+        ? captainCoverage
+        : resolveFriendCoverage(target);
+      // The unfiltered coverage retains the chips that identify classes available after a swap.
       const leaderCoverages = [captainCoverage, friendCoverage].filter(
         (coverage): coverage is CaptainCoverageResult => coverage !== null,
       );
+      let leaderBoosts: CaptainCoverageBoosts | null;
+      if (captain && captainBonusTiers.length) {
+        leaderBoosts = resolveSelectedEventCardBoosts(captain, captainBonusTiers, target, (state, primary) => {
+          if (!friendCaptain) {
+            return null;
+          }
+          if (friendCaptain.id === captain.id) {
+            return primary;
+          }
+          if (friendBonusTiers.length) {
+            return selectedEventBonus(friendCaptain, friendBonusTiers, state);
+          }
+          const coverage = state.character === character ? friendCoverage : resolveFriendCoverage(state);
+          return coverage?.boosts ?? null;
+        });
+      } else {
+        leaderBoosts = leaderCoverages.length
+          ? combineLeaderCaptainCoverageBoosts(leaderCoverages.map((coverage) => coverage.boosts))
+          : null;
+      }
       const detailAbilities = characterDetail?.detail.builderAbilities ?? [];
       const abilities = detailAbilities.filter((ability) => ability.source !== 'captainAbility');
       const captainAbilities = detailAbilities.filter(
@@ -1306,11 +1309,7 @@ export class CaptainCoveragePage implements OnInit {
       cards.push({
         character,
         coverage: filterResult?.coverage ?? null,
-        leaderBoosts: leaderCoverages.length
-          ? combineLeaderCaptainCoverageBoosts(
-              leaderCoverages.map((coverage) => coverage.boosts),
-            )
-          : null,
+        leaderBoosts,
         // Raw verdict, not the filter's `matches`: coverage no longer gates the
         // list, so the only honest source for the badge is the coverage result.
         captainBoosted: captain ? (filterResult?.coverage.matches ?? false) : null,
@@ -2449,19 +2448,39 @@ function getSelectedEventBonusTiers(
     .sort((a, b) => b.tier - a.tier);
 }
 
-function applySelectedEventBonus(
+function selectedEventBonus(
   leader: CharacterDetailRecord,
   selectedTiers: readonly CharacterCaptainAbilityCoverageTier[],
   target: CaptainCoverageFilterTarget,
-  coverage: CaptainCoverageResult,
-): CaptainCoverageResult {
-  if (!selectedTiers.length) {
-    return coverage;
-  }
+): CaptainCoverageBoosts | null {
   const tier = selectedTiers.find(({ tier }) =>
     matchesCaptainCoverageRequiredTiers(leader, target.character, [tier], target.detail?.detail.characterTags),
   );
-  return { ...coverage, boosts: { hp: tier?.hpBoost ?? 0, atk: tier?.atkBoost ?? 0 } };
+  return tier ? { hp: tier.hpBoost ?? 0, atk: tier.atkBoost ?? 0 } : null;
+}
+
+function resolveSelectedEventCardBoosts(
+  captain: CharacterDetailRecord,
+  selectedTiers: readonly CharacterCaptainAbilityCoverageTier[],
+  target: CaptainCoverageFilterTarget,
+  friendBonusFor: (state: CaptainCoverageFilterTarget, primary: CaptainCoverageBoosts) => CaptainCoverageBoosts | null,
+): CaptainCoverageBoosts {
+  let best: CaptainCoverageBoosts | null = null;
+  for (const character of resolveCaptainCoverageTargetStates(target.character, 'form')) {
+    const state = { ...target, character };
+    const primary = selectedEventBonus(captain, selectedTiers, state);
+    if (!primary) {
+      continue;
+    }
+
+    const friend = friendBonusFor(state, primary);
+    const total = friend ? combineLeaderCaptainCoverageBoosts([primary, friend]) : primary;
+    // The card has one pair of numbers. Keep the HP that goes with its strongest attainable ATK.
+    if (!best || total.atk > best.atk || (total.atk === best.atk && total.hp > best.hp)) {
+      best = total;
+    }
+  }
+  return best ?? { hp: 0, atk: 0 };
 }
 
 function isCaptainCoverageSortMode(
