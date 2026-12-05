@@ -763,7 +763,12 @@ function shouldUseAlternativeCaptainCoverageBranches(
   captain: CharacterDetailRecord,
   branches: readonly CaptainCoverageBranchText[],
 ): boolean {
-  if (branches.length < 2) {
+  // A dual unit with a combined ability is never VS, even when its text mentions the VS Gauge
+  // (1amndjnu100: 4507, 4550, 4551, 4576, 4577, 4597, 4631).
+  if (
+    branches.length < 2 ||
+    resolveDualCombinedCaptainAbilityVariant(captain.detail.captainAbilityVariants)
+  ) {
     return false;
   }
 
