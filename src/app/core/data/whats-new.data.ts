@@ -31,6 +31,31 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    version: '0.10.6',
+    date: '2026-12-05',
+    userVisible: true,
+    headline: {
+      en: 'Captain Coverage shows the bonus of the tier you pick for Robin, Usopp, Franky and Bon Clay',
+      el: 'Το Captain Coverage δείχνει το μπόνους του tier που διαλέγεις για Robin, Usopp, Franky και Bon Clay',
+    },
+    summaryEn:
+      'On **Captain Coverage**, the HP and ATK on the **character cards** in the **results list** now follow the tier you select for Nico Robin, Usopp, Franky and Bon Clay. Tier 1 shows their normal bonus (HP ×1.2, ATK ×3) and Tier 2 their Boosted Ability (HP ×1.3, ATK ×5); before, the cards always showed the Boosted Ability. With a Friend Captain, each leader adds only what the same form of the character can earn, and a dual or VS card names the form that earns the numbers shown.',
+    summaryEl:
+      'Στο **Captain Coverage**, το HP και το ATK στις **κάρτες χαρακτήρων** της **λίστας αποτελεσμάτων** ακολουθούν πλέον το tier που διαλέγεις για τους Nico Robin, Usopp, Franky και Bon Clay. Το Tier 1 δείχνει το κανονικό τους μπόνους (HP ×1.2, ATK ×3) και το Tier 2 το Boosted Ability (HP ×1.3, ATK ×5)· πριν, οι κάρτες έδειχναν πάντα το Boosted Ability. Με Friend Captain, κάθε leader προσθέτει μόνο ό,τι μπορεί να πάρει η ίδια μορφή του χαρακτήρα, και μια dual ή VS κάρτα γράφει ποια μορφή παίρνει τα νούμερα που φαίνονται.',
+    added: [],
+    improved: [],
+    fixed: [
+      {
+        en: 'On **Captain Coverage**, the **character cards** show HP ×1.2 and ATK ×3 when Tier 1 is selected for Nico Robin, Usopp, Franky or Bon Clay, instead of the Boosted Ability\'s HP ×1.3 and ATK ×5.',
+        el: 'Στο **Captain Coverage**, οι **κάρτες χαρακτήρων** δείχνουν HP ×1.2 και ATK ×3 όταν είναι επιλεγμένο το Tier 1 για Nico Robin, Usopp, Franky ή Bon Clay, αντί για το HP ×1.3 και ATK ×5 του Boosted Ability.',
+      },
+      {
+        en: 'On **Captain Coverage**, with one of these four as Captain and a **Friend Captain**, a dual or VS card no longer multiplies bonuses that two different forms earn, and names the form that earns the HP and ATK shown.',
+        el: 'Στο **Captain Coverage**, με έναν από αυτούς τους τέσσερις ως Captain και έναν **Friend Captain**, μια dual ή VS κάρτα δεν πολλαπλασιάζει πια μπόνους που παίρνουν δύο διαφορετικές μορφές, και γράφει ποια μορφή παίρνει το HP και το ATK που φαίνονται.',
+      },
+    ],
+  },
+  {
     version: '0.10.5',
     date: '2026-12-04',
     userVisible: true,
