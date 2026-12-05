@@ -7,6 +7,7 @@ import { type CharacterDetailRecord, type CharacterListItem } from '../models/op
 import {
   hasOnlyVsCaptainAbilitySides,
   isVsCaptainCoverageBranchCaptain,
+  prefersCaptainCoverageSideByDefault,
   resolveCaptainCoverage,
   resolveCaptainCoverageBranchOptions,
 } from './captain-coverage.utils';
@@ -90,6 +91,8 @@ describe('dual units whose Captain ability mentions the VS Gauge (1amndjnu100)',
 
     expect(hasOnlyVsCaptainAbilitySides(captain)).toBe(false);
     expect(isVsCaptainCoverageBranchCaptain(captain)).toBe(false);
+    // The builders still start it on its best side, as before the fix.
+    expect(prefersCaptainCoverageSideByDefault(captain)).toBe(true);
   });
 
   it('gives Van Ogre & Catarina Devon (#4597) as Captain its combined ATK on an [INT] unit', () => {
@@ -101,5 +104,15 @@ describe('dual units whose Captain ability mentions the VS Gauge (1amndjnu100)',
 
     // Sides: 5x and 5.25x at best. Combined: 5.75x after the 3rd PERFECT in a row.
     expect(coverage.boosts.atk).toBe(5.75);
+  });
+
+  it("keeps the builders' number for #4597 with no side chosen (best side, 5.25x)", () => {
+    const captain = shippedCaptain(4597, details.get(4597)!);
+
+    const coverage = resolveCaptainCoverage(captain, target('INT', ['Fighter']), {
+      coverageMode: 'fullAbilityCoverage',
+    });
+
+    expect(coverage.boosts.atk).toBe(5.25);
   });
 });

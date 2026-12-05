@@ -58,6 +58,7 @@ import {
 } from '../../core/services/captain-team-condition-status.utils';
 import {
   isVsCaptainCoverageBranchCaptain,
+  prefersCaptainCoverageSideByDefault,
   resolveCaptainCoverageBranchDisplay,
   resolveCaptainCoverageBranchOptions,
 } from '../../core/services/captain-coverage.utils';
@@ -1980,7 +1981,7 @@ export class ManualTeamBuilderPage implements OnInit, ViewWillEnter {
       return null;
     }
 
-    return isVsCaptainCoverageBranchCaptain(character) ? 'character1' : 'both';
+    return prefersCaptainCoverageSideByDefault(character) ? 'character1' : 'both';
   }
 
   private normalizeCaptainBranchMode(
