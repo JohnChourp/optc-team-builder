@@ -47,7 +47,7 @@ import {
   type CaptainCoverageResult,
   combineLeaderCaptainCoverageBoosts,
   createCaptainBoostScopeCache,
-  isVsCaptainCoverageBranchCaptain,
+  hasOnlyVsCaptainAbilitySides,
   resolveCaptainCoverageFormOnlyClasses,
 } from '../../core/services/captain-coverage.utils';
 import { CaptainCoverageFilterRunnerService } from '../../core/services/captain-coverage-filter-runner.service';
@@ -2482,7 +2482,7 @@ function resolveSelectedEventCardBoosts(
   let winningForms: Array<string | null> = [];
   const forms = target.character.forms ?? [];
   // A VS unit can use either side. Dual units can also play in their combined state.
-  const onlyVsSides = forms.length > 0 && target.detail && isVsCaptainCoverageBranchCaptain(target.detail);
+  const onlyVsSides = forms.length > 0 && target.detail && hasOnlyVsCaptainAbilitySides(target.detail);
   const playableForms = onlyVsSides ? forms : [null, ...forms];
   for (const form of playableForms) {
     const character = projectCaptainCoverageForm(target.character, form, 'form');

@@ -430,6 +430,16 @@ export function resolveCaptainCoverageBranchOptions(
   });
 }
 
+/** A VS unit has only its two side abilities; a dual unit also has a combined one. */
+export function hasOnlyVsCaptainAbilitySides(character: CharacterDetailRecord): boolean {
+  const variants = character.detail.captainAbilityVariants;
+
+  return (
+    resolveDualBaseCaptainAbilityVariants(variants).length === 2 &&
+    resolveDualCombinedCaptainAbilityVariant(variants) === null
+  );
+}
+
 export function isVsCaptainCoverageBranchCaptain(captain: CharacterDetailRecord): boolean {
   const branches = resolveRequiredCaptainCoverageBranchTexts(captain);
 

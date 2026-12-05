@@ -658,6 +658,31 @@ describe('CaptainCoveragePage', () => {
     expect(card()?.bonusForms).toEqual([null]);
   });
 
+  it('keeps the combined form of a dual unit whose ability mentions the VS Gauge', async () => {
+    const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
+    const robin = readShippedCaptain(seed, 3370);
+    const friend = createCharacter({
+      id: 4597,
+      name: 'Van Ogre & Catarina Devon',
+      type: 'INT,QCK',
+      classes: ['Free Spirit', 'Shooter'],
+    });
+    friend.detail = readShippedCaptain(seed, 4597).detail;
+    friend.forms = [
+      { key: '1', name: 'Van Ogre', type: 'INT', classes: ['Free Spirit', 'Shooter'], combo: 4, stats: friend.stats },
+      { key: '2', name: 'Catarina Devon', type: 'QCK', classes: ['Free Spirit', 'Slasher'], combo: 4, stats: friend.stats },
+    ];
+    const { page } = createPage({ captains: [robin, friend], characters: [robin, friend] });
+    const card = () => page.visibleResultCards().find((item) => item.character.id === friend.id);
+
+    await page.ngOnInit();
+    await page.setTeamSlotCharacter(0, robin);
+    await page.setTeamSlotCharacter(1, friend);
+    await page.onTierCoverageToggle(1, true);
+    expect(card()?.bonusForms).toEqual([null]);
+    expect(card()?.leaderBoosts?.atk).toBeGreaterThan(3 * 5.25);
+  });
+
   it('keeps a form-only class filter separate from the forms that earn the selected bonus', async () => {
     const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
     const robin = readShippedCaptain(seed, 3370);
