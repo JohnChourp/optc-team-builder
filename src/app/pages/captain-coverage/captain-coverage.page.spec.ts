@@ -611,6 +611,80 @@ describe('CaptainCoveragePage', () => {
     expect(boosts()).toEqual({ hp: tier2Hp, atk: tier2Atk });
   });
 
+  it('uses the eligible VS side’s own ability on the Friend Captain card', async () => {
+    const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
+    const robin = readShippedCaptain(seed, 3370);
+    const friend = createCharacter({ id: 3253, name: 'Ace VS Akainu', type: 'STR,QCK', classes: [] });
+    friend.detail = readShippedCaptain(seed, 3253).detail;
+    // Branch identity comes from the shipped form key, independent of display order.
+    friend.forms = [
+      { key: '2', name: 'Akainu', type: 'QCK', classes: ['Driven', 'Powerhouse'], combo: 4, stats: friend.stats },
+      { key: '1', name: 'Portgas D. Ace', type: 'STR', classes: ['Shooter', 'Free Spirit'], combo: 4, stats: friend.stats },
+    ];
+    const { page } = createPage({ captains: [robin, friend], characters: [robin, friend] });
+    const card = () => page.visibleResultCards().find((item) => item.character.id === friend.id);
+
+    await page.ngOnInit();
+    await page.setTeamSlotCharacter(0, robin);
+    await page.setTeamSlotCharacter(1, friend);
+    await page.onTierCoverageToggle(1, true);
+    expect(card()?.leaderBoosts).toEqual({ hp: 1.2 * 1.3, atk: 15 });
+    expect(card()?.bonusForms).toEqual(['Portgas D. Ace']);
+    await page.onTierCoverageToggle(2, true);
+    expect(card()?.leaderBoosts).toEqual({ hp: 1.3 * 1.5, atk: 25 });
+    expect(card()?.bonusForms).toEqual(['Akainu']);
+  });
+
+  it('uses the combined ability only when the dual Friend Captain is in the combined form', async () => {
+    const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
+    const robin = readShippedCaptain(seed, 3370);
+    const friend = createCharacter({ id: 2533, name: 'Luffy & Law', type: 'DEX,QCK', classes: ['Fighter', 'Slasher'] });
+    friend.detail = readShippedCaptain(seed, 2533).detail;
+    friend.forms = [
+      { key: '1', name: 'Luffy', type: 'DEX', classes: ['Fighter', 'Free Spirit'], combo: 4, stats: friend.stats },
+      { key: '2', name: 'Law', type: 'QCK', classes: ['Slasher', 'Cerebral'], combo: 4, stats: friend.stats },
+    ];
+    const { page } = createPage({ captains: [robin, friend], characters: [robin, friend] });
+    const card = () => page.visibleResultCards().find((item) => item.character.id === friend.id);
+
+    await page.ngOnInit();
+    await page.setTeamSlotCharacter(0, robin);
+    await page.setTeamSlotCharacter(1, friend);
+    await page.onTierCoverageToggle(1, true);
+    expect(card()?.leaderBoosts).toEqual({ hp: 1.5, atk: 10.5 });
+    expect(card()?.bonusForms).toEqual(['Luffy']);
+    await page.onTierCoverageToggle(2, true);
+    expect(card()?.leaderBoosts).toEqual({ hp: 1.625, atk: 22.5 });
+    expect(card()?.bonusForms).toEqual([null]);
+  });
+
+  it('keeps a form-only class filter separate from the forms that earn the selected bonus', async () => {
+    const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
+    const robin = readShippedCaptain(seed, 3370);
+    const caesar = readShippedCaptain(seed, 837);
+    const target = createCharacter({ id: 4062, type: 'DEX,QCK', classes: ['Slasher', 'Free Spirit'] });
+    target.forms = [
+      { key: '1', name: 'Roronoa Zoro', type: 'DEX', classes: ['Slasher', 'Driven'], combo: 4, stats: target.stats },
+      { key: '2', name: 'Sanji', type: 'QCK', classes: ['Free Spirit', 'Fighter'], combo: 4, stats: target.stats },
+    ];
+    const { page } = createPage({ captains: [robin, caesar], characters: [robin, caesar, target] });
+    const card = () => page.visibleResultCards().find((item) => item.character.id === target.id);
+
+    await page.ngOnInit();
+    await page.setTeamSlotCharacter(0, robin);
+    await page.setTeamSlotCharacter(1, caesar);
+    await page.onTierCoverageToggle(1, true);
+    expect(card()?.leaderBoosts).toEqual({ hp: 1.2, atk: 3 });
+    expect(card()?.formClassMatch).toBeNull();
+    expect(card()?.bonusForms).toEqual([null, 'Sanji']);
+    await page.onClassFacetChange({ values: ['Driven'], matchMode: 'any' });
+    expect(card()?.formClassMatch).toEqual({ classes: ['Driven'], forms: ['Roronoa Zoro'] });
+    expect(card()?.bonusForms).toEqual([null, 'Sanji']);
+    await page.onTierCoverageToggle(2, true);
+    expect(card()?.leaderBoosts).toEqual({ hp: 1.3, atk: 10 });
+    expect(card()?.bonusForms).toEqual(['Roronoa Zoro']);
+  });
+
   it('keeps an event friend’s usual bonus when the primary Captain has unrelated tiers', async () => {
     const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
     const captain = readShippedCaptain(seed, 3); // ATK ×1.5 for everyone.

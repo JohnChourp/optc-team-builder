@@ -8,6 +8,7 @@ import {
   type CaptainCoverageTeamCondition,
   type CharacterCaptainAbilityCoverageTier,
   type CharacterDetailRecord,
+  type CharacterForm,
   type CharacterListItem,
 } from '../models/optc.models';
 import {
@@ -48,6 +49,8 @@ export interface CaptainCoverageTargetSummary {
 
 export interface CaptainCoverageFilterTarget {
   character: CharacterListItem;
+  /** Set when the target is one concrete state. Null denotes the combined form. */
+  form?: CharacterForm | null;
   detail?: CharacterDetailRecord | null;
   /**
    * Supplied INSTEAD of `detail` by callers that only have the projection.
@@ -141,6 +144,7 @@ export function resolveCaptainCoverageFilterResult(
     coverageMode,
     includeTeamTagClauses: filterState.requireFullCoverage,
     targetCharacterTags: targetSummary.characterTags,
+    targetForm: target.form,
     scopeCache,
   });
   const matchesCaptainCoverage = filterState.requireCaptainCoverage ? coverage.matches : true;
@@ -421,16 +425,27 @@ export function resolveCaptainCoverageTargetStates(
     return [target];
   }
   return [
-    { ...target, forms: [] },
-    ...target.forms.map((form) => ({
-      ...target,
-      type: typeSource === 'form' ? form.type : target.type,
-      classes: [...form.classes],
-      primaryClass: form.classes[0] ?? '',
-      secondaryClass: form.classes[1] ?? null,
-      forms: [],
-    })),
+    projectCaptainCoverageForm(target, null, typeSource),
+    ...target.forms.map((form) => projectCaptainCoverageForm(target, form, typeSource)),
   ];
+}
+
+export function projectCaptainCoverageForm(
+  target: CharacterListItem,
+  form: CharacterForm | null,
+  typeSource: 'card' | 'form',
+): CharacterListItem {
+  if (!form) {
+    return target.forms?.length ? { ...target, forms: [] } : target;
+  }
+  return {
+    ...target,
+    type: typeSource === 'form' ? form.type : target.type,
+    classes: [...form.classes],
+    primaryClass: form.classes[0] ?? '',
+    secondaryClass: form.classes[1] ?? null,
+    forms: [],
+  };
 }
 
 function resolveTargetDetailCharacterTags(target: CharacterListItem): readonly string[] {

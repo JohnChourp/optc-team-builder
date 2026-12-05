@@ -47,6 +47,7 @@ import {
   type CaptainCoverageResult,
   combineLeaderCaptainCoverageBoosts,
   createCaptainBoostScopeCache,
+  isVsCaptainCoverageBranchCaptain,
   resolveCaptainCoverageFormOnlyClasses,
 } from '../../core/services/captain-coverage.utils';
 import { CaptainCoverageFilterRunnerService } from '../../core/services/captain-coverage-filter-runner.service';
@@ -68,7 +69,7 @@ import {
   getCaptainCoverageTiers,
   matchesCaptainCoverageRequiredTiers,
   resolveCaptainCoverageFilterResult,
-  resolveCaptainCoverageTargetStates,
+  projectCaptainCoverageForm,
 } from '../../core/services/captain-coverage-filter.utils';
 import {
   resolveCaptainTeamConditionStatus,
@@ -221,6 +222,8 @@ interface CaptainCoverageCardView {
    * with contract fixtures asserting it.
    */
   leaderBoosts: CaptainCoverageBoosts | null;
+  /** Winning forms, with null for the combined state. An empty list needs no form hint. */
+  bonusForms: Array<string | null> | null;
   detailLink: string[];
   assignableSlotIndex: number | null;
   abilityMatchCount: number;
@@ -1278,8 +1281,10 @@ export class CaptainCoveragePage implements OnInit {
         (coverage): coverage is CaptainCoverageResult => coverage !== null,
       );
       let leaderBoosts: CaptainCoverageBoosts | null;
+      let bonusForms: Array<string | null> | null = null;
+      let formClassMatch = resolveFormOnlyClassMatch(character, classFacet);
       if (captain && captainBonusTiers.length) {
-        leaderBoosts = resolveSelectedEventCardBoosts(captain, captainBonusTiers, target, (state, primary) => {
+        const bonus = resolveSelectedEventCardBoosts(captain, captainBonusTiers, target, (state, primary) => {
           if (!friendCaptain) {
             return null;
           }
@@ -1292,7 +1297,13 @@ export class CaptainCoveragePage implements OnInit {
           const coverage = state.character === character ? friendCoverage : resolveFriendCoverage(state);
           return coverage?.boosts ?? null;
         });
+        leaderBoosts = bonus.boosts;
+        bonusForms = bonus.forms;
       } else {
+        formClassMatch = mergeFormOnlyClassMatches(
+          formClassMatch,
+          ...leaderCoverages.map((coverage) => resolveCaptainCoverageFormOnlyClasses(coverage)),
+        );
         leaderBoosts = leaderCoverages.length
           ? combineLeaderCaptainCoverageBoosts(leaderCoverages.map((coverage) => coverage.boosts))
           : null;
@@ -1325,10 +1336,8 @@ export class CaptainCoveragePage implements OnInit {
           ...this.buildMatchedAbilityBadges(captainAbilities, captainAbilityRequirements),
         ],
         detailLink: ['/characters', String(character.id)],
-        formClassMatch: mergeFormOnlyClassMatches(
-          resolveFormOnlyClassMatch(character, classFacet),
-          ...leaderCoverages.map((coverage) => resolveCaptainCoverageFormOnlyClasses(coverage)),
-        ),
+        formClassMatch,
+        bonusForms,
       });
     }
 
@@ -1719,6 +1728,10 @@ export class CaptainCoveragePage implements OnInit {
     const reason = this.resultsPendingReason();
 
     return reason ? this.t(`results.pending.${reason}`) : '';
+  }
+
+  public formatBonusForms(forms: readonly (string | null)[]): string {
+    return forms.map((name) => name ?? this.t('results.combinedForm')).join(' / ');
   }
 
   /**
@@ -2464,10 +2477,16 @@ function resolveSelectedEventCardBoosts(
   selectedTiers: readonly CharacterCaptainAbilityCoverageTier[],
   target: CaptainCoverageFilterTarget,
   friendBonusFor: (state: CaptainCoverageFilterTarget, primary: CaptainCoverageBoosts) => CaptainCoverageBoosts | null,
-): CaptainCoverageBoosts {
+): { boosts: CaptainCoverageBoosts; forms: Array<string | null> } {
   let best: CaptainCoverageBoosts | null = null;
-  for (const character of resolveCaptainCoverageTargetStates(target.character, 'form')) {
-    const state = { ...target, character };
+  let winningForms: Array<string | null> = [];
+  const forms = target.character.forms ?? [];
+  // A VS unit can use either side. Dual units can also play in their combined state.
+  const onlyVsSides = forms.length > 0 && target.detail && isVsCaptainCoverageBranchCaptain(target.detail);
+  const playableForms = onlyVsSides ? forms : [null, ...forms];
+  for (const form of playableForms) {
+    const character = projectCaptainCoverageForm(target.character, form, 'form');
+    const state = { ...target, character, form };
     const primary = selectedEventBonus(captain, selectedTiers, state);
     if (!primary) {
       continue;
@@ -2478,9 +2497,15 @@ function resolveSelectedEventCardBoosts(
     // The card has one pair of numbers. Keep the HP that goes with its strongest attainable ATK.
     if (!best || total.atk > best.atk || (total.atk === best.atk && total.hp > best.hp)) {
       best = total;
+      winningForms = [form?.name ?? null];
+    } else if (total.atk === best.atk && total.hp === best.hp) {
+      winningForms.push(form?.name ?? null);
     }
   }
-  return best ?? { hp: 0, atk: 0 };
+  return {
+    boosts: best ?? { hp: 0, atk: 0 },
+    forms: winningForms.length === playableForms.length ? [] : winningForms,
+  };
 }
 
 function isCaptainCoverageSortMode(

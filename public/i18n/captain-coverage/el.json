@@ -105,6 +105,9 @@
   },
   "loading": "Φόρτωση captain δεδομένων...",
   "results": {
+    "bonusForms": "Μπόνους στη μορφή {{forms}}",
+    "combinedForm": "κοινή μορφή",
+    "classFilter": "Φίλτρο κλάσης",
     "captainCount": "{{count}} από αυτούς είναι Captains",
     "cost": "Κόστος: {{cost}}",
     "eyebrow": "Αποτελέσματα χαρακτήρων",

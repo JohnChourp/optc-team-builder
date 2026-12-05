@@ -296,6 +296,12 @@ Arlong boosts Slashers. On Tier 2 the card should show HP ×1.3 and ATK ×10.
 For a dual character the card uses one eligible form’s HP and ATK together,
 choosing the highest ATK and then the highest HP on a tie. The page spec also covers Franky (#3372).
 
+On the Ace VS Akainu (#3253) Friend Captain card under Robin, Tier 1 should
+show Ace with HP ×1.56 and ATK ×15. Tier 2 should show Akainu with HP ×1.95
+and ATK ×25. With Caesar Clown (#837) as friend, Zoro & Sanji (#4062) should
+show the combined form and Sanji for Tier 1 (ATK ×3), and Zoro for Tier 2
+(ATK ×10). Selecting the Driven class filter adds a separate Zoro hint.
+
 ### Manual Character Dataset Integrity
 
 Run the focused manual-character script gate before changing the manual overlay,
