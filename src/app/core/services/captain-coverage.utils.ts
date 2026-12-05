@@ -409,7 +409,7 @@ function resolveCaptainCoverageBranchTextsForOptions(
     captain.detail.captainAbilityVariants,
   );
 
-  return shouldUseSimpleCombinedCaptainCoverageBranch(captain, branches, combinedBranch)
+  return shouldUseSimpleCombinedCaptainCoverageBranch(branches, combinedBranch)
     ? [combinedBranch]
     : branches;
 }
@@ -440,7 +440,22 @@ export function hasOnlyVsCaptainAbilitySides(character: CharacterDetailRecord): 
   );
 }
 
+/**
+ * 1amndjnu100. A dual unit with a combined ability is never VS, even when its text mentions the
+ * VS Gauge (4507, 4550, 4551, 4576, 4577, 4597, 4631), so the builders offer it "Both".
+ */
 export function isVsCaptainCoverageBranchCaptain(captain: CharacterDetailRecord): boolean {
+  return (
+    !resolveDualCombinedCaptainAbilityVariant(captain.detail.captainAbilityVariants) &&
+    prefersCaptainCoverageSideByDefault(captain)
+  );
+}
+
+/**
+ * 1amndjnu100. The builders still start these Captains on their best side, as before: their
+ * "Both" takes the weaker side, not the combined ability.
+ */
+export function prefersCaptainCoverageSideByDefault(captain: CharacterDetailRecord): boolean {
   const branches = resolveRequiredCaptainCoverageBranchTexts(captain);
 
   return shouldUseAlternativeCaptainCoverageBranches(captain, branches);
@@ -527,15 +542,10 @@ function resolveDualCombinedCaptainAbilityVariant(
 }
 
 function shouldUseSimpleCombinedCaptainCoverageBranch(
-  captain: CharacterDetailRecord,
   branches: readonly CaptainCoverageBranchText[],
   combinedBranch: CaptainCoverageBranchText | null,
 ): combinedBranch is CaptainCoverageBranchText {
-  if (
-    branches.length !== 2 ||
-    !combinedBranch ||
-    shouldUseAlternativeCaptainCoverageBranches(captain, branches)
-  ) {
+  if (branches.length !== 2 || !combinedBranch) {
     return false;
   }
 

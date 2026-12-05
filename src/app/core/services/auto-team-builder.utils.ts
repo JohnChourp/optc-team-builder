@@ -67,7 +67,7 @@ import {
 } from './captain-tag-conditions.utils';
 import {
   hasSelfOnlyCaptainCoverageText,
-  isVsCaptainCoverageBranchCaptain,
+  prefersCaptainCoverageSideByDefault,
   resolveCaptainBoostScope,
   resolveCaptainCoverageBranchDisplay,
   resolveCaptainCoverageBranchOptions,
@@ -5595,7 +5595,7 @@ function resolveAutomaticCaptainBranchMode(
     return null;
   }
 
-  if (!isVsCaptainCoverageBranchCaptain(captain)) {
+  if (!prefersCaptainCoverageSideByDefault(captain)) {
     return 'both';
   }
 
