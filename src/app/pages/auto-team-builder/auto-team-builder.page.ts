@@ -3411,7 +3411,10 @@ export class AutoTeamBuilderPage implements OnInit, OnDestroy, ViewWillEnter {
           characterTags: (slot.character.detail.characterTags ?? []).filter(
             (tag) => tag.trim().length > 0,
           ),
-          captainBranchLabel: slot.captainBranchSelection?.displayName ?? null,
+          captainBranchLabel:
+            slot.captainBranchSelection?.mode === 'both'
+              ? this.t('manual.branches.both')
+              : (slot.captainBranchSelection?.displayName ?? null),
           explanationSummaryLabel: explanationView.summaryLabel,
           explanationDetailLabels: explanationView.detailLabels,
           crewAbilities: (crewAbilities[index] ?? []).filter(

@@ -4592,6 +4592,39 @@ describe('AutoTeamBuilderPage builder interactions', () => {
     ).toMatchObject({ branchLabel: 'Zoro' });
   });
 
+  it('names a leader built on both sides with the translated Both label (1amndjnu14n)', async () => {
+    const { page } = await createPage();
+    const captain = createBranchCaptainRecord(4597, 'Dual Captain', false);
+    const currentResult = createAutoBuildResult([
+      {
+        role: 'captain',
+        character: captain,
+        reasonChips: ['Captain slot'],
+        captainBranchSelection: {
+          characterId: 4597,
+          mode: 'both',
+          label: 'Both Captain Ability branches',
+          displayName: 'Both',
+          source: 'auto',
+        },
+      },
+      {
+        role: 'friendCaptain',
+        character: createCharacterRecord(102),
+        reasonChips: ['Friend captain slot'],
+      },
+      { role: 'sub', character: createCharacterRecord(103), reasonChips: [] },
+      { role: 'sub', character: createCharacterRecord(104), reasonChips: [] },
+      { role: 'sub', character: createCharacterRecord(105), reasonChips: [] },
+      { role: 'sub', character: createCharacterRecord(106), reasonChips: [] },
+    ]);
+
+    await page.ngOnInit();
+    page.result.set(currentResult);
+
+    expect(page.teamSlots()[0]?.captainBranchLabel).toBe('Both sides');
+  });
+
   it('adds generated subs to their matching manual sub slots', async () => {
     const { page } = await createPage();
     const currentResult = createAutoBuildResult();

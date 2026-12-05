@@ -111,7 +111,7 @@
   "captainHelper": {
     "branchLabel": "Captain branch",
     "branches": {
-      "both": "Και τα δύο branches (η χαμηλότερη)",
+      "both": "Και τα δύο branches",
       "side": "{{name}} branch"
     },
     "rawScope": "Υπάρχει captain ability text",
