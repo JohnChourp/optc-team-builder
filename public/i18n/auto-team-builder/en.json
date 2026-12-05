@@ -453,7 +453,7 @@
       "addResult": "Add"
     },
     "branches": {
-      "both": "Both",
+      "both": "Both (lower of the two)",
       "side": "{{name}}"
     },
     "branchPicker": {

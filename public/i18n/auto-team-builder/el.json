@@ -453,7 +453,7 @@
       "addResult": "Add"
     },
     "branches": {
-      "both": "Και οι δύο",
+      "both": "Και οι δύο (η χαμηλότερη)",
       "side": "{{name}}"
     },
     "branchPicker": {
