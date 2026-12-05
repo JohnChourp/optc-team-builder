@@ -65,6 +65,7 @@ import {
   type CaptainCoverageFilterState,
   getCaptainCoverageAvailableTierNumbers,
   getCaptainCoverageTiers,
+  matchesCaptainCoverageRequiredTiers,
   resolveCaptainCoverageFilterResult,
 } from '../../core/services/captain-coverage-filter.utils';
 import {
@@ -149,6 +150,8 @@ import {
 import { CaptainCoverageStylePanelsComponent } from './captain-coverage-style-panels.component';
 
 const MAX_CAPTAIN_LOOKUP_COUNT = 12000;
+// These four captains have distinct normal and event bonuses on their tier chips.
+const EVENT_TIER_BONUS_CAPTAIN_IDS = new Set([3370, 3371, 3372, 3418]);
 const CAPTAIN_COVERAGE_TEAM_SLOT_COUNT = 6;
 /** Slots 0 and 1 are the two leader seats; the subs start here. */
 const CAPTAIN_COVERAGE_FIRST_SUB_SLOT_INDEX = 2;
@@ -1223,6 +1226,11 @@ export class CaptainCoveragePage implements OnInit {
     const charactersById = this.allCharactersById();
     const characterDetailsById = this.allCharacterDetailsById();
     const captainCoverageFilterState = this.captainCoverageFilterState();
+    const selectedBonusTiers = captain && EVENT_TIER_BONUS_CAPTAIN_IDS.has(captain.id)
+      ? getCaptainCoverageTiers(captain)
+          .filter((tier) => captainCoverageFilterState.requiredTiers.includes(tier.tier))
+          .sort((a, b) => b.tier - a.tier)
+      : [];
     const selectedAbilityRequirements = this.selectedAbilityRequirements();
     const captainAbilityRequirements = this.captainAbilityRequirements();
     const selectedAbilityRequirementCount = this.selectedAbilityRequirementCount();
@@ -1254,6 +1262,15 @@ export class CaptainCoveragePage implements OnInit {
             scopeCache,
           )
         : null;
+      const selectedTier = captain && selectedBonusTiers.find(({ tier }) =>
+        matchesCaptainCoverageRequiredTiers(captain, character, [tier], characterDetail?.detail.characterTags),
+      );
+      const captainCoverage = selectedTier && filterResult
+        ? {
+            ...filterResult.coverage,
+            boosts: { hp: selectedTier.hpBoost ?? 0, atk: selectedTier.atkBoost ?? 0 },
+          }
+        : filterResult?.coverage ?? null;
       /*
        * The Friend Captain contributes its own multiplier to the printed number
        * and nothing to list membership - which is why it is absent from the
@@ -1265,14 +1282,14 @@ export class CaptainCoveragePage implements OnInit {
       const friendCoverage = !friendCaptain
         ? null
         : friendCaptain.id === captain?.id
-          ? (filterResult?.coverage ?? null)
+          ? captainCoverage
           : resolveCaptainCoverageFilterResult(
               friendCaptain,
               target,
               captainCoverageFilterState,
               scopeCache,
             ).coverage;
-      const leaderCoverages = [filterResult?.coverage ?? null, friendCoverage].filter(
+      const leaderCoverages = [captainCoverage, friendCoverage].filter(
         (coverage): coverage is CaptainCoverageResult => coverage !== null,
       );
       const detailAbilities = characterDetail?.detail.builderAbilities ?? [];

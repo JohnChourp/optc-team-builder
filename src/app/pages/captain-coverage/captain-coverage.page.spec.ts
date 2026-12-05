@@ -510,6 +510,47 @@ describe('CaptainCoveragePage', () => {
     expect(page.showCaptainBoosts()).toBe(page.isTierCoverageAvailable(1));
   });
 
+  it.each([3370, 3371, 3372, 3418])('prints the selected tier bonus for Captain #%i', async (id) => {
+    const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
+    const target = createCharacter({ id: 2001, classes: ['Free Spirit'] });
+    const other = createCharacter({ id: 2002, classes: ['Slasher'] });
+    const friend = createCharacter({
+      id: 2003,
+      captainAbility: 'Boosts ATK of all characters by 2x.',
+    });
+
+    const row = new RegExp(
+      `INSERT INTO character_details \\(character_id, detail_json\\)\\s*VALUES \\(\\s*${id},\\s*'((?:[^']|'')*)'`,
+      'u',
+    ).exec(seed);
+    expect(row, `shipped detail for #${id}`).toBeTruthy();
+    const leader = createCharacter({ id });
+    leader.detail = JSON.parse(row![1].replace(/''/gu, "'"));
+    const { page } = createPage({
+      captains: [leader, friend],
+      characters: [leader, friend, target, other],
+    });
+    const card = (targetId: number) =>
+      page.visibleResultCards().find((item) => item.character.id === targetId);
+
+    await page.ngOnInit();
+    await page.setTeamSlotCharacter(0, leader);
+    expect(page.showCaptainBoosts()).toBe(false);
+    await page.onTierCoverageToggle(1, true);
+    expect(card(target.id)?.leaderBoosts).toEqual({ hp: 1.2, atk: 3 });
+    expect(card(other.id)).toBeUndefined();
+    await page.setTeamSlotCharacter(1, friend);
+    expect(card(target.id)?.leaderBoosts).toEqual({ hp: 1.2, atk: 6 });
+    await page.setTeamSlotCharacter(1, leader);
+    expect(card(target.id)?.leaderBoosts).toEqual({ hp: 1.44, atk: 9 });
+    await page.clearTeamSlot(1);
+    await page.onTierCoverageToggle(2, true);
+    expect(card(target.id)?.leaderBoosts).toEqual({ hp: 1.3, atk: 5 });
+    expect(card(other.id)?.leaderBoosts).toEqual({ hp: 1.3, atk: 5 });
+    await page.onTierCoverageToggle(1, false);
+    expect(card(target.id)?.leaderBoosts).toEqual({ hp: 1.3, atk: 5 });
+  });
+
   it('opens one cost hint at a time and closes it on a second press', async () => {
     const { page } = createPage();
 

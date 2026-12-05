@@ -283,6 +283,12 @@ These commands cover the script-side import/captain coverage specs and the
 Angular builder-ability parser spec. Use the runtime row in the decision table
 when the change crosses into captain matching services or page behavior.
 
+To check the selected tier on a result card, open Captain Coverage with Nico
+Robin (#3370) as the only leader and find her own card. Tier 1 should show HP
+×1.2 and ATK ×3. Tier 2 should show HP ×1.3 and ATK ×5, including when both
+tiers are selected. The page spec also checks Usopp (#3371), Franky (#3372),
+Bon Clay (#3418) and the Friend Captain multiplier against the shipped data.
+
 ### Manual Character Dataset Integrity
 
 Run the focused manual-character script gate before changing the manual overlay,
