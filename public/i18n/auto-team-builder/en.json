@@ -977,7 +977,8 @@
       "sourceSingle": "Derived from the active captain"
     },
     "branches": {
-      "startsAs": "Starts as {{name}}"
+      "startsAs": "Starts as {{name}}",
+      "usesBoth": "Uses both sides"
     },
     "explanations": {
       "title": "Why picked?",

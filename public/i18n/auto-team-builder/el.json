@@ -977,7 +977,8 @@
       "sourceSingle": "Προέκυψε από τον active captain"
     },
     "branches": {
-      "startsAs": "Ξεκινά ως {{name}}"
+      "startsAs": "Ξεκινά ως {{name}}",
+      "usesBoth": "Με τις δύο πλευρές"
     },
     "explanations": {
       "title": "Why picked?",
