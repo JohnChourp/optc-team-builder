@@ -31,6 +31,32 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    version: '0.10.8',
+    date: '2026-12-05',
+    userVisible: true,
+    headline: {
+      en: 'Auto Team Builder says "Both sides" for dual Captains, in your language',
+      el: 'Το Auto Team Builder γράφει «Και οι δύο πλευρές» για τους dual Captains, στη γλώσσα σου',
+    },
+    summaryEn:
+      'On **Auto Team Builder**, the Captain\'s branch choice for a dual Captain now reads **Both sides** instead of **Both**. When a built team uses both sides, the Captain\'s **character card** in the **results list** says **Uses both sides** instead of "Starts as Both", and a Captain you place in the **team slots** shows **Both sides**. Before, the card and the slot showed the English word "Both" even in Greek. Only the wording changed: the numbers stay the same.',
+    summaryEl:
+      'Στο **Auto Team Builder**, η επιλογή branch του Captain για έναν dual Captain γράφει πλέον **Και οι δύο πλευρές** αντί για **Και οι δύο**. Όταν μια ομάδα χρησιμοποιεί και τις δύο πλευρές, η **κάρτα χαρακτήρα** του Captain στη **λίστα αποτελεσμάτων** γράφει **Με τις δύο πλευρές** αντί για «Ξεκινά ως Both», και ένας Captain που βάζεις στις **θέσεις της ομάδας** δείχνει **Και οι δύο πλευρές**. Πριν, η κάρτα και η θέση έδειχναν την αγγλική λέξη «Both» ακόμα και στα ελληνικά. Άλλαξε μόνο η διατύπωση: τα νούμερα μένουν ίδια.',
+    added: [],
+    improved: [
+      {
+        en: 'On **Auto Team Builder**, the Captain\'s branch choice for a dual Captain reads **Both sides** instead of **Both**.',
+        el: 'Στο **Auto Team Builder**, η επιλογή branch του Captain για έναν dual Captain γράφει **Και οι δύο πλευρές** αντί για **Και οι δύο**.',
+      },
+    ],
+    fixed: [
+      {
+        en: 'On **Auto Team Builder**, the Captain\'s **character card** in the **results list** and the **team slots** no longer show the English word "Both" in Greek; they say **Uses both sides** and **Both sides** in your language.',
+        el: 'Στο **Auto Team Builder**, η **κάρτα χαρακτήρα** του Captain στη **λίστα αποτελεσμάτων** και οι **θέσεις της ομάδας** δεν δείχνουν πια την αγγλική λέξη «Both» στα ελληνικά· γράφουν **Με τις δύο πλευρές** και **Και οι δύο πλευρές**.',
+      },
+    ],
+  },
+  {
     version: '0.10.7',
     date: '2026-12-05',
     userVisible: true,
