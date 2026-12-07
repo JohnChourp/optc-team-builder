@@ -174,7 +174,7 @@
       "environments": [
         "node"
       ],
-      "specCount": 4
+      "specCount": 5
     },
     {
       "id": "ci-routing",

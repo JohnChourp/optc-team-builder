@@ -291,7 +291,7 @@ function collectCaptainCoverageTierConditionLines(
  * `performs EXCELLENT with their Action Special`
  * (53 [@dataset triggerClauseInstances.performsExcellentActionSpecial]),
  * `if they have a beneficial orb`
- * (306 [@dataset triggerClauseInstances.beneficialOrb], a quarter of every condition line in the
+ * (307 [@dataset triggerClauseInstances.beneficialOrb], a quarter of every condition line in the
  * app) and `if they have the applicable tag`
  * (48 [@dataset triggerClauseInstances.applicableTag]). Matching the exact string is
  * deliberate: anything else falls through to the raw clause unchanged, so an

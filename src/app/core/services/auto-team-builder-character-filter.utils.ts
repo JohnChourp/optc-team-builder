@@ -1,3 +1,4 @@
+import { splitBoostedCaptainAbility } from '../grammar/captain-boost-grammar';
 import { type CharacterDetailRecord, type NormalizedSuperSpecialCriteria } from '../models/optc.models';
 import {
   resolveCaptainBoostScope,
@@ -34,7 +35,10 @@ export function extractAutoBuildCharacterRequirementFilters(
     }
   };
 
-  resolveCaptainBoostScope(character.detail.captainAbility, 'fullAbilityCoverage')
+  resolveCaptainBoostScope(
+    splitBoostedCaptainAbility(character.detail.captainAbility).normal,
+    'fullAbilityCoverage',
+  )
     .allowedCharacterTags.forEach(addTag);
   resolveRequiredCaptainCoverageBranchTexts(character).forEach((branch) =>
     parseCaptainTagConditionBranches(branch.text).forEach((tagBranch) =>

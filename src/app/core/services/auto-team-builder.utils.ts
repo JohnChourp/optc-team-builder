@@ -51,7 +51,11 @@ import {
   type NormalizedSuperSpecialCriteria,
   type SuperCriteriaBranch,
 } from '../models/optc.models';
-import { type CaptainBoosts, resolveCaptainBoosts } from '../grammar/captain-boost-grammar';
+import {
+  type CaptainBoosts,
+  resolveCaptainBoosts,
+  splitBoostedCaptainAbility,
+} from '../grammar/captain-boost-grammar';
 import {
   normalizePartyConflictKey,
   resolveCharacterPartyConflictKeys,
@@ -2659,7 +2663,8 @@ function prepareAutoBuildRecordText(
 function prepareAutoBuildRecord(
   record: CharacterDetailRecord,
 ): Omit<PreparedAutoBuildRecord, 'index' | 'total'> {
-  const captainText = normalizeText(record.detail.captainAbility);
+  // 1amndjnucfk. The Auto Team Builder reads the normal ability, never the Boosted Ability.
+  const captainText = normalizeText(splitBoostedCaptainAbility(record.detail.captainAbility).normal);
   const specialText = normalizeText(record.detail.specialText);
   const sailorText = normalizeText(record.detail.sailorAbilities.join(' '));
   const combinedText = [captainText, specialText, sailorText].filter(Boolean).join(' ');

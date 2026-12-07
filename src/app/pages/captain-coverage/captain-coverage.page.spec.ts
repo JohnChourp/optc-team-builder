@@ -545,6 +545,50 @@ describe('CaptainCoveragePage', () => {
     expect(card(target.id)?.leaderBoosts).toEqual({ hp: 1.3, atk: 5 });
   });
 
+  // 1amndjnucfk. Every Captain with a "Boosted Ability:" shows the tier you press, not only the four
+  // once listed by id: Tier 1 is the normal ability, the Boosted tier the stronger numbers.
+  it.each([
+    { id: 3445, type: 'DEX', tier1: { hp: 1.2, atk: 3 }, boosted: { hp: 1.3, atk: 5 } },
+    { id: 2996, type: 'DEX', tier1: { hp: 0, atk: 2.5 }, boosted: { hp: 0, atk: 5 } },
+    // "by approximately 5.25x" reads as 5.25.
+    { id: 4034, type: 'INT', tier1: { hp: 1.25, atk: 4.5 }, boosted: { hp: 1.25, atk: 5.25 } },
+  ])('prints the normal Tier 1 and the Boosted Tier 2 of Captain #$id', async ({
+    id, type, tier1, boosted,
+  }) => {
+    const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
+    const leader = readShippedCaptain(seed, id);
+    const target = createCharacter({ id: 2001, type, classes: ['Free Spirit'] });
+    const { page } = createPage({ captains: [leader], characters: [leader, target] });
+    const boosts = () =>
+      page.visibleResultCards().find((card) => card.character.id === target.id)?.leaderBoosts;
+
+    await page.ngOnInit();
+    await page.setTeamSlotCharacter(0, leader);
+    await page.onTierCoverageToggle(1, true);
+    expect(boosts()).toEqual(tier1);
+    await page.onTierCoverageToggle(2, true);
+    expect(boosts()).toEqual(boosted);
+    await page.onTierCoverageToggle(1, false);
+    expect(boosts()).toEqual(boosted);
+  });
+
+  it('shows the strongest pressed tier, not the highest-numbered one', async () => {
+    const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
+    // #2996: Tier 2 is the Boosted ATK ×5, Tier 3 the normal ×3 with a beneficial orb.
+    const leader = readShippedCaptain(seed, 2996);
+    const target = createCharacter({ id: 2001, type: 'DEX', classes: ['Free Spirit'] });
+    const { page } = createPage({ captains: [leader], characters: [leader, target] });
+    const boosts = () =>
+      page.visibleResultCards().find((card) => card.character.id === target.id)?.leaderBoosts;
+
+    await page.ngOnInit();
+    await page.setTeamSlotCharacter(0, leader);
+    await page.onTierCoverageToggle(3, true);
+    expect(boosts()).toEqual({ hp: 0, atk: 3 });
+    await page.onTierCoverageToggle(2, true);
+    expect(boosts()).toEqual({ hp: 0, atk: 5 });
+  });
+
   it.each([
     { captainId: 3370, friendId: 3371, targetClass: 'Free Spirit', hp: 1.44, atk: 9 },
     { captainId: 3372, friendId: 3418, targetClass: 'Free Spirit', hp: 1.44, atk: 9 },
@@ -710,7 +754,9 @@ describe('CaptainCoveragePage', () => {
     expect(card()?.bonusForms).toEqual(['Roronoa Zoro']);
   });
 
-  it('keeps an event friend’s usual bonus when the primary Captain has unrelated tiers', async () => {
+  // 1amndjnucfk. Without a pressed tier of its own, a Boosted Friend Captain gives its normal
+  // ability (ATK ×3, HP ×1.2 for Free Spirit), no longer the Boosted ×5 / ×1.3.
+  it('keeps a Boosted friend’s normal bonus when the primary Captain has no Boosted tiers', async () => {
     const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
     const captain = readShippedCaptain(seed, 3); // ATK ×1.5 for everyone.
     const friend = readShippedCaptain(seed, 3371);
@@ -724,7 +770,7 @@ describe('CaptainCoveragePage', () => {
 
     const card = page.visibleResultCards().find((entry) => entry.character.id === target.id);
     expect(page.showCaptainBoosts()).toBe(true);
-    expect(card?.leaderBoosts).toEqual({ hp: 1.3, atk: 7.5 });
+    expect(card?.leaderBoosts).toEqual({ hp: 1.2, atk: 4.5 });
   });
 
   it('opens one cost hint at a time and closes it on a second press', async () => {

@@ -97,6 +97,7 @@ import { OptcRepositoryService } from '../../core/services/optc-repository.servi
 import { UserStateService } from '../../core/services/user-state.service';
 import { formattingLanguage } from '../../core/i18n/app-locale-format';
 import { isSupportOnlyCharacter } from '../../core/grammar/support-only-character';
+import { BOOSTED_ABILITY_BRANCH_LABEL } from '../../core/grammar/captain-boost-grammar';
 import { AppI18nService } from '../../core/services/app-i18n.service';
 import { CharacterCatalogCacheService } from '../../core/services/character-catalog-cache.service';
 import {
@@ -154,8 +155,6 @@ import {
 import { CaptainCoverageStylePanelsComponent } from './captain-coverage-style-panels.component';
 
 const MAX_CAPTAIN_LOOKUP_COUNT = 12000;
-// These four captains have distinct normal and event bonuses on their tier chips.
-const EVENT_TIER_BONUS_CAPTAIN_IDS = new Set([3370, 3371, 3372, 3418]);
 const CAPTAIN_COVERAGE_TEAM_SLOT_COUNT = 6;
 /** Slots 0 and 1 are the two leader seats; the subs start here. */
 const CAPTAIN_COVERAGE_FIRST_SUB_SLOT_INDEX = 2;
@@ -2449,27 +2448,61 @@ export class CaptainCoveragePage implements OnInit {
   }
 }
 
+/**
+ * 1amndjnucfk. A Captain with a "Boosted Ability:" has distinct normal and Boosted numbers on its
+ * tier chips, so its card shows the numbers of the tier you pressed. The build marks the Boosted
+ * tiers; this replaced a list of four ids (#3370-#3372, #3418) that left the other 45 out.
+ */
 function getSelectedEventBonusTiers(
   leader: CharacterDetailRecord | null,
   requiredTiers: readonly number[],
 ): CharacterCaptainAbilityCoverageTier[] {
-  if (!leader || !EVENT_TIER_BONUS_CAPTAIN_IDS.has(leader.id) || !requiredTiers.length) {
+  if (!leader || !requiredTiers.length) {
     return [];
   }
-  return getCaptainCoverageTiers(leader)
-    .filter(({ tier }) => requiredTiers.includes(tier))
-    .sort((a, b) => b.tier - a.tier);
+  const tiers = getCaptainCoverageTiers(leader);
+  if (!tiers.some(isBoostedAbilityTier)) {
+    return [];
+  }
+  return tiers.filter(({ tier }) => requiredTiers.includes(tier));
 }
 
+function isBoostedAbilityTier(tier: CharacterCaptainAbilityCoverageTier): boolean {
+  return tier.triggerConditions.some(
+    (condition) =>
+      condition.kind === 'captain-branch-state' &&
+      condition.branchLabel === BOOSTED_ABILITY_BRANCH_LABEL,
+  );
+}
+
+/**
+ * The strongest pressed tier that covers the card (owner rule, 2026-12-05). 1amndjnucfk: the
+ * highest tier number is not always the strongest - #2996's Tier 2 is the Boosted ATK x5, its
+ * Tier 3 the normal x3 with a beneficial orb.
+ */
 function selectedEventBonus(
   leader: CharacterDetailRecord,
   selectedTiers: readonly CharacterCaptainAbilityCoverageTier[],
   target: CaptainCoverageFilterTarget,
 ): CaptainCoverageBoosts | null {
-  const tier = selectedTiers.find(({ tier }) =>
-    matchesCaptainCoverageRequiredTiers(leader, target.character, [tier], target.detail?.detail.characterTags),
-  );
-  return tier ? { hp: tier.hpBoost ?? 0, atk: tier.atkBoost ?? 0 } : null;
+  let best: CaptainCoverageBoosts | null = null;
+  for (const tier of selectedTiers) {
+    if (
+      !matchesCaptainCoverageRequiredTiers(
+        leader,
+        target.character,
+        [tier.tier],
+        target.detail?.detail.characterTags,
+      )
+    ) {
+      continue;
+    }
+    const boosts = { hp: tier.hpBoost ?? 0, atk: tier.atkBoost ?? 0 };
+    if (!best || boosts.atk > best.atk || (boosts.atk === best.atk && boosts.hp > best.hp)) {
+      best = boosts;
+    }
+  }
+  return best;
 }
 
 function resolveSelectedEventCardBoosts(

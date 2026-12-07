@@ -1,10 +1,12 @@
 import { normalizeHtmlToText } from './html-text.mjs';
 import {
+  BOOSTED_ABILITY_BRANCH_LABEL,
   CAPTAIN_COVERAGE_CLAUSE_SEPARATOR,
   hasCaptainCostOrRarityScope,
   normalizeCaptainBoostWordingVariants,
   readCaptainClauseRanges,
   resolveTheirStatRiders,
+  splitBoostedCaptainAbility,
 } from '../../src/app/core/grammar/captain-boost-grammar.ts';
 
 const AUTO_TEAM_BUILDER_TYPES = ['DEX', 'STR', 'QCK', 'PSY', 'INT'];
@@ -506,7 +508,47 @@ const FOR_N_TURNS_PATTERN = /\bfor\s+(\d+)\s+turns?\b/i;
 // the "all other characters" fallback). Tier 2 is the unconditional top tier (subset boost without
 // any If/When prefix). Tier 3+ are conditional clauses gated by If/When (trigger / team / field
 // conditions).
+//
+// 1amndjnucfk. A text with "Boosted Ability:" is read as two abilities. Tier 1 is always the
+// normal one (owner, 2026-12-05). Its tiers without a condition come first, then those of the
+// Boosted Ability, then the normal tiers with a condition, then the Boosted ones with a condition.
+// Every Boosted tier carries a `captain-branch-state` trigger, like a "Powered Up Captain:" tier.
 export function extractCoverageTiers(captainText) {
+  const { normal, boosted } = splitBoostedCaptainAbility(normalizeHtmlToText(captainText));
+
+  if (boosted === null) {
+    return extractAbilityCoverageTiers(captainText);
+  }
+
+  const isUnconditional = (tier) => tier.kind !== 'conditional';
+  const normalTiers = extractAbilityCoverageTiers(normal);
+  const boostedTiers = extractAbilityCoverageTiers(boosted);
+
+  return [
+    ...normalTiers.filter(isUnconditional),
+    ...boostedTiers.filter(isUnconditional).map(markBoostedAbilityTier),
+    ...normalTiers.filter((tier) => !isUnconditional(tier)),
+    ...boostedTiers.filter((tier) => !isUnconditional(tier)).map(markBoostedAbilityTier),
+  ].map((tier, index) => ({ ...tier, tier: index + 1 }));
+}
+
+function markBoostedAbilityTier(tier) {
+  return {
+    ...tier,
+    // A Boosted tier applies only in that state, so it is never the Captain's baseline.
+    kind: tier.kind === 'baseline-and-conditional' ? tier.kind : 'conditional',
+    triggerConditions: [
+      {
+        kind: 'captain-branch-state',
+        branchLabel: BOOSTED_ABILITY_BRANCH_LABEL,
+        rawClause: `${BOOSTED_ABILITY_BRANCH_LABEL}:`,
+      },
+      ...tier.triggerConditions,
+    ],
+  };
+}
+
+function extractAbilityCoverageTiers(captainText) {
   const normalizedCaptainText = normalizeSharedCaptainBoostMultipliers(
     normalizeCaptainBoostWordingVariants(normalizeHtmlToText(captainText)),
   );
