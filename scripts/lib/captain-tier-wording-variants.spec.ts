@@ -33,6 +33,13 @@ const EMET_4493 =
 const BUGGY_DELIVERY_3399 =
   'Reduces Special Cooldown of all characters by 1 turn at the start of the fight, boosts ATK of Cost 50 or 30 or less characters by 3x, boosts their HP by 1.2x and gives chance of duplicating a drop upon completion of the island.';
 
+// 1amndjnucfk. "by approximately Nx" hid #4139's [INT] and Cerebral boost and #4034's Boosted Ability.
+const BONNEY_4139 =
+  "Boosts [INT] and Cerebral characters' ATK by approximately 4.75x, by 5.25x instead if they have [RCV] orbs, boosts ATK of all other characters by 4.25x and makes [RCV] orbs beneficial for all characters. Characters who attack with a Type advantage will gain a [RCV] orb after attacking.";
+// Its "approximately" is a reduction, not a boost, and stays out of the boosts.
+const CAPTAIN_2421 =
+  "Boosts ATK of Driven and Powerhouse characters by 2.75x, reduces crew's current HP by 5% at the end of each turn, reduces own ATK multiplier by approximately 0.06x at the end of each turn";
+
 function tiersOf(text: string) {
   return buildCaptainAbilityCoverage([{ key: 'captain', label: 'Captain Ability', text }]).entries.flatMap(
     (entry) => entry.tiers,
@@ -85,6 +92,15 @@ describe('captain tiers read the wording variants of a Captain boost', () => {
     ]);
   });
 
+  it('reads "by approximately Nx" as "by Nx" (#4139)', () => {
+    expect(summary(BONNEY_4139).map(({ atk, types, classes }) => ({ atk, types, classes }))).toEqual([
+      { atk: 4.25, types: [], classes: [] },
+      { atk: 4.75, types: ['INT'], classes: ['Cerebral'] },
+      { atk: 5.25, types: ['INT'], classes: ['Cerebral'] },
+    ]);
+    expect(summary(CAPTAIN_2421).map(({ atk }) => atk)).toEqual([2.75]);
+  });
+
   it('reads "Cost 54 or 20 or less" as cost 54 besides cost 20 or less (#459, #3399)', () => {
     expect(summary(SENGOKU_459)).toEqual([
       { atk: 3, hp: undefined, types: [], classes: [], universal: false, costRange: { max: 20, orValues: [54] } },
@@ -115,7 +131,7 @@ describe('normalizeCaptainBoostWordingVariants', () => {
   });
 
   it('is idempotent', () => {
-    for (const text of [LAW_2001, ZORO_2096, ZORO_2097, SUKIYAKI_4044, VEGAPUNK_4261, NAMI_1366]) {
+    for (const text of [LAW_2001, ZORO_2096, ZORO_2097, SUKIYAKI_4044, VEGAPUNK_4261, NAMI_1366, BONNEY_4139]) {
       const once = normalizeCaptainBoostWordingVariants(text);
       expect(normalizeCaptainBoostWordingVariants(once)).toBe(once);
     }
@@ -147,6 +163,11 @@ describe('captain boost columns read the wording variants of a Captain boost', (
 
   it('reads an HP boost written without "by" (#4493)', () => {
     expect(boostsOf(EMET_4493)).toEqual({ hp: 1.5, atk: 5.5 });
+  });
+
+  it('reads "by approximately Nx" as "by Nx" (#4139), and a reduction stays out (#2421)', () => {
+    expect(boostsOf(BONNEY_4139)).toEqual({ hp: 0, atk: 4.75 });
+    expect(boostsOf(CAPTAIN_2421)).toEqual({ hp: 0, atk: 2.75 });
   });
 
   it('reads the possessive wording the same as before (#2001, #2096)', () => {

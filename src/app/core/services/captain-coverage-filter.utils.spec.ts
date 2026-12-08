@@ -400,6 +400,60 @@ describe('captain coverage filter model', () => {
     ).toBe(true);
   });
 
+  /*
+   * 1amndjnucfk. The Auto Team Builder reads the normal Captain ability (owner, 2026-12-07), so a
+   * tier built from a "Boosted Ability:" neither counts as a tier the team must cover nor makes a
+   * unit count as boosted. Captain Coverage still offers it as a tier of its own.
+   */
+  it('leaves the Boosted Ability tiers out of the Auto Team Builder tier coverage', () => {
+    const captain = createCharacter({
+      id: 3370,
+      classes: ['Free Spirit'],
+      captainAbilityCoverage: buildNormalAndBoostedCoverage(),
+    });
+    const freeSpirit = createCharacter({ id: 9300, classes: ['Free Spirit'] });
+    const slasher = createCharacter({ id: 9301, classes: ['Slasher'] });
+
+    expect(getCaptainCoverageAvailableTierNumbers(captain)).toEqual([1, 2]);
+    expect(resolveCaptainAllTierCoverage(captain, [{ character: captain }, { character: slasher }])).toEqual(
+      expect.objectContaining({ totalTierCount: 1, applicableTierCount: 1, matches: true }),
+    );
+    expect(targetMatchesAnyApplicableCaptainCoverageTier(captain, freeSpirit)).toBe(true);
+    expect(targetMatchesAnyApplicableCaptainCoverageTier(captain, slasher)).toBe(false);
+  });
+
+  // Only the "Boosted Ability" state is left out: a tier of another Captain state still counts.
+  it('still counts a tier of another Captain state, such as "Powered Up Captain:"', () => {
+    const coverage = buildNormalAndBoostedCoverage();
+    const [normal, boosted] = coverage.entries[0].tiers;
+    coverage.entries[0].tiers.push({
+      ...boosted,
+      tier: 3,
+      scope: 'subset',
+      characterConditions: { ...normal.characterConditions, classes: ['Slasher'] },
+      triggerConditions: [
+        {
+          kind: 'captain-branch-state',
+          branchLabel: 'Powered Up Captain',
+          rawClause: 'Powered Up Captain:',
+        },
+      ],
+      clauses: ['Boosts ATK of Slasher characters by 4x'],
+      atkBoost: 4,
+    });
+    const captain = createCharacter({
+      id: 3370,
+      classes: ['Free Spirit'],
+      captainAbilityCoverage: coverage,
+    });
+    const slasher = createCharacter({ id: 9301, classes: ['Slasher'] });
+
+    expect(resolveCaptainAllTierCoverage(captain, [{ character: captain }, { character: slasher }])).toEqual(
+      expect.objectContaining({ totalTierCount: 2 }),
+    );
+    expect(targetMatchesAnyApplicableCaptainCoverageTier(captain, slasher)).toBe(true);
+  });
+
   it('uses parsed tier metadata when text coverage has no targetable cost clauses', () => {
     const captain = createCharacter({
       id: 4572,
@@ -889,6 +943,49 @@ function buildTwoTierFighterFallbackCoverage(): CharacterCaptainAbilityCoverage 
       },
     ],
   };
+}
+
+/** #3370's shape: Free Spirit 3x, and a Boosted Ability that boosts all characters by 5x. */
+function buildNormalAndBoostedCoverage(): CharacterCaptainAbilityCoverage {
+  const noConditions = {
+    universal: false,
+    fallbackOther: false,
+    selfOnly: false,
+    types: [],
+    classes: [],
+    characterTags: [],
+  };
+  const tiers: CharacterCaptainAbilityCoverageTier[] = [
+    {
+      tier: 1,
+      kind: 'baseline',
+      scope: 'subset',
+      characterConditions: { ...noConditions, classes: ['Free Spirit'] },
+      teamConditions: [],
+      fieldConditions: [],
+      triggerConditions: [],
+      clauses: ['Boosts ATK of Free Spirit characters by 3x'],
+      atkBoost: 3,
+    },
+    {
+      tier: 2,
+      kind: 'conditional',
+      scope: 'crew-wide',
+      characterConditions: { ...noConditions, universal: true },
+      teamConditions: [],
+      fieldConditions: [],
+      triggerConditions: [
+        {
+          kind: 'captain-branch-state',
+          branchLabel: 'Boosted Ability',
+          rawClause: 'Boosted Ability:',
+        },
+      ],
+      clauses: ['Boosts ATK of all characters by 5x'],
+      atkBoost: 5,
+    },
+  ];
+  return { entries: [{ key: 'captain', label: 'Captain Ability', tiers }] };
 }
 
 function buildSelfOnlyAndUniversalCoverage(): CharacterCaptainAbilityCoverage {

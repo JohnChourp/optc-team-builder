@@ -2578,6 +2578,32 @@ describe('Auto team builder', () => {
     expect(candidate.tags.utilityRoles).not.toContain('despair');
   });
 
+  /*
+   * 1amndjnucfk. The Auto Team Builder reads the normal Captain ability (owner, 2026-12-07). #3370
+   * boosts Free Spirit characters by 3x; only its "Boosted Ability:" boosts all characters by 5x.
+   */
+  it('reads the normal Captain ability, not the Boosted Ability after it', () => {
+    const candidate = buildAutoBuildCandidate(
+      createCharacterRecord({
+        id: 5902,
+        primaryClass: 'Free Spirit',
+        detail: {
+          captainAbility:
+            'Boosts ATK of Free Spirit characters by 3x and their HP by 1.2x. Boosted Ability: Boosts ATK of all characters by 5x and their HP by 1.3x.',
+        },
+      }),
+      createInput(['DEX'], ['Free Spirit']),
+      0,
+      1,
+    );
+
+    expect(candidate.captainText.toLowerCase()).not.toContain('boosted ability');
+    expect(candidate.tags.captainScope.allCharacters).toBe(false);
+    expect(candidate.tags.captainScope.allowedClasses).toEqual(['Free Spirit']);
+    expect(candidate.tags.captainAtkMultiplier).toBe(3);
+    expect(candidate.tags.captainHpMultiplier).toBe(1.2);
+  });
+
   it('parses burst, consistency, utility, and multi-class captain scope from slim effect text', () => {
     const candidate = buildAutoBuildCandidate(
       createCharacterRecord({

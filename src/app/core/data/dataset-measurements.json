@@ -9,16 +9,16 @@
   "charactersWithNoClasses": 18,
   "detailRows": 4665,
   "supportOnlyCharacters": 12,
-  "teamConditions": 316,
-  "triggerConditions": 865,
+  "teamConditions": 321,
+  "triggerConditions": 920,
   "fieldConditions": 19,
   "teamConditionsByKind": {
-    "crew-composition": 254,
+    "crew-composition": 259,
     "crew-exclusion": 9,
     "requires-captain": 53
   },
   "triggerClauseInstances": {
-    "beneficialOrb": 306,
+    "beneficialOrb": 307,
     "applicableTag": 48,
     "performsExcellentActionSpecial": 53
   }

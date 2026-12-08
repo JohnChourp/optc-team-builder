@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-05T14:19:30.365Z",
+  "generatedAt": "2026-12-07T20:18:40.143Z",
   "sourceVersion": "36",
-  "total": 579,
-  "distinctClauses": 108,
+  "total": 633,
+  "distinctClauses": 110,
   "totals": {
-    "triggerClauses": 865,
-    "teamConditions": 316,
-    "clauses": 1181
+    "triggerClauses": 920,
+    "teamConditions": 321,
+    "clauses": 1241
   },
   "unresolvedShare": {
-    "triggerClause": 0.5908,
-    "teamConditionRawOnly": 0.2152,
-    "overall": 0.4903
+    "triggerClause": 0.6141,
+    "teamConditionRawOnly": 0.2118,
+    "overall": 0.5101
   },
   "byKind": {
     "teamConditionRawOnly": 68,
-    "triggerClause": 511
+    "triggerClause": 565
   },
   "items": [
     {
@@ -52,6 +52,18 @@
         4152,
         4153,
         4154
+      ]
+    },
+    {
+      "kind": "triggerClause",
+      "clause": "Boosted Ability:",
+      "instances": 53,
+      "characterIds": [
+        2735,
+        2736,
+        2793,
+        2832,
+        2853
       ]
     },
     {
@@ -819,6 +831,14 @@
       "instances": 1,
       "characterIds": [
         3814
+      ]
+    },
+    {
+      "kind": "triggerClause",
+      "clause": "if they have [RCV] orbs",
+      "instances": 1,
+      "characterIds": [
+        4139
       ]
     },
     {

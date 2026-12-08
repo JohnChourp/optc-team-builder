@@ -12,6 +12,7 @@ import {
   normalizeCaptainBoostWordingVariants,
   readCaptainClauseRanges,
   resolveTheirStatRiders,
+  splitBoostedCaptainAbility,
 } from '../grammar/captain-boost-grammar';
 import {
   type CharacterCaptainAbilityVariant,
@@ -309,10 +310,13 @@ export function resolveCaptainCoverage(
 }
 
 function resolveCaptainCoverageForText(
-  captainText: string,
+  abilityText: string,
   target: CharacterListItem,
   options: CaptainCoverageOptions = {},
 ): CaptainCoverageResult {
+  // 1amndjnucfk. Who a Captain boosts, and by how much, comes from its normal ability. A Boosted
+  // Ability is its own tier (built with the dataset), read like a "Powered Up Captain:" branch.
+  const captainText = splitBoostedCaptainAbility(abilityText).normal;
   const coverageMode = options.coverageMode ?? 'fullAbilityCoverage';
   const coverageClauses = [
     ...resolveCaptainBoostScope(captainText, coverageMode, options.scopeCache).clauses,
@@ -382,7 +386,7 @@ export function resolveRequiredCaptainCoverageBranchTexts(
     return dualBaseVariants;
   }
 
-  const captainText = normalizeHtmlToText(captain.detail.captainAbility);
+  const captainText = readNormalCaptainAbilityText(captain.detail.captainAbility);
 
   return captainText
     ? [
@@ -519,7 +523,7 @@ function resolveDualBaseCaptainAbilityVariants(
     .map((variant) => ({
       key: variant.key,
       label: variant.label,
-      text: normalizeHtmlToText(variant.text),
+      text: readNormalCaptainAbilityText(variant.text),
     }))
     .filter((variant) => variant.text.length > 0);
 
@@ -530,7 +534,7 @@ function resolveDualCombinedCaptainAbilityVariant(
   variants: readonly CharacterCaptainAbilityVariant[],
 ): CaptainCoverageBranchText | null {
   const combinedVariant = variants.find(isDualCombinedCaptainAbilityVariant);
-  const text = normalizeHtmlToText(combinedVariant?.text);
+  const text = readNormalCaptainAbilityText(combinedVariant?.text);
 
   return combinedVariant && text
     ? {
@@ -539,6 +543,11 @@ function resolveDualCombinedCaptainAbilityVariant(
         text,
       }
     : null;
+}
+
+/** 1amndjnucfk. A Captain text without its "Boosted Ability:" part, as plain text. */
+function readNormalCaptainAbilityText(text: string | null | undefined): string {
+  return normalizeHtmlToText(splitBoostedCaptainAbility(text).normal);
 }
 
 function shouldUseSimpleCombinedCaptainCoverageBranch(

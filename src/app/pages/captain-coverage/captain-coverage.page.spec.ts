@@ -537,12 +537,109 @@ describe('CaptainCoveragePage', () => {
     expect(card(target.id)?.leaderBoosts).toEqual({ hp: 1.2, atk: 6 });
     await page.setTeamSlotCharacter(1, leader);
     expect(card(target.id)?.leaderBoosts).toEqual({ hp: 1.44, atk: 9 });
+    // The same Captain in both seats gives its Boosted tier twice.
+    await page.onTierCoverageToggle(2, true);
+    expect(card(target.id)?.leaderBoosts).toEqual({ hp: 1.3 * 1.3, atk: 25 });
+    await page.onTierCoverageToggle(2, false);
     await page.clearTeamSlot(1);
     await page.onTierCoverageToggle(2, true);
     expect(card(target.id)?.leaderBoosts).toEqual({ hp: 1.3, atk: 5 });
     expect(card(other.id)?.leaderBoosts).toEqual({ hp: 1.3, atk: 5 });
     await page.onTierCoverageToggle(1, false);
     expect(card(target.id)?.leaderBoosts).toEqual({ hp: 1.3, atk: 5 });
+  });
+
+  // 1amndjnucfk. Every Captain with a "Boosted Ability:" shows the tier you press, not only the four
+  // once listed by id: Tier 1 is the normal ability, the Boosted tier the stronger numbers.
+  it.each([
+    { id: 3445, type: 'DEX', tier1: { hp: 1.2, atk: 3 }, boosted: { hp: 1.3, atk: 5 } },
+    { id: 2996, type: 'DEX', tier1: { hp: 0, atk: 2.5 }, boosted: { hp: 0, atk: 5 } },
+    // "by approximately 5.25x" reads as 5.25.
+    { id: 4034, type: 'INT', tier1: { hp: 1.25, atk: 4.5 }, boosted: { hp: 1.25, atk: 5.25 } },
+  ])('prints the normal Tier 1 and the Boosted Tier 2 of Captain #$id', async ({
+    id, type, tier1, boosted,
+  }) => {
+    const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
+    const leader = readShippedCaptain(seed, id);
+    const target = createCharacter({ id: 2001, type, classes: ['Free Spirit'] });
+    const { page } = createPage({ captains: [leader], characters: [leader, target] });
+    const boosts = () =>
+      page.visibleResultCards().find((card) => card.character.id === target.id)?.leaderBoosts;
+
+    await page.ngOnInit();
+    await page.setTeamSlotCharacter(0, leader);
+    await page.onTierCoverageToggle(1, true);
+    expect(boosts()).toEqual(tier1);
+    await page.onTierCoverageToggle(2, true);
+    expect(boosts()).toEqual(boosted);
+    await page.onTierCoverageToggle(1, false);
+    expect(boosts()).toEqual(boosted);
+  });
+
+  it('shows the strongest pressed tier, not the highest-numbered one', async () => {
+    const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
+    // #2996: Tier 2 is the Boosted ATK ×5, Tier 3 the normal ×3 with a beneficial orb.
+    const leader = readShippedCaptain(seed, 2996);
+    const target = createCharacter({ id: 2001, type: 'DEX', classes: ['Free Spirit'] });
+    const { page } = createPage({ captains: [leader], characters: [leader, target] });
+    const boosts = () =>
+      page.visibleResultCards().find((card) => card.character.id === target.id)?.leaderBoosts;
+
+    await page.ngOnInit();
+    await page.setTeamSlotCharacter(0, leader);
+    await page.onTierCoverageToggle(3, true);
+    expect(boosts()).toEqual({ hp: 0, atk: 3 });
+    await page.onTierCoverageToggle(2, true);
+    expect(boosts()).toEqual({ hp: 0, atk: 5 });
+  });
+
+  it('keeps the higher HP when two pressed tiers have the same ATK', async () => {
+    const universalTier = (tier: number, hpBoost: number, boosted: boolean) => ({
+      tier,
+      kind: boosted ? ('conditional' as const) : ('baseline' as const),
+      scope: 'crew-wide' as const,
+      characterConditions: {
+        universal: true,
+        fallbackOther: false,
+        selfOnly: false,
+        types: [],
+        classes: [],
+        characterTags: [],
+      },
+      teamConditions: [],
+      fieldConditions: [],
+      triggerConditions: boosted
+        ? [{ kind: 'captain-branch-state' as const, branchLabel: 'Boosted Ability', rawClause: 'Boosted Ability:' }]
+        : [],
+      clauses: [`Boosts ATK of all characters by 3x and their HP by ${hpBoost}x`],
+      atkBoost: 3,
+      hpBoost,
+    });
+    const leader = createCharacter({
+      id: 9101,
+      captainAbility:
+        'Boosts ATK of all characters by 3x and their HP by 1.2x. Boosted Ability: Boosts ATK of all characters by 3x and their HP by 1.5x.',
+    });
+    leader.detail.captainAbilityCoverage = {
+      entries: [
+        {
+          key: 'captain',
+          label: 'Captain Ability',
+          tiers: [universalTier(1, 1.2, false), universalTier(2, 1.5, true)],
+        },
+      ],
+    };
+    const target = createCharacter({ id: 2001 });
+    const { page } = createPage({ captains: [leader], characters: [leader, target] });
+    const boosts = () =>
+      page.visibleResultCards().find((card) => card.character.id === target.id)?.leaderBoosts;
+
+    await page.ngOnInit();
+    await page.setTeamSlotCharacter(0, leader);
+    await page.onTierCoverageToggle(1, true);
+    expect(boosts()).toEqual({ hp: 1.2, atk: 3 });
+    await page.onTierCoverageToggle(2, true);
+    expect(boosts()).toEqual({ hp: 1.5, atk: 3 });
   });
 
   it.each([
@@ -710,7 +807,9 @@ describe('CaptainCoveragePage', () => {
     expect(card()?.bonusForms).toEqual(['Roronoa Zoro']);
   });
 
-  it('keeps an event friend’s usual bonus when the primary Captain has unrelated tiers', async () => {
+  // 1amndjnucfk. Without a pressed tier of its own, a Boosted Friend Captain gives its normal
+  // ability (ATK ×3, HP ×1.2 for Free Spirit), no longer the Boosted ×5 / ×1.3.
+  it('keeps a Boosted friend’s normal bonus when the primary Captain has no Boosted tiers', async () => {
     const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
     const captain = readShippedCaptain(seed, 3); // ATK ×1.5 for everyone.
     const friend = readShippedCaptain(seed, 3371);
@@ -724,7 +823,205 @@ describe('CaptainCoveragePage', () => {
 
     const card = page.visibleResultCards().find((entry) => entry.character.id === target.id);
     expect(page.showCaptainBoosts()).toBe(true);
-    expect(card?.leaderBoosts).toEqual({ hp: 1.3, atk: 7.5 });
+    expect(card?.leaderBoosts).toEqual({ hp: 1.2, atk: 4.5 });
+  });
+
+  /*
+   * 1amndjnucfk (owner, 2026-12-08: the same state). The Friend Captain follows the state of the
+   * Captain's tier, not its number: #4034's Tier 4 is Boosted, and #3445 has no Tier 4, so it
+   * gives its own Boosted x5 there. Before, it fell back to its normal x3 and the card read x17.25.
+   * Tiers 3 and 4 hold only their ATK; the HP x1.25 of their part still applies.
+   */
+  it.each([
+    { tier: 1, hp: 1.25 * 1.2, atk: 4.5 * 3 },
+    { tier: 2, hp: 1.25 * 1.3, atk: 5.25 * 5 },
+    { tier: 3, hp: 1.25 * 1.2, atk: 5 * 3 },
+    { tier: 4, hp: 1.25 * 1.3, atk: 5.75 * 5 },
+  ])('gives Friend Captain #3445 the state of #4034’s Tier $tier', async ({ tier, hp, atk }) => {
+    const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
+    const captain = readShippedCaptain(seed, 4034);
+    const friend = readShippedCaptain(seed, 3445);
+    const target = createCharacter({ id: 2001, type: 'INT', classes: ['Driven'] });
+    const { page } = createPage({ captains: [captain, friend], characters: [captain, friend, target] });
+
+    await page.ngOnInit();
+    await page.setTeamSlotCharacter(0, captain);
+    await page.setTeamSlotCharacter(1, friend);
+    await page.onTierCoverageToggle(tier, true);
+
+    const card = page.visibleResultCards().find((entry) => entry.character.id === target.id);
+    expect(card?.leaderBoosts?.atk).toBeCloseTo(atk, 10);
+    expect(card?.leaderBoosts?.hp).toBeCloseTo(hp, 10);
+  });
+
+  /*
+   * 1amndjnucfk (owner, 2026-12-08). A tier read from "by 5x instead if ..." holds only its ATK,
+   * so the card takes the HP of the same state's tier without a condition: x1.25 for #4034 and
+   * x1.5 for #4075 on every tier, as the live site showed before tiers were read.
+   */
+  it.each([
+    { id: 4034, type: 'INT', classes: ['Driven'], tier: 3, hp: 1.25, atk: 5 },
+    { id: 4034, type: 'INT', classes: ['Driven'], tier: 4, hp: 1.25, atk: 5.75 },
+    { id: 4075, type: 'STR', classes: ['Fighter'], tier: 3, hp: 1.5, atk: 4.25 },
+    { id: 4075, type: 'STR', classes: ['Fighter'], tier: 4, hp: 1.5, atk: 5.75 },
+  ])('keeps the Captain HP on #$id Tier $tier, which holds only its ATK', async ({
+    id, type, classes, tier, hp, atk,
+  }) => {
+    const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
+    const leader = readShippedCaptain(seed, id);
+    const target = createCharacter({ id: 2001, type, classes });
+    const { page } = createPage({ captains: [leader], characters: [leader, target] });
+    const boosts = () =>
+      page.visibleResultCards().find((card) => card.character.id === target.id)?.leaderBoosts;
+
+    await page.ngOnInit();
+    await page.setTeamSlotCharacter(0, leader);
+    await page.onTierCoverageToggle(tier, true);
+    expect(boosts()).toEqual({ hp, atk });
+    // In both seats, the same tier twice.
+    await page.setTeamSlotCharacter(1, leader);
+    expect(boosts()?.hp).toBeCloseTo(hp * hp, 10);
+    expect(boosts()?.atk).toBeCloseTo(atk * atk, 10);
+  });
+
+  /*
+   * 1amndjnucfk (owner, 2026-12-08). The missing HP comes from the tier of the SAME state without a
+   * condition, and only when that tier covers the card. A made-up Captain whose two states have
+   * different HP and scopes, since #4034 and #4075 cannot tell these apart.
+   */
+  it.each([
+    { tier: 3, classes: ['Slasher'], hp: 1.2, atk: 3.5 },
+    { tier: 4, classes: ['Slasher'], hp: 1.5, atk: 5.5 },
+    // Tier 1 boosts Slashers only, so a Striker gets no HP from it.
+    { tier: 3, classes: ['Striker'], hp: 0, atk: 3.5 },
+  ])('lends Tier $tier the HP of its own state’s tier without a condition ($classes)', async ({
+    tier, classes, hp, atk,
+  }) => {
+    const subsetTier = (
+      tierNumber: number,
+      boosted: boolean,
+      orb: boolean,
+      tierClasses: string[],
+      atkBoost: number,
+      hpBoost?: number,
+    ) => ({
+      tier: tierNumber,
+      kind: tierNumber === 1 ? ('baseline' as const) : ('conditional' as const),
+      scope: 'subset' as const,
+      characterConditions: {
+        universal: false,
+        fallbackOther: false,
+        selfOnly: false,
+        types: [],
+        classes: tierClasses,
+        characterTags: [],
+      },
+      teamConditions: [],
+      fieldConditions: [],
+      triggerConditions: [
+        ...(boosted
+          ? [{ kind: 'captain-branch-state' as const, branchLabel: 'Boosted Ability', rawClause: 'Boosted Ability:' }]
+          : []),
+        ...(orb ? [{ kind: 'other' as const, rawClause: 'if they have a beneficial orb' }] : []),
+      ],
+      clauses: [`Boosts ATK of ${tierClasses.join(' and ')} characters by ${atkBoost}x`],
+      atkBoost,
+      ...(hpBoost === undefined ? {} : { hpBoost }),
+    });
+    const leader = createCharacter({
+      id: 9201,
+      captainAbility: 'Normal ability. Boosted Ability: Boosted ability.',
+    });
+    leader.detail.captainAbilityCoverage = {
+      entries: [
+        {
+          key: 'captain',
+          label: 'Captain Ability',
+          tiers: [
+            subsetTier(1, false, false, ['Slasher'], 3, 1.2),
+            subsetTier(2, true, false, ['Slasher', 'Striker'], 5, 1.5),
+            subsetTier(3, false, true, ['Slasher', 'Striker'], 3.5),
+            subsetTier(4, true, true, ['Slasher', 'Striker'], 5.5),
+          ],
+        },
+      ],
+    };
+    const target = createCharacter({ id: 2001, classes });
+    const { page } = createPage({ captains: [leader], characters: [leader, target] });
+
+    await page.ngOnInit();
+    await page.setTeamSlotCharacter(0, leader);
+    await page.onTierCoverageToggle(tier, true);
+
+    const card = page.visibleResultCards().find((entry) => entry.character.id === target.id);
+    expect(card?.leaderBoosts).toEqual({ hp, atk });
+  });
+
+  /*
+   * 1amndjnucfk. In the Boosted state the Friend Captain gives its first Boosted tier that covers
+   * the card: #3097's Boosted tiers do not cover a [STR] Slasher, so it gives nothing there, and
+   * #4034's first one is Tier 2 (x5.25), not its stronger Tier 4 (x5.75 with a beneficial orb).
+   * #2881's Boosted Ability boosts [STR], [QCK] and [PSY] only, so a [DEX] Cerebral card gets
+   * nothing from it in that state, though its normal ability boosts Cerebral (a known limit).
+   */
+  it.each([
+    { friendId: 3097, type: 'STR', classes: ['Slasher'], hp: 1.3, atk: 5 },
+    { friendId: 4034, type: 'INT', classes: ['Driven'], hp: 1.3 * 1.25, atk: 5 * 5.25 },
+    { friendId: 2881, type: 'DEX', classes: ['Cerebral'], hp: 1.3, atk: 5 },
+  ])('gives #3445’s Boosted Tier 2 the first covering Boosted tier of Friend Captain #$friendId', async ({
+    friendId, type, classes, hp, atk,
+  }) => {
+    const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
+    const captain = readShippedCaptain(seed, 3445);
+    const friend = readShippedCaptain(seed, friendId);
+    const target = createCharacter({ id: 2001, type, classes });
+    const { page } = createPage({ captains: [captain, friend], characters: [captain, friend, target] });
+
+    await page.ngOnInit();
+    await page.setTeamSlotCharacter(0, captain);
+    await page.setTeamSlotCharacter(1, friend);
+    await page.onTierCoverageToggle(2, true);
+
+    const card = page.visibleResultCards().find((entry) => entry.character.id === target.id);
+    expect(card?.leaderBoosts?.atk).toBeCloseTo(atk, 10);
+    expect(card?.leaderBoosts?.hp).toBeCloseTo(hp, 10);
+  });
+
+  // 1amndjnucfk. The strongest pressed tier is chosen with the Friend Captain's boost included:
+  // #2881's Tier 1 alone is the stronger Captain tier here, but its Tier 2 with #3445's Boosted x5
+  // is the stronger total.
+  it('chooses the strongest pressed tier with the Friend Captain boost included', async () => {
+    const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
+    const captain = readShippedCaptain(seed, 2881);
+    const friend = readShippedCaptain(seed, 3445);
+    const target = createCharacter({ id: 2001, type: 'STR', classes: ['Cerebral'] });
+    const { page } = createPage({ captains: [captain, friend], characters: [captain, friend, target] });
+
+    await page.ngOnInit();
+    await page.setTeamSlotCharacter(0, captain);
+    await page.setTeamSlotCharacter(1, friend);
+    await page.onTierCoverageToggle(1, true);
+    await page.onTierCoverageToggle(2, true);
+
+    const card = page.visibleResultCards().find((entry) => entry.character.id === target.id);
+    expect(card?.leaderBoosts?.atk).toBeCloseTo(11.25, 10);
+    expect(card?.leaderBoosts?.hp).toBeCloseTo(1.3, 10);
+  });
+
+  // 1amndjnucfk. Only a Captain with a Boosted tier takes the pressed-tier path: #2073's tiers are
+  // Gear states, so its card keeps the numbers it always had and names no form.
+  it('keeps the usual numbers for a Captain whose tiers are other states (#2073)', async () => {
+    const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
+    const leader = readShippedCaptain(seed, 2073);
+    const { page } = createPage({ captains: [leader], characters: [leader] });
+
+    await page.ngOnInit();
+    await page.setTeamSlotCharacter(0, leader);
+    await page.onTierCoverageToggle(1, true);
+
+    const card = page.visibleResultCards().find((entry) => entry.character.id === leader.id);
+    expect(card?.leaderBoosts).toEqual({ hp: 1.25, atk: 4 });
+    expect(card?.bonusForms).toBeNull();
   });
 
   it('opens one cost hint at a time and closes it on a second press', async () => {

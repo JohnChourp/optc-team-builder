@@ -8,7 +8,10 @@ import {
   applyOverrideToCharacterListItem,
   createLocalCharacterOverrideFromRecord,
 } from '../../src/app/core/services/character-overrides.utils';
-import { type CharacterDetailRecord } from '../../src/app/core/models/optc.models';
+import {
+  type CharacterCaptainAbilityCoverageTier,
+  type CharacterDetailRecord,
+} from '../../src/app/core/models/optc.models';
 import { extractCoverageTiers } from './captain-ability-coverage.mjs';
 import { buildDatasetDatabaseBytes, loadSqlJs } from './dataset-binary.mjs';
 import { resolveCharacterCaptainBoosts } from './optc-dataset.mjs';
@@ -198,13 +201,15 @@ describe('captain grammar parity over the shipped dataset', () => {
      * by 4.5x, their HP by 1.3x" left the Shooter and Driven HP inside the Captain's own boost,
      * and the app dropped it while the shipped tier kept it. Compare each one-ability Captain
      * whose only tier is a baseline scoped by Class alone, against a target of its first Class.
-     * A Captain with more tiers ("Boosted Ability:", #3370) is left out: the app reads its best
-     * tier there, not the first.
+     * A Captain's Boosted Ability tiers ("Boosted Ability:", #3370) are left out: the app reads
+     * its normal ability (1amndjnucfk).
      */
     let compared = 0;
     const drifted = seedCharacters.flatMap(({ record }) => {
       const entries = record.detail?.captainAbilityCoverage?.entries ?? [];
-      const tiers = entries.length === 1 ? (entries[0]?.tiers ?? []) : [];
+      const tiers = entries.length === 1
+        ? (entries[0]?.tiers ?? []).filter((entry) => !isBoostedAbilityTier(entry))
+        : [];
       const tier = tiers.length === 1 ? tiers[0] : undefined;
       const conditions = tier?.characterConditions;
       if (
@@ -311,6 +316,14 @@ interface RangeClause {
 
 const TYPES = ['STR', 'DEX', 'QCK', 'PSY', 'INT'];
 const CLASSES = ['Fighter', 'Slasher', 'Striker', 'Shooter', 'Free Spirit', 'Driven', 'Cerebral', 'Powerhouse', 'Evolver', 'Booster'];
+
+/** 1amndjnucfk. A tier the build made from a "Boosted Ability:" part. */
+function isBoostedAbilityTier(tier: CharacterCaptainAbilityCoverageTier): boolean {
+  return tier.triggerConditions.some(
+    (condition) =>
+      condition.kind === 'captain-branch-state' && condition.branchLabel === 'Boosted Ability',
+  );
+}
 
 /** Written out rather than imported: the oracle must not be the function under test. */
 function inRange(value: number, range: ValueRange | undefined): boolean {

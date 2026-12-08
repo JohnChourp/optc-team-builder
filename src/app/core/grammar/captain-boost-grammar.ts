@@ -28,6 +28,9 @@
  *    and rarity scope of every generated tier (captain-ability-coverage.mjs), and who a cost- or
  *    rarity-scoped Captain actually boosts at runtime (captain-coverage.utils.ts and
  *    captain-coverage-filter.utils.ts).
+ *  - `splitBoostedCaptainAbility` - the normal part for the boost columns above, the runtime
+ *    coverage (captain-coverage.utils.ts) and the Auto Team Builder; the build turns the Boosted
+ *    part into tiers of its own (captain-ability-coverage.mjs).
  *
  * Three constraints keep it importable from both sides. Do not relax them:
  *
@@ -122,6 +125,8 @@ const MISSING_BY_BOOST_PATTERN =
 const SELF_ONLY_STAT_OWNER_LEAD_IN_PATTERN =
   /\b(?:this\s+character['’]s|own)(?:\s+(?:atk|hp)\s+and)?\s*$/i;
 const SINGULAR_ALL_CHARACTER_PATTERN = /\ball\s+character\b(?!['’])/gi;
+// 1amndjnucfk. "by approximately 5.25x" (#4034's Boosted Ability, #4139) reads as "by 5.25x".
+const APPROXIMATE_MULTIPLIER_PATTERN = /\bby\s+approximately\s+(?=\d)/gi;
 const RCV_THEN_THEIR_STAT_BOOST_PATTERN =
   /\b(boosts?)\s+RCV\s+of\s+((?:(?!\bboosts?\b|\bby\b)[^.;])+?\s+characters)\s+by\s+(\d+(?:\.\d+)?x)\s+and\s+their\s+(ATK|HP)\s+by\b/gi;
 const HP_RIDER_BEFORE_ATK_ALTERNATIVES_PATTERN =
@@ -140,7 +145,8 @@ export function resolveCaptainBoosts(
   detail: CaptainAbilityTextSource | null | undefined,
   normalizeText: (text: string) => string,
 ): CaptainBoosts {
-  const captainText = resolveDefaultCaptainAbilityText(detail);
+  // 1amndjnucfk. The columns hold the normal ability, never the Boosted Ability after it.
+  const captainText = splitBoostedCaptainAbility(resolveDefaultCaptainAbilityText(detail)).normal;
   const defaultCaptainText = extractDefaultCaptainBoostText(captainText, normalizeText);
   const captainHpBoost = extractHighestCaptainBoost(defaultCaptainText, 'hp', normalizeText);
   const captainAtkBoost = extractHighestCaptainBoost(defaultCaptainText, 'atk', normalizeText);
@@ -149,6 +155,42 @@ export function resolveCaptainBoosts(
     captainHpBoost,
     captainAtkBoost,
     captainAverageBoost: (captainHpBoost + captainAtkBoost) / 2,
+  };
+}
+
+/**
+ * 1amndjnucfk. "Boosted Ability:" starts a second, stronger copy of the whole Captain ability:
+ * "Boosts ATK of all characters by 3x and their HP by 1.2x. Boosted Ability: Boosts ATK of all
+ * characters by 5x and their HP by 1.3x." (#3445). 49 characters carry it, each text once. No
+ * reader knew the label, so each took the larger numbers of the two as the normal ability.
+ *
+ * The owner's rules: Tier 1 is the normal ability and the Boosted Ability is a tier of its own
+ * (2026-12-05), and the boost columns, the Auto Team Builder and the coverage read the normal
+ * ability only (2026-12-07). The Boosted Ability is read like a "Powered Up Captain:" branch.
+ */
+const BOOSTED_ABILITY_LABEL_PATTERN = /\bBoosted Ability\s*:/i;
+
+/** The label the build gives the Boosted Ability tiers, as a `captain-branch-state` trigger. */
+export const BOOSTED_ABILITY_BRANCH_LABEL = 'Boosted Ability';
+
+export interface BoostedCaptainAbilityParts {
+  /** The text before "Boosted Ability:", or the whole text when it has none. */
+  normal: string;
+  /** The text after the label; `null` when the text has no Boosted Ability. */
+  boosted: string | null;
+}
+
+export function splitBoostedCaptainAbility(text: string | null | undefined): BoostedCaptainAbilityParts {
+  const value = String(text ?? '');
+  const label = BOOSTED_ABILITY_LABEL_PATTERN.exec(value);
+
+  if (!label) {
+    return { normal: value, boosted: null };
+  }
+
+  return {
+    normal: value.slice(0, label.index).trim(),
+    boosted: value.slice(label.index + label[0].length).trim(),
   };
 }
 
@@ -383,6 +425,7 @@ export function normalizeCaptainBoostWordingVariants(text: string): string {
   }
 
   return String(text)
+    .replace(APPROXIMATE_MULTIPLIER_PATTERN, 'by ')
     .replace(SINGULAR_POSSESSIVE_BOOST_PATTERN, "$1characters'$2")
     .replace(MISSING_BY_BOOST_PATTERN, '$1 by $2')
     .replace(SINGULAR_ALL_CHARACTER_PATTERN, 'all characters')
