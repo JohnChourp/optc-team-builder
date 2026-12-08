@@ -885,6 +885,79 @@ describe('CaptainCoveragePage', () => {
   });
 
   /*
+   * 1amndjnucfk (owner, 2026-12-08). The missing HP comes from the tier of the SAME state without a
+   * condition, and only when that tier covers the card. A made-up Captain whose two states have
+   * different HP and scopes, since #4034 and #4075 cannot tell these apart.
+   */
+  it.each([
+    { tier: 3, classes: ['Slasher'], hp: 1.2, atk: 3.5 },
+    { tier: 4, classes: ['Slasher'], hp: 1.5, atk: 5.5 },
+    // Tier 1 boosts Slashers only, so a Striker gets no HP from it.
+    { tier: 3, classes: ['Striker'], hp: 0, atk: 3.5 },
+  ])('lends Tier $tier the HP of its own state’s tier without a condition ($classes)', async ({
+    tier, classes, hp, atk,
+  }) => {
+    const subsetTier = (
+      tierNumber: number,
+      boosted: boolean,
+      orb: boolean,
+      tierClasses: string[],
+      atkBoost: number,
+      hpBoost?: number,
+    ) => ({
+      tier: tierNumber,
+      kind: tierNumber === 1 ? ('baseline' as const) : ('conditional' as const),
+      scope: 'subset' as const,
+      characterConditions: {
+        universal: false,
+        fallbackOther: false,
+        selfOnly: false,
+        types: [],
+        classes: tierClasses,
+        characterTags: [],
+      },
+      teamConditions: [],
+      fieldConditions: [],
+      triggerConditions: [
+        ...(boosted
+          ? [{ kind: 'captain-branch-state' as const, branchLabel: 'Boosted Ability', rawClause: 'Boosted Ability:' }]
+          : []),
+        ...(orb ? [{ kind: 'other' as const, rawClause: 'if they have a beneficial orb' }] : []),
+      ],
+      clauses: [`Boosts ATK of ${tierClasses.join(' and ')} characters by ${atkBoost}x`],
+      atkBoost,
+      ...(hpBoost === undefined ? {} : { hpBoost }),
+    });
+    const leader = createCharacter({
+      id: 9201,
+      captainAbility: 'Normal ability. Boosted Ability: Boosted ability.',
+    });
+    leader.detail.captainAbilityCoverage = {
+      entries: [
+        {
+          key: 'captain',
+          label: 'Captain Ability',
+          tiers: [
+            subsetTier(1, false, false, ['Slasher'], 3, 1.2),
+            subsetTier(2, true, false, ['Slasher', 'Striker'], 5, 1.5),
+            subsetTier(3, false, true, ['Slasher', 'Striker'], 3.5),
+            subsetTier(4, true, true, ['Slasher', 'Striker'], 5.5),
+          ],
+        },
+      ],
+    };
+    const target = createCharacter({ id: 2001, classes });
+    const { page } = createPage({ captains: [leader], characters: [leader, target] });
+
+    await page.ngOnInit();
+    await page.setTeamSlotCharacter(0, leader);
+    await page.onTierCoverageToggle(tier, true);
+
+    const card = page.visibleResultCards().find((entry) => entry.character.id === target.id);
+    expect(card?.leaderBoosts).toEqual({ hp, atk });
+  });
+
+  /*
    * 1amndjnucfk. In the Boosted state the Friend Captain gives its first Boosted tier that covers
    * the card: #3097's Boosted tiers do not cover a [STR] Slasher, so it gives nothing there, and
    * #4034's first one is Tier 2 (x5.25), not its stronger Tier 4 (x5.75 with a beneficial orb).
