@@ -88,6 +88,8 @@ import {
 import {
   buildAutoBuildAbilityCoverageBreakdown,
   buildAutoTeamResult,
+  createAutoTeamRosterPassMemo,
+  type AutoTeamRosterPassMemo,
   resolveAutoBuildTeamPowerPreferenceScore,
   resolveCharacterFacetMatches,
 } from './auto-team-builder.utils';
@@ -1201,6 +1203,8 @@ export class AutoTeamBuilderService {
 
     const orderById = new Map(records.map((record, index) => [record.id, index] as const));
     const rankedResults = new Map<string, AutoBuildRankedResult>();
+    // 1amndjnud7b. One pass, one memo: every team below has leaders from this same roster.
+    const rosterPassMemo = createAutoTeamRosterPassMemo();
     const leaderPairs = this.enumerateRosterLeaderPairs(
       availableRosterIds,
       captainCharacterId,
@@ -1249,7 +1253,7 @@ export class AutoTeamBuilderService {
             enemyMechanics,
           },
         );
-        const result = buildAutoTeamResult(teamRecords, input);
+        const result = this.buildRosterPassTeam(teamRecords, input, rosterPassMemo);
 
         if (!result) {
           continue;
@@ -2764,6 +2768,15 @@ export class AutoTeamBuilderService {
     });
 
     return leaderPairs;
+  }
+
+  /** 1amndjnud7b. One team of the roster pass, a method of its own so its specs can watch every call. */
+  private buildRosterPassTeam(
+    teamRecords: CharacterDetailRecord[],
+    input: AutoBuildInput,
+    rosterPassMemo: AutoTeamRosterPassMemo,
+  ): ReturnType<typeof buildAutoTeamResult> {
+    return buildAutoTeamResult(teamRecords, input, { rosterPassMemo });
   }
 
   private *enumerateSubCombinations(

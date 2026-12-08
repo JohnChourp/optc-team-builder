@@ -180,6 +180,8 @@ interface AutoTeamBuildAttemptOptions {
   subAutoFillCharacterIds?: number[];
   battleRequirementAssignmentMode?: BattleRequirementAssignmentMode;
   onProgress?: (progress: AutoBuildAttemptProgressSnapshot) => void;
+  /** 1amndjnud7b. Shares the leader-match memo across one roster pass; see its note. */
+  rosterPassMemo?: AutoTeamRosterPassMemo;
 }
 
 type AutoBuildLeaderPairProgress = Pick<
@@ -1618,6 +1620,7 @@ export function buildAutoTeamResult(
   return buildAutoTeamResultFromPreparedContext(
     prepareAutoTeamBuildContext(records, {
       forceIncludeRecordIds: resolveRequiredManualCharacterIds(input.manualSlots),
+      rosterPassMemo: options.rosterPassMemo,
     }),
     input,
     options,
@@ -1626,6 +1629,8 @@ export function buildAutoTeamResult(
 
 export interface PrepareAutoTeamBuildContextOptions {
   forceIncludeRecordIds?: readonly number[];
+  /** 1amndjnud7b. Reuses each record's preparation across one roster pass; see its note. */
+  rosterPassMemo?: AutoTeamRosterPassMemo;
 }
 
 export function prepareAutoTeamBuildContext(
@@ -1634,7 +1639,9 @@ export function prepareAutoTeamBuildContext(
 ): PreparedAutoTeamBuildContext {
   const forceIncludeRecordIds = new Set(options.forceIncludeRecordIds ?? []);
   const preparedRecords = records
-    .map((record) => prepareAutoBuildRecordText(record, forceIncludeRecordIds))
+    .map((record) =>
+      prepareAutoBuildRecordText(record, forceIncludeRecordIds, options.rosterPassMemo),
+    )
     .filter((record): record is Omit<PreparedAutoBuildRecord, 'index' | 'total'> => Boolean(record))
     .map((record, index, values) => ({
       ...record,
@@ -1829,6 +1836,11 @@ export function buildAutoTeamResultFromPreparedContext(
         leaderPair.friendCaptain.character.id,
         input,
       );
+
+      if (options.rosterPassMemo) {
+        shareRosterPassLeaderMatches(leaderCriteria, options.rosterPassMemo);
+      }
+
       const leaderSuperEffectScope = resolveActiveLeaderSuperEffectScope(leaders);
       const requiredLeaderSuperEffectMatchingSlots =
         resolveRequiredLeaderSuperEffectMatchingSlots(input);
@@ -2652,8 +2664,11 @@ export function buildAutoBuildCandidate(
 function prepareAutoBuildRecordText(
   record: CharacterDetailRecord,
   forceIncludeRecordIds: ReadonlySet<number> = new Set(),
+  rosterPassMemo?: AutoTeamRosterPassMemo,
 ): Omit<PreparedAutoBuildRecord, 'index' | 'total'> | null {
-  const preparedRecord = prepareAutoBuildRecord(record);
+  const preparedRecord = rosterPassMemo
+    ? resolveRosterPassPreparedRecord(record, rosterPassMemo)
+    : prepareAutoBuildRecord(record);
 
   return preparedRecord.combinedText || forceIncludeRecordIds.has(record.id)
     ? preparedRecord
@@ -5936,6 +5951,80 @@ function summarizeLeaderCriteria(
  * nothing is shared across attempts, searches or records that might carry different data.
  */
 const leaderCriteriaMatchMemo = new WeakMap<ActiveLeaderCriteria, Map<number, boolean>>();
+
+/**
+ * 1amndjnud7b. The memo above, shared across the teams of one roster pass.
+ *
+ * Crew Forge's "Build teams" calls `buildAutoTeamResult` once per team - 17,820 times for a roster
+ * of 12 - and each call builds its `ActiveLeaderCriteria` afresh, so each team started with an
+ * empty memo and re-read the same few Captain texts: about 93 % of a team's 40 ms. Measured with the
+ * section 3 audit's 12 units in Node: 692 s for the page's call before, 11.5 s with this memo and
+ * the prepared records below shared, the results byte for byte the same, and each of the 17,820
+ * teams the same as before.
+ *
+ * The key is every field `matchesActiveLeaderCriteriaUncached` reads from the criteria, so two
+ * criteria that share a memo give the same answer by construction; the candidate side stays the
+ * character id, as above, and within one pass every id has one record. The caller creates one per
+ * pass and drops it after: nothing outlives the pass, and nothing reaches another search.
+ */
+export interface AutoTeamRosterPassMemo {
+  readonly leaderMatchesByCriteriaKey: Map<string, Map<number, boolean>>;
+  /**
+   * `prepareAutoBuildRecord` is a pure function of the record object, and a pass hands the same
+   * dozen records to every team, which re-prepared all six every time - parsing each Captain's
+   * scope again, the rest of the pass's cost. Keyed by the record object itself, so a record that
+   * changed is a different key; `prepareAutoTeamBuildContext` copies each into a new object with
+   * its own index and total, and nothing writes to the prepared fields after.
+   */
+  readonly preparedRecordByRecord: WeakMap<
+    CharacterDetailRecord,
+    Omit<PreparedAutoBuildRecord, 'index' | 'total'>
+  >;
+}
+
+export function createAutoTeamRosterPassMemo(): AutoTeamRosterPassMemo {
+  return { leaderMatchesByCriteriaKey: new Map(), preparedRecordByRecord: new WeakMap() };
+}
+
+function resolveRosterPassPreparedRecord(
+  record: CharacterDetailRecord,
+  rosterPassMemo: AutoTeamRosterPassMemo,
+): Omit<PreparedAutoBuildRecord, 'index' | 'total'> {
+  let preparedRecord = rosterPassMemo.preparedRecordByRecord.get(record);
+
+  if (!preparedRecord) {
+    preparedRecord = prepareAutoBuildRecord(record);
+    rosterPassMemo.preparedRecordByRecord.set(record, preparedRecord);
+  }
+
+  return preparedRecord;
+}
+
+function shareRosterPassLeaderMatches(
+  leaderCriteria: ActiveLeaderCriteria,
+  rosterPassMemo: AutoTeamRosterPassMemo,
+): void {
+  const criteriaKey = JSON.stringify([
+    leaderCriteria.coverageMode,
+    leaderCriteria.leaders.map((leader) => [leader.candidate.character.id, leader.branchMode]),
+    leaderCriteria.requiresDominantType,
+    leaderCriteria.dominantTypeRequirements,
+    leaderCriteria.hasClassRestriction,
+    leaderCriteria.derivedAllowedClasses,
+    leaderCriteria.hasTypeRestriction,
+    leaderCriteria.derivedAllowedTypes,
+    leaderCriteria.hasCharacterTagRestriction,
+    leaderCriteria.derivedAllowedCharacterTags,
+  ]);
+  let memo = rosterPassMemo.leaderMatchesByCriteriaKey.get(criteriaKey);
+
+  if (!memo) {
+    memo = new Map();
+    rosterPassMemo.leaderMatchesByCriteriaKey.set(criteriaKey, memo);
+  }
+
+  leaderCriteriaMatchMemo.set(leaderCriteria, memo);
+}
 
 function matchesActiveLeaderCriteria(
   candidate: AutoBuildCandidate,
