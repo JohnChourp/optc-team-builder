@@ -422,6 +422,38 @@ describe('captain coverage filter model', () => {
     expect(targetMatchesAnyApplicableCaptainCoverageTier(captain, slasher)).toBe(false);
   });
 
+  // Only the "Boosted Ability" state is left out: a tier of another Captain state still counts.
+  it('still counts a tier of another Captain state, such as "Powered Up Captain:"', () => {
+    const coverage = buildNormalAndBoostedCoverage();
+    const [normal, boosted] = coverage.entries[0].tiers;
+    coverage.entries[0].tiers.push({
+      ...boosted,
+      tier: 3,
+      scope: 'subset',
+      characterConditions: { ...normal.characterConditions, classes: ['Slasher'] },
+      triggerConditions: [
+        {
+          kind: 'captain-branch-state',
+          branchLabel: 'Powered Up Captain',
+          rawClause: 'Powered Up Captain:',
+        },
+      ],
+      clauses: ['Boosts ATK of Slasher characters by 4x'],
+      atkBoost: 4,
+    });
+    const captain = createCharacter({
+      id: 3370,
+      classes: ['Free Spirit'],
+      captainAbilityCoverage: coverage,
+    });
+    const slasher = createCharacter({ id: 9301, classes: ['Slasher'] });
+
+    expect(resolveCaptainAllTierCoverage(captain, [{ character: captain }, { character: slasher }])).toEqual(
+      expect.objectContaining({ totalTierCount: 2 }),
+    );
+    expect(targetMatchesAnyApplicableCaptainCoverageTier(captain, slasher)).toBe(true);
+  });
+
   it('uses parsed tier metadata when text coverage has no targetable cost clauses', () => {
     const captain = createCharacter({
       id: 4572,

@@ -188,6 +188,45 @@ describe('extractCoverageTiers with a Boosted Ability (1amndjnucfk)', () => {
     });
   });
 
+  // No shipped Boosted part gives these kinds yet. A Boosted tier is never the baseline, but an
+  // 'unconditional-top' one still counts among the tiers without a condition, and a
+  // 'baseline-and-conditional' one keeps its kind so the tier help can still split its clauses.
+  it('places a Boosted unconditional-top tier before the conditional ones', () => {
+    const tiers = extractCoverageTiers(
+      'Boosts ATK of Slasher characters by 2x, by 2.5x instead if they have a beneficial orb. ' +
+        `${LABEL} Boosts ATK of Slasher characters by 4x and boosts ATK of all other characters by 3x.`,
+    );
+
+    expect(
+      tiers.map((tier) => ({ tier: tier.tier, kind: tier.kind, atk: tier.atkBoost, boosted: isBoostedTier(tier) })),
+    ).toEqual([
+      { tier: 1, kind: 'baseline', atk: 2, boosted: false },
+      { tier: 2, kind: 'conditional', atk: 3, boosted: true },
+      { tier: 3, kind: 'conditional', atk: 4, boosted: true },
+      { tier: 4, kind: 'conditional', atk: 2.5, boosted: false },
+    ]);
+  });
+
+  it('keeps a Boosted baseline-and-conditional tier, marked as Boosted', () => {
+    const tiers = extractCoverageTiers(
+      `Boosts ATK of all characters by 2x. ${LABEL} Boosts HP of all characters by 1.25x. ` +
+        'If you have 6 [PSY] characters in your crew, boosts ATK of all characters by 5.25x.',
+    );
+
+    expect(
+      tiers.map((tier) => ({
+        tier: tier.tier,
+        kind: tier.kind,
+        atk: tier.atkBoost,
+        hp: tier.hpBoost,
+        boosted: isBoostedTier(tier),
+      })),
+    ).toEqual([
+      { tier: 1, kind: 'baseline', atk: 2, hp: undefined, boosted: false },
+      { tier: 2, kind: 'baseline-and-conditional', atk: 5.25, hp: 1.25, boosted: true },
+    ]);
+  });
+
   it('reads the normal part exactly as a Captain without a Boosted Ability', () => {
     const tiers = extractCoverageTiers(`${normal} ${LABEL} ${boosted}`);
 
@@ -257,17 +296,43 @@ describe('Boosted Ability over the shipped dataset (1amndjnucfk)', () => {
     expect(drifted).toEqual([]);
   });
 
-  it('keeps the Boosted Ability out of Captain Coverage', () => {
-    const drifted = boostedCaptains.flatMap(({ record }) => {
-      const { detail: _detail, ...target } = record;
-      const read = resolveCaptainCoverage(record, target as CharacterListItem).boosts;
-      const normal = resolveCaptainCoverage(withNormalTexts(record), target as CharacterListItem).boosts;
-      return read.hp === normal.hp && read.atk === normal.atk
-        ? []
-        : [`#${record.id} read ${read.hp}/${read.atk} normal ${normal.hp}/${normal.atk}`];
-    });
+  // Both modes: Captain Coverage reads the full ability, the Auto Team Builder its boost scope.
+  it.each(['fullAbilityCoverage', 'simpleBoostScope'] as const)(
+    'keeps the Boosted Ability out of the coverage (%s)',
+    (coverageMode) => {
+      const drifted = boostedCaptains.flatMap(({ record }) => {
+        const { detail: _detail, ...target } = record;
+        const read = resolveCaptainCoverage(record, target as CharacterListItem, { coverageMode }).boosts;
+        const normal = resolveCaptainCoverage(withNormalTexts(record), target as CharacterListItem, {
+          coverageMode,
+        }).boosts;
+        return read.hp === normal.hp && read.atk === normal.atk
+          ? []
+          : [`#${record.id} read ${read.hp}/${read.atk} normal ${normal.hp}/${normal.atk}`];
+      });
 
-    expect(drifted).toEqual([]);
+      expect(drifted).toEqual([]);
+    },
+  );
+
+  // #3300 holds its Boosted Ability only in the combined form: "Boosts ATK of Shooter and Driven
+  // characters by 5x" there, "of all characters by 5x" after the label. Read whole, the combined
+  // form looks crew-wide and the Auto Team Builder falls back to the two halves (x3.75).
+  it('reads #3300’s combined form without its Boosted Ability in the Auto Team Builder', () => {
+    const captain = boostedCaptains.find(({ record }) => record.id === 3300)!.record;
+    const shooter = {
+      id: 9001,
+      name: 'Shooter',
+      type: 'STR',
+      classes: ['Shooter', 'Fighter'],
+      primaryClass: 'Shooter',
+      secondaryClass: 'Fighter',
+    } as CharacterListItem;
+
+    expect(resolveCaptainCoverage(captain, shooter, { coverageMode: 'simpleBoostScope' }).boosts).toEqual({
+      hp: 1.3,
+      atk: 5,
+    });
   });
 
   it('keeps the shipped cases the owner looked at', () => {
@@ -303,7 +368,8 @@ describe('Boosted Ability over the shipped dataset (1amndjnucfk)', () => {
       { tier: 2, hp: 0, atk: 5, boosted: true },
       { tier: 3, hp: 0, atk: 3, boosted: false },
     ]);
-    // "by approximately 5.25x" in the Boosted Ability.
+    // "by approximately 5.25x" in the Boosted Ability. Tiers 3 and 4 come from "by 5x instead if
+    // ...", which holds only the ATK; the Captain Coverage card takes their HP from Tiers 1 and 2.
     expect(tiersOf(4034)).toEqual([
       { tier: 1, hp: 1.25, atk: 4.5, boosted: false },
       { tier: 2, hp: 1.25, atk: 5.25, boosted: true },

@@ -297,6 +297,31 @@ describe('collectPinnedLeaderScopes', () => {
     expect(scope.name).toBe('Character 9');
     expect(scope.tiers[0].types).toEqual(['QCK']);
   });
+
+  // 1amndjnucfk. #2881: Driven and Cerebral normally, [STR], [QCK] and [PSY] in its Boosted Ability.
+  it('leaves out the Boosted Ability tiers, as the rest of the Auto Team Builder does', () => {
+    const leader = record(2881, 'STR', ['Driven', 'Cerebral'], [], { types: [], classes: ['Driven', 'Cerebral'] });
+    const [normalTier] = leader.detail.captainAbilityCoverage!.entries[0]!.tiers;
+    leader.detail.captainAbilityCoverage!.entries[0]!.tiers.push({
+      ...normalTier!,
+      tier: 2,
+      kind: 'conditional',
+      characterConditions: { ...normalTier!.characterConditions, types: ['STR', 'QCK', 'PSY'], classes: [] },
+      triggerConditions: [
+        { kind: 'captain-branch-state', branchLabel: 'Boosted Ability', rawClause: 'Boosted Ability:' },
+      ],
+    });
+
+    const [scope] = collectPinnedLeaderScopes({
+      records: [leader],
+      manualLeaderCharacterIds: [2881],
+      requireFullCoverage: true,
+    });
+
+    expect(scope.tiers).toEqual([
+      { universal: false, types: [], classes: ['Driven', 'Cerebral'], characterTags: [] },
+    ]);
+  });
 });
 
 /**

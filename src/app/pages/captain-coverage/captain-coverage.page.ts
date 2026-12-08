@@ -1282,12 +1282,13 @@ export class CaptainCoveragePage implements OnInit {
       let bonusForms: Array<string | null> | null = null;
       let formClassMatch = resolveFormOnlyClassMatch(character, classFacet);
       if (captain && captainBonusTiers.length) {
+        const friendNormalByForm = new Map<CharacterListItem, CaptainCoverageResult | null>();
         const bonus = resolveSelectedEventCardBoosts(captain, captainBonusTiers, target, (state, captainTier) => {
           if (!friendCaptain) {
             return null;
           }
           if (friendCaptain.id === captain.id) {
-            return readTierBoosts(captainTier);
+            return readTierBoosts(captain, captainTier, state);
           }
           /*
            * 1amndjnucfk (owner, 2026-12-08: the same state). In the Boosted state the Friend
@@ -1298,10 +1299,16 @@ export class CaptainCoveragePage implements OnInit {
            */
           if (friendBoostedTiers.length && isBoostedAbilityCoverageTier(captainTier)) {
             const friendTier = friendBoostedTiers.find((tier) => tierCoversCard(friendCaptain, tier, state));
-            return friendTier ? readTierBoosts(friendTier) : null;
+            return friendTier ? readTierBoosts(friendCaptain, friendTier, state) : null;
           }
-          const coverage = state.character === character ? friendCoverage : resolveFriendCoverage(state);
-          return coverage?.boosts ?? null;
+          // The normal friend boost does not depend on the Captain's tier: read it once per form.
+          if (!friendNormalByForm.has(state.character)) {
+            friendNormalByForm.set(
+              state.character,
+              state.character === character ? friendCoverage : resolveFriendCoverage(state),
+            );
+          }
+          return friendNormalByForm.get(state.character)?.boosts ?? null;
         });
         leaderBoosts = bonus.boosts;
         bonusForms = bonus.forms;
@@ -2488,8 +2495,30 @@ function tierCoversCard(
   );
 }
 
-function readTierBoosts(tier: CharacterCaptainAbilityCoverageTier): CaptainCoverageBoosts {
-  return { hp: tier.hpBoost ?? 0, atk: tier.atkBoost ?? 0 };
+/**
+ * The numbers a tier gives a card it covers. 1amndjnucfk (owner, 2026-12-08): a tier read from
+ * "by 5x instead if ..." holds only its ATK (#4034 and #4075, Tiers 3 and 4), though the HP of its
+ * part applies all the same. So a number the tier lacks comes from the tier of the same state
+ * (normal or Boosted) without a condition of its own, when that tier covers the card.
+ */
+function readTierBoosts(
+  leader: CharacterDetailRecord,
+  tier: CharacterCaptainAbilityCoverageTier,
+  target: CaptainCoverageFilterTarget,
+): CaptainCoverageBoosts {
+  if (tier.hpBoost !== undefined && tier.atkBoost !== undefined) {
+    return { hp: tier.hpBoost, atk: tier.atkBoost };
+  }
+  const boosted = isBoostedAbilityCoverageTier(tier);
+  const base = getCaptainCoverageTiers(leader).find((other) =>
+    other !== tier &&
+    isBoostedAbilityCoverageTier(other) === boosted &&
+    !other.teamConditions.length &&
+    !other.fieldConditions.length &&
+    // A Boosted tier's one trigger is its state; any other trigger is a condition.
+    other.triggerConditions.length === (boosted ? 1 : 0) &&
+    tierCoversCard(leader, other, target));
+  return { hp: tier.hpBoost ?? base?.hpBoost ?? 0, atk: tier.atkBoost ?? base?.atkBoost ?? 0 };
 }
 
 /** The card has one pair of numbers: the strongest ATK, and the higher HP on a tie. */
@@ -2525,7 +2554,7 @@ function resolveSelectedEventCardBoosts(
       if (!tierCoversCard(captain, tier, state)) {
         continue;
       }
-      const primary = readTierBoosts(tier);
+      const primary = readTierBoosts(captain, tier, state);
       const friend = friendBonusFor(state, tier);
       const total = friend ? combineLeaderCaptainCoverageBoosts([primary, friend]) : primary;
       if (isStrongerBoost(total, formBest)) {

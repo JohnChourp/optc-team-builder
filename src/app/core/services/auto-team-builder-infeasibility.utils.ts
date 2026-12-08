@@ -6,6 +6,7 @@ import type {
 import type { CharacterDetailRecord } from '../models/optc.models';
 
 import { matchesAbilityRequirement } from './auto-team-builder-ability-match.utils';
+import { isBoostedAbilityCoverageTier } from './captain-coverage-filter.utils';
 import type { AutoBuildPinnedCaptainImpossibility } from './auto-team-builder-captain-feasibility.utils';
 
 /**
@@ -297,6 +298,9 @@ export function collectPinnedLeaderScopes({
     const entries = record?.detail?.captainAbilityCoverage?.entries ?? [];
     const tiers = entries
       .flatMap((entry) => entry.tiers ?? [])
+      // 1amndjnucfk. The Auto Team Builder reads the normal Captain ability (owner, 2026-12-07):
+      // #2881's Boosted Ability boosts [STR], [QCK] and [PSY], its normal one Driven and Cerebral.
+      .filter((tier) => !isBoostedAbilityCoverageTier(tier))
       .map((tier) => ({
         universal: Boolean(tier.characterConditions?.universal),
         types: tier.characterConditions?.types ?? [],
