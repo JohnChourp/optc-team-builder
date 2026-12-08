@@ -31,6 +31,44 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    version: '0.10.9',
+    date: '2026-12-08',
+    userVisible: true,
+    headline: {
+      en: 'Captain Coverage reads the Boosted Ability of 49 Captains as a tier of its own',
+      el: 'Το Captain Coverage διαβάζει το Boosted Ability 49 Captains ως δικό του tier',
+    },
+    summaryEn:
+      '49 Captains have a **Boosted Ability**, a second, stronger version of their Captain ability. It was read as part of the normal ability, so for about 40 of them Tier 1 on **Captain Coverage** showed the Boosted numbers, and the **Captain ATK boost** and **Captain HP boost** sorts on **Characters** and **Character Boxes** used them. Now the Boosted Ability is a tier of its own, marked **Branch state: Boosted Ability**, and Tier 1 is always the normal ability. The **character cards** in the **results list** follow the tier you pick, and a **Friend Captain** gives its Boosted bonus only when the tier you picked is a Boosted one. The sorts and **Auto Team Builder** use the normal ability. Tier numbers move for some of these Captains, so check a tier you picked for them before.',
+    summaryEl:
+      '49 Captains έχουν **Boosted Ability**, μια δεύτερη, πιο δυνατή εκδοχή του Captain ability τους. Διαβαζόταν ως κομμάτι του κανονικού ability, οπότε για περίπου 40 από αυτούς το Tier 1 στο **Captain Coverage** έδειχνε τα νούμερα του Boosted, και οι ταξινομήσεις **Captain ATK boost** και **Captain HP boost** στους **Χαρακτήρες** και στα **Boxes χαρακτήρων** τα χρησιμοποιούσαν. Τώρα το Boosted Ability είναι δικό του tier, με την ένδειξη **Μορφή: Boosted Ability**, και το Tier 1 είναι πάντα το κανονικό ability. Οι **κάρτες χαρακτήρων** της **λίστας αποτελεσμάτων** ακολουθούν το tier που διαλέγεις, και ένας **Friend Captain** δίνει το Boosted μπόνους του μόνο όταν το tier που διάλεξες είναι Boosted. Οι ταξινομήσεις και το **Auto Team Builder** χρησιμοποιούν το κανονικό ability. Οι αριθμοί των tiers αλλάζουν για κάποιους από αυτούς τους Captains, οπότε έλεγξε ένα tier που είχες διαλέξει για αυτούς.',
+    added: [],
+    improved: [
+      {
+        en: 'On **Captain Coverage**, the Boosted Ability of 49 Captains is a tier of its own, marked **Branch state: Boosted Ability**, and Tier 1 is always their normal ability.',
+        el: 'Στο **Captain Coverage**, το Boosted Ability 49 Captains είναι δικό του tier, με την ένδειξη **Μορφή: Boosted Ability**, και το Tier 1 είναι πάντα το κανονικό τους ability.',
+      },
+      {
+        en: 'On **Captain Coverage**, "by approximately 5.25x" counts as ×5.25: Kaido (#4034) gets his Boosted ATK ×5.25, and Jewelry Bonney (#4139) gets her [INT] and Cerebral ATK ×4.75 and ×5.25.',
+        el: 'Στο **Captain Coverage**, το «by approximately 5.25x» μετράει ως ×5.25: ο Kaido (#4034) παίρνει το Boosted ATK ×5.25, και η Jewelry Bonney (#4139) το ATK ×4.75 και ×5.25 για [INT] και Cerebral.',
+      },
+    ],
+    fixed: [
+      {
+        en: 'On **Captain Coverage**, the **character cards** in the **results list** no longer show the Boosted numbers with Tier 1 picked for these Captains; they show the numbers of the tier you pick.',
+        el: 'Στο **Captain Coverage**, οι **κάρτες χαρακτήρων** της **λίστας αποτελεσμάτων** δεν δείχνουν πια τα νούμερα του Boosted όταν είναι επιλεγμένο το Tier 1 για αυτούς τους Captains· δείχνουν τα νούμερα του tier που διαλέγεις.',
+      },
+      {
+        en: 'On **Captain Coverage**, a **Friend Captain** with a Boosted Ability gives its Boosted bonus only when the tier you picked for your Captain is a Boosted one, and its normal bonus otherwise.',
+        el: 'Στο **Captain Coverage**, ένας **Friend Captain** με Boosted Ability δίνει το Boosted μπόνους του μόνο όταν το tier που διάλεξες για τον Captain σου είναι Boosted, αλλιώς δίνει το κανονικό του μπόνους.',
+      },
+      {
+        en: 'On **Characters** and **Character Boxes**, the **Captain ATK boost** and **Captain HP boost** sorts use the normal Captain ability, and so does **Auto Team Builder**.',
+        el: 'Στους **Χαρακτήρες** και στα **Boxes χαρακτήρων**, οι ταξινομήσεις **Captain ATK boost** και **Captain HP boost** χρησιμοποιούν το κανονικό Captain ability, όπως και το **Auto Team Builder**.',
+      },
+    ],
+  },
+  {
     version: '0.10.8',
     date: '2026-12-05',
     userVisible: true,
