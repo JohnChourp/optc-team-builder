@@ -31,6 +31,41 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    version: '0.11.0',
+    date: '2026-12-08',
+    userVisible: true,
+    headline: {
+      en: 'Crew Forge builds your teams without freezing the page, and you can cancel a build',
+      el: 'Το Crew Forge φτιάχνει τις ομάδες σου χωρίς να παγώνει η σελίδα, και μπορείς να ακυρώσεις ένα build',
+    },
+    summaryEn:
+      'On **Crew Forge**, **Build teams** froze the whole page while it worked, and with 12 units on your roster that lasted about 8 minutes. Now the same build takes about 12 seconds on a desktop computer in our test, gives exactly the same teams, and the page keeps answering the whole time. On a phone it takes longer, but you can still scroll and cancel. A new **Cancel build** button next to **Build teams** stops a build and puts back what the **Ranked team results** list showed before. A build also stops on its own when the units on your roster change, or when you leave **Crew Forge**.',
+    summaryEl:
+      'Στο **Crew Forge**, το **Δημιουργία ομάδων** πάγωνε όλη τη σελίδα όσο δούλευε, και με 12 χαρακτήρες στο roster σου αυτό κρατούσε περίπου 8 λεπτά. Τώρα το ίδιο build παίρνει περίπου 12 δευτερόλεπτα σε υπολογιστή στη δική μας δοκιμή, βγάζει ακριβώς τις ίδιες ομάδες, και η σελίδα απαντά όλη την ώρα. Στο κινητό αργεί περισσότερο, αλλά μπορείς και πάλι να κάνεις scroll και να το ακυρώσεις. Ένα νέο κουμπί **Ακύρωση build** δίπλα στο **Δημιουργία ομάδων** σταματά ένα build και φέρνει πίσω ό,τι έδειχνε πριν η λίστα **Ranked αποτελέσματα ομάδων**. Ένα build σταματά και μόνο του όταν αλλάξουν οι χαρακτήρες του roster σου ή όταν φύγεις από το **Crew Forge**.',
+    added: [
+      {
+        en: 'On **Crew Forge**, a **Cancel build** button next to **Build teams** stops a build and puts back what the **Ranked team results** list showed before.',
+        el: 'Στο **Crew Forge**, ένα κουμπί **Ακύρωση build** δίπλα στο **Δημιουργία ομάδων** σταματά ένα build και φέρνει πίσω ό,τι έδειχνε πριν η λίστα **Ranked αποτελέσματα ομάδων**.',
+      },
+    ],
+    improved: [
+      {
+        en: 'On **Crew Forge**, **Build teams** is many times faster: with 12 units on your roster, about 12 seconds instead of about 8 minutes on a desktop computer, with exactly the same teams.',
+        el: 'Στο **Crew Forge**, το **Δημιουργία ομάδων** είναι πολλές φορές πιο γρήγορο: με 12 χαρακτήρες στο roster σου, περίπου 12 δευτερόλεπτα αντί για περίπου 8 λεπτά σε υπολογιστή, με ακριβώς τις ίδιες ομάδες.',
+      },
+      {
+        en: 'On **Crew Forge**, a build stops on its own when the units on your roster change, after a new screenshot or a corrected slot, or when you leave **Crew Forge**.',
+        el: 'Στο **Crew Forge**, ένα build σταματά μόνο του όταν αλλάξουν οι χαρακτήρες του roster σου, μετά από νέο screenshot ή μια διορθωμένη θέση, ή όταν φύγεις από το **Crew Forge**.',
+      },
+    ],
+    fixed: [
+      {
+        en: 'On **Crew Forge**, the page no longer freezes while **Build teams** works: you can scroll, tap and cancel during the build.',
+        el: 'Στο **Crew Forge**, η σελίδα δεν παγώνει πια όσο δουλεύει το **Δημιουργία ομάδων**: μπορείς να κάνεις scroll, να πατάς και να ακυρώσεις όσο τρέχει το build.',
+      },
+    ],
+  },
+  {
     version: '0.10.9',
     date: '2026-12-08',
     userVisible: true,
