@@ -172,6 +172,17 @@
                   }
                   {{ t('actions.build') }}
                 </ion-button>
+                @if (building()) {
+                  <ion-button
+                    class="image-import-cancel-build"
+                    fill="outline"
+                    color="light"
+                    data-test="crew-forge-cancel-build"
+                    (click)="cancelBuild()"
+                  >
+                    {{ t('actions.cancelBuild') }}
+                  </ion-button>
+                }
               </div>
 
               <div class="image-import-recognition-grid">

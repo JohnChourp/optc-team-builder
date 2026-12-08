@@ -12,7 +12,8 @@
     "dataImportLink": "Import an OPTCbx export"
   },
   "actions": {
-    "build": "Build teams"
+    "build": "Build teams",
+    "cancelBuild": "Cancel build"
   },
   "roster": {
     "eyebrow": "Screenshot roster",

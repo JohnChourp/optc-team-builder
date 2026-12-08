@@ -1,4 +1,4 @@
-import { Component, type OnInit, computed, signal } from '@angular/core';
+import { Component, type OnDestroy, type OnInit, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { IonIcon } from '@ionic/angular';
@@ -30,6 +30,7 @@ import {
   type CrewForgeImageRecognitionSlotResult,
 } from '../../core/models/optc.models';
 import { AppI18nService } from '../../core/services/app-i18n.service';
+import { isAutoTeamBuildCancelledError } from '../../core/services/auto-team-builder.engine';
 import { AutoTeamBuilderService } from '../../core/services/auto-team-builder.service';
 import { CharacterCatalogCacheService } from '../../core/services/character-catalog-cache.service';
 import { CrewForgeImageImportService } from '../../core/services/crew-forge-image-import.service';
@@ -112,7 +113,7 @@ function reviewRank(item: RecognitionPreviewSlotView, reviewed: ReadonlySet<stri
   templateUrl: './crew-forge.page.html',
   styleUrl: './crew-forge.page.scss',
 })
-export class CrewForgePage implements OnInit {
+export class CrewForgePage implements OnInit, OnDestroy {
   public readonly sparklesIcon = sparklesOutline;
   public readonly forgeIcon = constructOutline;
   public readonly coverageIcon = shieldHalfOutline;
@@ -150,6 +151,10 @@ export class CrewForgePage implements OnInit {
 
   public readonly crewForgeImageProfiles;
   public readonly crewForgeLastImageProfileId;
+
+  /** 1amndjnud7b. The build in progress: how to stop it, and the roster it is for. */
+  private runningBuild: { abortController: AbortController; rosterCharacterIds: number[] } | null =
+    null;
 
   public readonly recognizedRosterCharacterIds = computed(() => [
     ...new Set(
@@ -290,12 +295,17 @@ export class CrewForgePage implements OnInit {
   }
 
   public async ngOnInit(): Promise<void> {
-    await Promise.all([
-      this.userState.readyCrewForgeImageProfiles(),
-      this.userState.readyAutoTeamBuilderWorkerPreference(),
-    ]);
+    await this.userState.readyCrewForgeImageProfiles();
     await this.characterCatalogCache.ensureLoaded();
     this.selectedImageProfileId.set(this.crewForgeLastImageProfileId());
+  }
+
+  /*
+   * 1amndjnud7b. The page now answers during a build, so the side menu can leave it mid-build, and
+   * leaving destroys it (root navigation). A build nobody will see is stopped, as Rumble does.
+   */
+  public ngOnDestroy(): void {
+    this.cancelBuild();
   }
 
   public openImageImportPicker(input: HTMLInputElement): void {
@@ -361,6 +371,7 @@ export class CrewForgePage implements OnInit {
       this.imageImportErrorMessage.set(this.t('imageImport.errors.loadFailed'));
     } finally {
       this.imageImportLoading.set(false);
+      this.cancelBuildForChangedRoster();
     }
   }
 
@@ -405,6 +416,7 @@ export class CrewForgePage implements OnInit {
       this.imageImportErrorMessage.set(this.t('imageImport.errors.recognitionFailed'));
     } finally {
       this.imageImportProcessing.set(false);
+      this.cancelBuildForChangedRoster();
     }
   }
 
@@ -482,6 +494,7 @@ export class CrewForgePage implements OnInit {
      * at it and decided. Making them confirm afterwards would be asking twice.
      */
     this.confirmRecognitionSlot(slotKey);
+    this.cancelBuildForChangedRoster();
     this.results.set([]);
     this.errorMessage.set('');
     this.visibleResultCount.set(RESULT_PAGE_SIZE);
@@ -510,13 +523,25 @@ export class CrewForgePage implements OnInit {
      * one. A build whose roster is no longer on screen answers nothing, so it is dropped.
      */
     const rosterCharacterIds = this.recognizedRosterCharacterIds();
+    /*
+     * 1amndjnud7b. What the results panel showed before this build, put back if it is cancelled.
+     * A change of roster clears the results, so these always belong to the roster on screen.
+     */
+    const shownBeforeBuild = {
+      results: this.results(),
+      errorMessage: this.errorMessage(),
+      visibleResultCount: this.visibleResultCount(),
+    };
+    const runningBuild = { abortController: new AbortController(), rosterCharacterIds };
 
+    this.runningBuild = runningBuild;
     this.building.set(true);
     this.results.set([]);
     this.errorMessage.set('');
     this.visibleResultCount.set(RESULT_PAGE_SIZE);
 
     try {
+      // No worker on this path: the service breaks the pass into short tasks on the main thread.
       const result = await this.autoTeamBuilder.buildRankedTeamsFromRoster(
         {
           rosterCharacterIds,
@@ -525,9 +550,7 @@ export class CrewForgePage implements OnInit {
           resultLimit: MAX_AUTO_BUILD_RANKED_RESULT_COUNT,
           requireUniqueBaseCharacterNames: true,
         },
-        {
-          workerCount: this.userState.resolveAutoTeamBuilderWorkerCount(),
-        },
+        { signal: runningBuild.abortController.signal },
       );
 
       if (!isSameRoster(rosterCharacterIds, this.recognizedRosterCharacterIds())) {
@@ -539,9 +562,28 @@ export class CrewForgePage implements OnInit {
       if (!result.results.length) {
         this.errorMessage.set(this.t('results.empty'));
       }
+    } catch (error) {
+      if (!isAutoTeamBuildCancelledError(error)) {
+        throw error;
+      }
+
+      if (isSameRoster(rosterCharacterIds, this.recognizedRosterCharacterIds())) {
+        this.results.set(shownBeforeBuild.results);
+        this.errorMessage.set(shownBeforeBuild.errorMessage);
+        this.visibleResultCount.set(shownBeforeBuild.visibleResultCount);
+      }
     } finally {
+      if (this.runningBuild === runningBuild) {
+        this.runningBuild = null;
+      }
+
       this.building.set(false);
     }
+  }
+
+  /** 1amndjnud7b. Stops a running build; the results panel goes back to what it showed before. */
+  public cancelBuild(): void {
+    this.runningBuild?.abortController.abort();
   }
 
   public loadMoreResults(): void {
@@ -572,6 +614,23 @@ export class CrewForgePage implements OnInit {
     return abilities
       .slice(0, limit)
       .map((ability) => (ability.count > 1 ? `${ability.label} ×${ability.count}` : ability.label));
+  }
+
+  /*
+   * 1amndjnud7b. A build for a roster no longer on screen is dropped when it ends (869f6td1j), so
+   * once the page answers during a build there is no reason to let it run on and keep Build
+   * disabled: it is stopped as soon as the roster on screen settles on other units. The same units
+   * in another order are the same roster, and their build carries on.
+   */
+  private cancelBuildForChangedRoster(): void {
+    const runningBuild = this.runningBuild;
+
+    if (
+      runningBuild &&
+      !isSameRoster(runningBuild.rosterCharacterIds, this.recognizedRosterCharacterIds())
+    ) {
+      runningBuild.abortController.abort();
+    }
   }
 
   private resolveCharacter(characterId: number | null): CharacterListItem | null {
