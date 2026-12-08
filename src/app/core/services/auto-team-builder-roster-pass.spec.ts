@@ -1,8 +1,9 @@
 import '@angular/compiler';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { type AutoBuildInput } from '../models/auto-team-builder.models';
 import { type CharacterDetailRecord } from '../models/optc.models';
+import { AutoTeamBuildCancelledError } from './auto-team-builder.engine';
 import { AutoTeamBuilderService } from './auto-team-builder.service';
 import {
   buildAutoTeamResult,
@@ -201,6 +202,137 @@ describe('Crew Forge roster pass memo (1amndjnud7b)', () => {
       expect(prepared.classKeys).toBe(kept!.classKeys);
       expect(second.records[index]!.classKeys).toBe(prepared.classKeys);
     });
+  });
+});
+
+/*
+ * 1amndjnud7b. The pass has no worker, so it hands the main thread back every 40 ms of work: the
+ * page paints, takes clicks, and a Cancel lands at the next team. The clock below moves 50 ms per
+ * read, so every team is past the slice and the pass yields before each one.
+ */
+describe('Crew Forge roster pass on the main thread (1amndjnud7b)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  function stubSlowClock(): void {
+    let now = 0;
+
+    vi.spyOn(performance, 'now').mockImplementation(() => (now += 50));
+  }
+
+  /**
+   * Counts the pass's breaks (its zero-delay timeouts) and runs `onBreak` as each wait ends, just
+   * before the pass resumes: whatever happens during the wait (a Cancel, time passing) must be seen
+   * by the checks that follow it.
+   */
+  function watchBreaks(onBreak: (breaks: number) => void = () => undefined): () => number {
+    const realSetTimeout = globalThis.setTimeout;
+    let breaks = 0;
+
+    vi.spyOn(globalThis, 'setTimeout').mockImplementation(((
+      handler: () => void,
+      delay?: number,
+    ) => {
+      if (delay === 0) {
+        breaks += 1;
+        const breakNumber = breaks;
+
+        return realSetTimeout(() => {
+          onBreak(breakNumber);
+          handler();
+        }, delay);
+      }
+
+      return realSetTimeout(handler, delay);
+    }) as typeof setTimeout);
+
+    return () => breaks;
+  }
+
+  it('breaks between teams with a timeout, and never with scheduler.yield, which starves the page', async () => {
+    stubSlowClock();
+    const schedulerYield = vi.fn(() => Promise.resolve());
+
+    vi.stubGlobal('scheduler', { yield: schedulerYield });
+    const breaks = watchBreaks();
+    const { calls } = await runRosterPass();
+
+    expect(calls).toHaveLength(8 * 35 + 28 * 15);
+    expect(breaks()).toBe(calls.length);
+    expect(schedulerYield).not.toHaveBeenCalled();
+  });
+
+  it('builds no team after Cancel: the next check after the break stops the pass', async () => {
+    stubSlowClock();
+    const abortController = new AbortController();
+
+    watchBreaks((breaks) => {
+      if (breaks === 3) {
+        abortController.abort();
+      }
+    });
+
+    const pass = createRosterPass();
+
+    await expect(pass.run({ signal: abortController.signal })).rejects.toBeInstanceOf(
+      AutoTeamBuildCancelledError,
+    );
+    // Two teams were built after the first two breaks; the Cancel came during the third one's wait.
+    expect(pass.buildTeam).toHaveBeenCalledTimes(2);
+  });
+
+  it('stops on a Cancel that lands after the last team, before the teams are ranked', async () => {
+    const abortController = new AbortController();
+    const pass = createRosterPass();
+    const realBuildTeam = (AutoTeamBuilderService.prototype as unknown as RosterPassTeamBuilder)
+      .buildRosterPassTeam;
+
+    pass.buildTeam.mockImplementation(function (this: unknown, ...args) {
+      const result = realBuildTeam.apply(this, args);
+
+      if (pass.buildTeam.mock.calls.length === 8 * 35 + 28 * 15) {
+        abortController.abort();
+      }
+
+      return result;
+    });
+
+    await expect(pass.run({ signal: abortController.signal })).rejects.toBeInstanceOf(
+      AutoTeamBuildCancelledError,
+    );
+    expect(pass.buildTeam).toHaveBeenCalledTimes(8 * 35 + 28 * 15);
+  });
+
+  it('does not break while the slice lasts', async () => {
+    vi.spyOn(performance, 'now').mockReturnValue(0);
+    const breaks = watchBreaks();
+    const { calls } = await runRosterPass();
+
+    expect(calls).toHaveLength(8 * 35 + 28 * 15);
+    expect(breaks()).toBe(0);
+  });
+
+  it('starts a new slice after each break, so it breaks once per slice and not after every team', async () => {
+    // Each team built moves the clock 15 ms: three teams fill the 40 ms slice and the fourth
+    // check breaks. A slice that never restarts would break before every team from there on, and
+    // so would one that starts before the wait: each break waits 100 ms here, behind other work.
+    const pass = createRosterPass();
+    let waited = 0;
+
+    vi.spyOn(performance, 'now').mockImplementation(
+      () => pass.buildTeam.mock.calls.length * 15 + waited,
+    );
+    const breaks = watchBreaks(() => {
+      waited += 100;
+    });
+
+    await pass.run();
+    const teams = pass.buildTeam.mock.calls.length;
+
+    expect(teams).toBe(8 * 35 + 28 * 15);
+    expect(breaks()).toBe(Math.floor((teams - 1) / 3));
   });
 });
 

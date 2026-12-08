@@ -100,9 +100,8 @@ describe('CrewForgePage', () => {
         resultLimit: 50,
         requireUniqueBaseCharacterNames: true,
       }),
-      expect.objectContaining({
-        workerCount: 3,
-      }),
+      // 1amndjnud7b. No worker count: this path never had a worker. A signal, so Cancel can stop it.
+      { signal: expect.any(AbortSignal) },
     );
   });
 
@@ -419,6 +418,17 @@ describe('CrewForgePage', () => {
     expect(page.noResultStateVisible()).toBe(true);
   });
 
+  it('shows Cancel build only while a build runs, and wires it to cancelBuild (1amndjnud7b)', () => {
+    const template = readFileSync(
+      resolve(process.cwd(), 'src/app/pages/crew-forge/crew-forge.page.html'),
+      'utf8',
+    );
+
+    expect(template).toMatch(
+      /@if \(building\(\)\) \{\s*<ion-button[^>]*data-test="crew-forge-cancel-build"[^>]*\(click\)="cancelBuild\(\)"[^>]*>\s*\{\{ t\('actions\.cancelBuild'\) \}\}/,
+    );
+  });
+
   it('renders the screenshot-first flow and drops the old profile-management and catalog actions', () => {
     const template = readFileSync(
       resolve(process.cwd(), 'src/app/pages/crew-forge/crew-forge.page.html'),
@@ -625,12 +635,10 @@ function createPage(options: {
   const userState = {
     ready: vi.fn().mockResolvedValue(undefined),
     readyCrewForgeImageProfiles: vi.fn().mockResolvedValue(undefined),
-    readyAutoTeamBuilderWorkerPreference: vi.fn().mockResolvedValue(undefined),
     crewForgeImageProfiles: signal([
       options.selectedProfile ?? createProfileStub('profile-1', 'Main Profile', 'user', 1080, 1920),
     ]),
     crewForgeLastImageProfileId: signal<string | null>(options.lastProfileId ?? 'profile-1'),
-    resolveAutoTeamBuilderWorkerCount: vi.fn().mockReturnValue(3),
     setCrewForgeLastImageProfileId: vi.fn().mockResolvedValue(undefined),
   };
   const i18n = {

@@ -51,6 +51,11 @@
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
+// 1amndjnud7b. Under "Build teams", in its column, not across the whole head.
+.image-import-cancel-build {
+  grid-column: -2;
+}
+
 .image-import-error {
   color: #ffd8a8;
 }

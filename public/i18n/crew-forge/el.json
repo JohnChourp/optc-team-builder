@@ -12,7 +12,8 @@
     "dataImportLink": "Import από OPTCbx export"
   },
   "actions": {
-    "build": "Δημιουργία ομάδων"
+    "build": "Δημιουργία ομάδων",
+    "cancelBuild": "Ακύρωση build"
   },
   "roster": {
     "eyebrow": "Screenshot roster",

@@ -164,6 +164,27 @@ const DEEP_FALLBACK_WORKER_COUNT = 2;
 const PREFERRED_LEADER_MAX_SCHEDULED_FALLBACK_ATTEMPTS = 256;
 const MAX_DYNAMIC_TOTAL_ATTEMPTS = 31_744;
 const PREFERRED_LEADER_AUTO_FILL_LIMIT = 8;
+/**
+ * 1amndjnud7b. How long the roster pass (Crew Forge's "Build teams") works before it lets the page
+ * breathe. It has no worker and runs on the main thread, so without a break the whole pass was one
+ * task: the page froze, and nothing - not even a Cancel button - could answer until it ended.
+ * Below the browser's 50 ms long-task line, so a click or a scroll waits at most about this long.
+ */
+const ROSTER_PASS_SLICE_MS = 40;
+
+/**
+ * Ends the current task so the browser can paint and handle input, then resumes, with a plain
+ * timeout: it waits its turn behind everything already queued, and browsers clamp it to 4 ms once
+ * nested. Deliberately not `scheduler.yield`, which resumes AHEAD of queued work. Measured on Crew
+ * Forge in Chromium with the audit's 12 units: with it the page painted about 8 frames a second and
+ * ran no timer at all for the whole 10.8 s build; with this timeout, 47 frames a second and every
+ * timer, for a build of 12.3 s.
+ */
+function yieldToMainThread(): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
+}
 
 interface PooledFallbackAttemptResult {
   result: AutoBuildResult | null;
@@ -1210,6 +1231,7 @@ export class AutoTeamBuilderService {
       captainCharacterId,
       friendCaptainCharacterId,
     );
+    let sliceStartedAt = performance.now();
 
     for (const leaderPair of leaderPairs) {
       this.throwIfCancelled(executionOptions.signal);
@@ -1227,6 +1249,11 @@ export class AutoTeamBuilderService {
         subPoolIds,
         AUTO_BUILD_MANUAL_SUB_SLOT_ROLES.length,
       )) {
+        if (performance.now() - sliceStartedAt >= ROSTER_PASS_SLICE_MS) {
+          await yieldToMainThread();
+          sliceStartedAt = performance.now();
+        }
+
         this.throwIfCancelled(executionOptions.signal);
 
         const teamCharacterIds = [
@@ -1292,6 +1319,9 @@ export class AutoTeamBuilderService {
         });
       }
     }
+
+    // 1amndjnud7b. A Cancel that landed after the last team's break still stops the pass.
+    this.throwIfCancelled(executionOptions.signal);
 
     const sortedResults = [...rankedResults.values()]
       .sort((left, right) => this.compareRankedResults(left, right))
