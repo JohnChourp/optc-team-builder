@@ -3,7 +3,7 @@ import {
   type AutoBuildCaptainAbilityCoverageMode,
   type AutoTeamBuilderType,
 } from '../models/auto-team-builder.models';
-import { captainValueInRange } from '../grammar/captain-boost-grammar';
+import { BOOSTED_ABILITY_BRANCH_LABEL, captainValueInRange } from '../grammar/captain-boost-grammar';
 import {
   type CaptainCoverageTeamCondition,
   type CharacterCaptainAbilityCoverageTier,
@@ -194,6 +194,25 @@ export function getCaptainCoverageTiers(
   return entries[0]?.tiers ?? [];
 }
 
+/**
+ * 1amndjnucfk. A tier the build made from a "Boosted Ability:" part. Captain Coverage offers it as
+ * a tier of its own; the Auto Team Builder reads the normal ability only (owner, 2026-12-07).
+ */
+export function isBoostedAbilityCoverageTier(tier: CharacterCaptainAbilityCoverageTier): boolean {
+  return tier.triggerConditions.some(
+    (condition) =>
+      condition.kind === 'captain-branch-state' &&
+      condition.branchLabel === BOOSTED_ABILITY_BRANCH_LABEL,
+  );
+}
+
+/** The Captain's tiers without its Boosted Ability ones, for the Auto Team Builder. */
+function getNormalCaptainCoverageTiers(
+  captain: CharacterDetailRecord | null | undefined,
+): CharacterCaptainAbilityCoverageTier[] {
+  return getCaptainCoverageTiers(captain).filter((tier) => !isBoostedAbilityCoverageTier(tier));
+}
+
 export function getCaptainCoverageAvailableTierNumbers(
   captain: CharacterDetailRecord | null | undefined,
 ): number[] {
@@ -228,7 +247,7 @@ export function targetMatchesAnyApplicableCaptainCoverageTier(
   captain: CharacterDetailRecord | null | undefined,
   target: CharacterListItem,
 ): boolean {
-  const tiers = getCaptainCoverageTiers(captain);
+  const tiers = getNormalCaptainCoverageTiers(captain);
   if (!tiers.length) {
     return true;
   }
@@ -264,7 +283,7 @@ export function resolveCaptainAllTierCoverage(
   captain: CharacterDetailRecord | null | undefined,
   candidates: readonly { character: CharacterListItem }[],
 ): CaptainAllTierCoverageResult {
-  const tiers = getCaptainCoverageTiers(captain);
+  const tiers = getNormalCaptainCoverageTiers(captain);
   if (tiers.length === 0) {
     return {
       matches: true,

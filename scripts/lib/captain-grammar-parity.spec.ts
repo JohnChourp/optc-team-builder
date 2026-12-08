@@ -317,7 +317,7 @@ interface RangeClause {
 const TYPES = ['STR', 'DEX', 'QCK', 'PSY', 'INT'];
 const CLASSES = ['Fighter', 'Slasher', 'Striker', 'Shooter', 'Free Spirit', 'Driven', 'Cerebral', 'Powerhouse', 'Evolver', 'Booster'];
 
-/** Written out rather than imported: the oracle must not be the function under test. */
+/** 1amndjnucfk. A tier the build made from a "Boosted Ability:" part. */
 function isBoostedAbilityTier(tier: CharacterCaptainAbilityCoverageTier): boolean {
   return tier.triggerConditions.some(
     (condition) =>
@@ -325,6 +325,7 @@ function isBoostedAbilityTier(tier: CharacterCaptainAbilityCoverageTier): boolea
   );
 }
 
+/** Written out rather than imported: the oracle must not be the function under test. */
 function inRange(value: number, range: ValueRange | undefined): boolean {
   return (
     range === undefined ||

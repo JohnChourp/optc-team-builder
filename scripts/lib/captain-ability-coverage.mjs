@@ -509,9 +509,10 @@ const FOR_N_TURNS_PATTERN = /\bfor\s+(\d+)\s+turns?\b/i;
 // any If/When prefix). Tier 3+ are conditional clauses gated by If/When (trigger / team / field
 // conditions).
 //
-// 1amndjnucfk. A text with "Boosted Ability:" is read as two abilities. Tier 1 is always the
-// normal one (owner, 2026-12-05). Its tiers without a condition come first, then those of the
-// Boosted Ability, then the normal tiers with a condition, then the Boosted ones with a condition.
+// 1amndjnucfk. A text with "Boosted Ability:" is read as two abilities. Tier 1 is the normal one
+// (owner, 2026-12-05) whenever the normal part has a tier, as every shipped one does. Its tiers
+// without a condition come first, then those of the Boosted Ability, then the normal tiers with a
+// condition, then the Boosted ones with a condition.
 // Every Boosted tier carries a `captain-branch-state` trigger, like a "Powered Up Captain:" tier.
 export function extractCoverageTiers(captainText) {
   const { normal, boosted } = splitBoostedCaptainAbility(normalizeHtmlToText(captainText));

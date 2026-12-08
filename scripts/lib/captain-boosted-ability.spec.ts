@@ -8,6 +8,7 @@ import {
   type CharacterDetailRecord,
   type CharacterListItem,
 } from '../../src/app/core/models/optc.models';
+import { splitBoostedCaptainAbility } from '../../src/app/core/grammar/captain-boost-grammar';
 import { resolveCaptainCoverage } from '../../src/app/core/services/captain-coverage.utils';
 import { extractCoverageTiers } from './captain-ability-coverage.mjs';
 import { buildDatasetDatabaseBytes, loadSqlJs } from './dataset-binary.mjs';
@@ -142,6 +143,60 @@ function withNormalTexts(record: CharacterDetailRecord): CharacterDetailRecord {
   };
 }
 
+describe('splitBoostedCaptainAbility (1amndjnucfk)', () => {
+  it.each([
+    ['A. Boosted Ability: B.', { normal: 'A.', boosted: 'B.' }],
+    ['A. Boosted Ability : B.', { normal: 'A.', boosted: 'B.' }],
+    ['A. boosted ability: B.', { normal: 'A.', boosted: 'B.' }],
+    ['Boosts ATK of all characters by 3x.', { normal: 'Boosts ATK of all characters by 3x.', boosted: null }],
+    // Only ships number their Boosted Abilities, and a ship is not a Captain.
+    ['Boosted Ability 1: A. Boosted Ability 2: B.', { normal: 'Boosted Ability 1: A. Boosted Ability 2: B.', boosted: null }],
+    [null, { normal: '', boosted: null }],
+  ])('splits %j', (text, parts) => {
+    expect(splitBoostedCaptainAbility(text)).toEqual(parts);
+  });
+});
+
+describe('extractCoverageTiers with a Boosted Ability (1amndjnucfk)', () => {
+  const normal =
+    'Boosts ATK of [STR] characters by 3x. If your crew has 5 [STR] characters, boosts ATK of [STR] characters by 3.5x instead.';
+  const boosted =
+    'Boosts ATK of [STR] characters by 5x. If your crew has 5 [STR] characters, boosts ATK of [STR] characters by 5.5x instead.';
+
+  it('puts the normal tiers without a condition first, then the Boosted ones, then the conditional ones', () => {
+    const tiers = extractCoverageTiers(`${normal} ${LABEL} ${boosted}`);
+
+    expect(
+      tiers.map((tier) => ({
+        tier: tier.tier,
+        kind: tier.kind,
+        atk: tier.atkBoost,
+        boosted: isBoostedTier(tier),
+        crew: tier.teamConditions.length > 0,
+      })),
+    ).toEqual([
+      { tier: 1, kind: 'baseline', atk: 3, boosted: false, crew: false },
+      { tier: 2, kind: 'conditional', atk: 5, boosted: true, crew: false },
+      { tier: 3, kind: 'conditional', atk: 3.5, boosted: false, crew: true },
+      { tier: 4, kind: 'conditional', atk: 5.5, boosted: true, crew: true },
+    ]);
+    // The Boosted state comes first among a Boosted tier's triggers, shown as its branch state.
+    expect(tiers[1]!.triggerConditions[0]).toEqual({
+      kind: 'captain-branch-state',
+      branchLabel: 'Boosted Ability',
+      rawClause: 'Boosted Ability:',
+    });
+  });
+
+  it('reads the normal part exactly as a Captain without a Boosted Ability', () => {
+    const tiers = extractCoverageTiers(`${normal} ${LABEL} ${boosted}`);
+
+    expect(tiers.filter((tier) => !isBoostedTier(tier)).map(({ tier: _tier, ...rest }) => rest)).toEqual(
+      extractCoverageTiers(normal).map(({ tier: _tier, ...rest }) => rest),
+    );
+  });
+});
+
 describe('Boosted Ability over the shipped dataset (1amndjnucfk)', () => {
   it('reads a real set of Boosted Captains, each label once', () => {
     // 49 shipped on 2026-12-07: 47 in the Captain text, #2919 and #3300 in their combined form.
@@ -150,6 +205,15 @@ describe('Boosted Ability over the shipped dataset (1amndjnucfk)', () => {
     for (const { text } of boostedEntries()) {
       expect(text.split(LABEL)).toHaveLength(2);
     }
+  });
+
+  it('rebuilds every shipped Boosted entry from its full text', () => {
+    // The seed is rebuilt only at release; this reads the text again with the code as it is now.
+    const drifted = boostedEntries().flatMap(({ id, text, tiers }) =>
+      JSON.stringify(extractCoverageTiers(text)) === JSON.stringify(tiers) ? [] : [`#${id}`],
+    );
+
+    expect(drifted).toEqual([]);
   });
 
   it('builds Tier 1 and every unmarked tier from the normal ability alone', () => {

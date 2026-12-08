@@ -16,6 +16,19 @@ describe('extractAutoBuildCharacterRequirementFilters', () => {
     });
   });
 
+  // 1amndjnucfk. The tags come from the normal Captain ability, not from its "Boosted Ability:".
+  it('leaves out the tags only the Boosted Ability names', () => {
+    const character = createCharacter({
+      captainAbility:
+        'Boosts ATK of [Straw Hat Pirates] characters by 3x. Boosted Ability: Boosts ATK of [Straw Hat Pirates] and [Navy] characters by 5x. If your crew has 4+ [Kid Pirates] characters, boosts ATK by 5.5x instead.',
+    });
+
+    expect(extractAutoBuildCharacterRequirementFilters(character)).toEqual({
+      characterTags: ['Straw Hat Pirates'],
+      characterNames: [],
+    });
+  });
+
   it('extracts Super Special and Super Tandem character-count tags and names', () => {
     const character = createCharacter({
       superSpecialCriteria: createRosterCriteria([
