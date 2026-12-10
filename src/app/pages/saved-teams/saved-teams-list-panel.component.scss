@@ -19,6 +19,18 @@
   gap: 12px;
 }
 
+/*
+ * 1amndjnv1az (5.1). When the actions do not fit beside the name, they move to a row of their
+ * own, on the right, instead of squeezing the name to one letter per line.
+ */
+.saved-team-head {
+  flex-wrap: wrap;
+}
+
+.saved-team-head > .saved-team-actions {
+  margin-inline-start: auto;
+}
+
 .saved-teams-select-all {
   gap: 10px;
   color: #ffffff;
