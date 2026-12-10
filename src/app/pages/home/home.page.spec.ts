@@ -3,6 +3,17 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 describe('HomePage', () => {
+  /*
+   * 1amndjnv1az (7.2). `:host { display: contents }` removed the page box Ionic sizes for every routed
+   * page, so Home's content ran past the window: the last 24 px of the workflow card and 3-5 tab stops
+   * stayed under the footer.
+   */
+  it('keeps the page box Ionic gives every routed page', () => {
+    const styles = readFileSync(resolve(process.cwd(), 'src/app/pages/home/home.page.scss'), 'utf8');
+
+    expect(styles).not.toMatch(/:host\s*\{[^}]*display:\s*contents/u);
+  });
+
   it('renders menu access, translated sections, and primary CTA routes', () => {
     const template = readFileSync(
       resolve(process.cwd(), 'src/app/pages/home/home.page.html'),
