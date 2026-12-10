@@ -67,6 +67,27 @@
   line-height: 1.6;
 }
 
+/*
+ * 1amndjnv1az (7.1). On a phone the word next to the Home icon took the room the old menu button
+ * had left the page title, and the title was cut with an ellipsis at 375 px. Below 576 px the icon
+ * stands alone and the word stays for screen readers, clipped the way `.visually-hidden` clips it
+ * (src/app/shared/a11y/visually-hidden.scss); that class is global and always on, so it is not reused here.
+ */
+@media (max-width: 575.98px) {
+  .seo-content-home__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
 @media (max-width: 760px) {
   .seo-content-hero,
   .seo-content-grid {

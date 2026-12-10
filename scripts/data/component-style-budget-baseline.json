@@ -313,6 +313,10 @@
       "compiledBytes": 1070
     },
     {
+      "file": "src/app/pages/seo-content/seo-content.page.scss",
+      "compiledBytes": 1070
+    },
+    {
       "file": "src/app/pages/manual-team-builder/manual-team-builder-picker-modal-panel.component.scss",
       "compiledBytes": 1050
     },
