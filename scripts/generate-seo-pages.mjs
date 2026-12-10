@@ -353,6 +353,14 @@ const RETIRED_ROUTE_REDIRECTS = [
   { path: 'tabs/drive-sync', to: 'tabs/settings' },
 ];
 
+/*
+ * 1amndjnv1az (G6.15a). App routes the redirects above point at, which have no page of their own.
+ * Without a file GitHub Pages answered `/tabs/settings/` with 404, and `404.html` sent the browser on
+ * a second hop. A noindex copy of the app shell answers 200 there and opens the route at once.
+ * Not in the sitemap: Settings is local to each device (check-route-sitemap-coverage.mjs).
+ */
+const APP_SHELL_ONLY_ROUTES = ['tabs/settings'];
+
 const relatedCharactersByConflictKey = buildRelatedCharactersByConflictKey(characters);
 const sitemapEntries = [];
 
@@ -372,6 +380,10 @@ for (const character of characters) {
   const routePath = `characters/${character.id}`;
   await writeRoutePage(routePath, buildCharacterPageSeo(character));
   sitemapEntries.push(routePath);
+}
+
+for (const routePath of APP_SHELL_ONLY_ROUTES) {
+  await writeAppShellPage(routePath);
 }
 
 for (const redirect of RETIRED_ROUTE_REDIRECTS) {
@@ -400,6 +412,17 @@ async function writeRoutePage(routePath, seo) {
   await writeFile(targetPath, injectSeo(indexHtml, seo));
 }
 
+async function writeAppShellPage(routePath) {
+  const targetPath = path.join(outputDir, ...routePath.split('/'), 'index.html');
+  const html = removeExistingSeo(indexHtml).replace(
+    /<\/title>/iu,
+    '</title>\n  <meta name="robots" content="noindex">',
+  );
+
+  await mkdir(path.dirname(targetPath), { recursive: true });
+  await writeFile(targetPath, html);
+}
+
 async function writeRedirectPage(routePath, targetRoutePath) {
   const targetPath = path.join(outputDir, ...routePath.split('/'), 'index.html');
   const targetUrl = escapeXml(buildAbsoluteUrl(targetRoutePath));
@@ -408,7 +431,7 @@ async function writeRedirectPage(routePath, targetRoutePath) {
   await writeFile(
     targetPath,
     `<!doctype html>
-<html lang="en">
+<html lang="el">
 <head>
   <meta charset="utf-8">
   <title>OPTC Team Builder</title>
@@ -417,7 +440,7 @@ async function writeRedirectPage(routePath, targetRoutePath) {
   <meta http-equiv="refresh" content="0; url=${targetUrl}">
 </head>
 <body>
-  <a href="${targetUrl}">This page moved to Settings.</a>
+  <a href="${targetUrl}">Η σελίδα μεταφέρθηκε στις Ρυθμίσεις.</a>
 </body>
 </html>
 `,
