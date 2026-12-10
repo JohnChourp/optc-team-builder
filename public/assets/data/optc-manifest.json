@@ -1,13 +1,13 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T20:08:49.436Z",
+  "generatedAt": "2026-12-10T15:12:28.951Z",
   "sourceVersion": "36",
   "sourceRepository": "2Shankz/optc-db.github.io",
-  "sourceCommit": "2860055e69e20fb94626e80966525d62bc4203a6",
+  "sourceCommit": "d77f07063cd4eba6fc4ebb89e43cc41ab425c0ac",
   "characterCount": 4665,
   "detailCount": 4568,
   "shipCount": 66,
-  "rumbleCount": 4643,
+  "rumbleCount": 4647,
   "availableTypes": [
     "DEX",
     "INT",
