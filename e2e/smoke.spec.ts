@@ -13,7 +13,8 @@ const ROUTES = [
   { path: '/tabs/saved-enemies', titleFragment: 'OPTC' },
   { path: '/tabs/settings', titleFragment: 'OPTC' },
   { path: '/tabs/faq', titleFragment: 'FAQ' },
-  { path: '/tabs/account', titleFragment: 'Account' },
+  // 1amndjnv1az (G6.15b). The Account page was removed on 2026-11-18; its old link opens Settings.
+  { path: '/tabs/account', titleFragment: 'OPTC', landsOn: '/tabs/settings' },
   { path: '/tabs/privacy', titleFragment: 'Privacy' },
   { path: '/tabs/cookies', titleFragment: 'Cookie' },
   { path: '/tabs/terms', titleFragment: 'Terms' },
@@ -64,6 +65,12 @@ test.describe('cross-browser smoke', () => {
       await expect(page).toHaveTitle(new RegExp(route.titleFragment, 'i'), {
         timeout: NETWORK_IDLE_TIMEOUT,
       });
+
+      if ('landsOn' in route) {
+        await expect(page).toHaveURL(new RegExp(`${route.landsOn}/?$`), {
+          timeout: NETWORK_IDLE_TIMEOUT,
+        });
+      }
 
       const pageContent = getPageContent(page);
       await expect(pageContent).toBeVisible({ timeout: NETWORK_IDLE_TIMEOUT });
