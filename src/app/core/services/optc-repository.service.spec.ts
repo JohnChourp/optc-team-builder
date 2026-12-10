@@ -580,6 +580,29 @@ describe('OptcRepositoryService', () => {
     expect(detailRecord?.detailImageUrl).toBe('data:image/jpeg;base64,ZGV0YWls');
   });
 
+  /*
+   * 1amndjnv1az (6.19). Settings lists what each Local edit changed by comparing it with this read.
+   * With the edit applied the row matched itself, and the list said every edit matched the data.
+   */
+  it('reads characters by id with the local edit applied, or as the dataset ships them', async () => {
+    const service = createRepositoryService(
+      [createCharacterRow({ id: 4101, name: 'Dataset Luffy', cost: 40 })],
+      {
+        overrides: [
+          createOverride({ characterId: 4101, name: 'My Luffy', cost: 55, maxAtk: 2500 }),
+        ],
+      },
+    );
+
+    const [edited] = await service.getCharactersByIds([4101]);
+    const [shipped] = await service.getCharactersByIds([4101], { withOverrides: false });
+
+    expect(edited).toMatchObject({ name: 'My Luffy', cost: 55 });
+    expect(edited?.stats?.max?.atk).toBe(2500);
+    expect(shipped).toMatchObject({ name: 'Dataset Luffy', cost: 40 });
+    expect(shipped?.stats?.max?.atk).not.toBe(2500);
+  });
+
   it('keeps local override fields after a dataset refresh while retaining refreshed dataset assets', async () => {
     const override = createOverride({
       characterId: 4101,

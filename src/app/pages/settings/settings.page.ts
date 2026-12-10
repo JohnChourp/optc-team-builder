@@ -828,7 +828,10 @@ export class SettingsPage implements OnInit {
     }
 
     try {
-      const characters = await this.repository.getCharactersByIds(characterIds);
+      // 1amndjnv1az (6.19). The dataset as shipped: a row with the edit applied would match itself.
+      const characters = await this.repository.getCharactersByIds(characterIds, {
+        withOverrides: false,
+      });
 
       this.characterOverrideDatasetCharacters.set(
         new Map(characters.map((character) => [character.id, character])),

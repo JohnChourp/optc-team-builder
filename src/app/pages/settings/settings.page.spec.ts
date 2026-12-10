@@ -1039,6 +1039,35 @@ describe('SettingsPage', () => {
   });
 
   /*
+   * 1amndjnv1az (6.19). The real repository applies a Local edit to every row it reads unless asked
+   * not to. Read that way the edit is compared with itself, and the list says nothing changed.
+   */
+  it('compares each edit with the dataset as shipped, not with the edited row', async () => {
+    const { page, repository, characterOverrideState } = createPage();
+    const override = createOverride(1002, { maxAtk: 1400 });
+
+    repository.getCharactersByIds.mockImplementation(
+      async (ids: number[], options?: { withOverrides?: boolean }) =>
+        ids.map((id) => ({
+          id,
+          name: 'Zoro',
+          stats: {
+            max: { atk: options?.withOverrides === false ? 1200 : override.maxAtk },
+          },
+        })),
+    );
+    characterOverrideState.overrides.set([override]);
+    await page.refreshCharacterOverrideDiffs();
+
+    expect(repository.getCharactersByIds).toHaveBeenCalledWith([1002], { withOverrides: false });
+    expect(page.characterOverrideDiffs()[0]?.changes).toContainEqual({
+      field: 'maxAtk',
+      from: '1200',
+      to: '1400',
+    });
+  });
+
+  /*
    * The dataset map is fetched, so an override whose row was never looked up
    * is indistinguishable from one whose character is genuinely gone. Both
    * import paths refresh; this proves the single-card one does.
@@ -1074,7 +1103,7 @@ describe('SettingsPage', () => {
       { value: '' } as HTMLInputElement,
     );
 
-    expect(repository.getCharactersByIds).toHaveBeenCalledWith([1002]);
+    expect(repository.getCharactersByIds).toHaveBeenCalledWith([1002], { withOverrides: false });
     expect(page.characterOverrideDiffs()[0]).toMatchObject({
       characterId: 1002,
       datasetMissing: false,
