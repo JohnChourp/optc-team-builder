@@ -347,10 +347,6 @@
     {
       "file": "src/app/pages/crew-forge/crew-forge-results-card-panel.component.scss",
       "compiledBytes": 1010
-    },
-    {
-      "file": "src/app/pages/auto-team-builder-rumble/auto-team-builder-rumble-roster-media-panel.component.scss",
-      "compiledBytes": 1000
     }
   ]
 }
