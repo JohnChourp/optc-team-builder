@@ -31,6 +31,63 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    version: '0.11.1',
+    date: '2026-12-10',
+    userVisible: true,
+    headline: {
+      en: 'Sixteen fixes on screen: nothing cut off, covered or pushed past the window',
+      el: 'Δεκαέξι διορθώσεις στην οθόνη: τίποτα δεν κόβεται, δεν καλύπτεται και δεν βγαίνει έξω από το παράθυρο',
+    },
+    summaryEn:
+      'This release fixes sixteen things that showed wrong on screen. The **ship pop-up** no longer stacks its cards, **Rumble Characters** fits the window again, the slot buttons of **Auto Team Rumble Builder** sit in the card corner, **Saved Teams** shows names on one line, and **Character Overrides** in **Settings** compares your edits with the app data properly. The guide and tool pages get a **Home** button in place of a menu button that did nothing, and **Home**, the legal pages and the character page no longer hide or push down their content.',
+    summaryEl:
+      'Αυτή η έκδοση διορθώνει δεκαέξι πράγματα που φαίνονταν λάθος στην οθόνη. Το **αναδυόμενο παράθυρο των ships** δεν στοιβάζει πια τις κάρτες του, οι **Rumble χαρακτήρες** χωράνε ξανά στο παράθυρο, τα κουμπιά των θέσεων στο **Auto Team Rumble Builder** κάθονται στη γωνία της κάρτας, οι **Αποθηκευμένες ομάδες** δείχνουν τα ονόματα σε μία γραμμή, και το **Character Overrides** στις **Ρυθμίσεις** συγκρίνει σωστά τις αλλαγές σου με τα δεδομένα της εφαρμογής. Οι σελίδες οδηγών και εργαλείων παίρνουν κουμπί **Home** στη θέση ενός κουμπιού μενού που δεν έκανε τίποτα, και η **Αρχική**, οι νομικές σελίδες και η σελίδα χαρακτήρα δεν κρύβουν και δεν σπρώχνουν πια προς τα κάτω το περιεχόμενό τους.',
+    added: [],
+    improved: [],
+    fixed: [
+      {
+        en: 'In the **ship pop-up**, the ship cards no longer print on top of each other on phones and narrow windows.',
+        el: 'Στο **αναδυόμενο παράθυρο των ships**, οι κάρτες των ships δεν τυπώνονται πια η μία πάνω στην άλλη σε κινητά και στενά παράθυρα.',
+      },
+      {
+        en: 'On **Rumble Characters**, the title no longer makes the page wider than the window on laptops and tablets, so **Reset** and the last column of **character cards** are on screen again.',
+        el: 'Στους **Rumble χαρακτήρες**, ο τίτλος δεν κάνει πια τη σελίδα πιο φαρδιά από το παράθυρο σε laptop και tablet, οπότε το **Reset** και η τελευταία στήλη με τις **κάρτες χαρακτήρων** φαίνονται ξανά.',
+      },
+      {
+        en: 'On **Auto Team Rumble Builder**, the edit and remove buttons of a **team slot** sit in the corner of the card and no longer cover the character picture.',
+        el: 'Στο **Auto Team Rumble Builder**, τα κουμπιά επεξεργασίας και αφαίρεσης μιας **θέσης της ομάδας** κάθονται στη γωνία της κάρτας και δεν καλύπτουν πια την εικόνα του χαρακτήρα.',
+      },
+      {
+        en: 'On **Saved Teams**, the name and notes of a team use the full width of the card again, instead of a narrow column with a letter or two per line.',
+        el: 'Στις **Αποθηκευμένες ομάδες**, το όνομα και οι σημειώσεις μιας ομάδας πιάνουν ξανά όλο το πλάτος της κάρτας, αντί για μια στενή στήλη με ένα-δύο γράμματα σε κάθε γραμμή.',
+      },
+      {
+        en: 'In **Settings**, **Character Overrides** lists what each of your edits changes compared with the app data, instead of saying that every edit matches it.',
+        el: 'Στις **Ρυθμίσεις**, το **Character Overrides** δείχνει τι αλλάζει κάθε αλλαγή σου σε σχέση με τα δεδομένα της εφαρμογής, αντί να λέει ότι κάθε αλλαγή ταυτίζεται με αυτά.',
+      },
+      {
+        en: 'In **Settings**, while the app data loads, **Character Overrides** says it is comparing your edits, instead of briefly claiming that your characters are no longer in the app data.',
+        el: 'Στις **Ρυθμίσεις**, όσο φορτώνουν τα δεδομένα της εφαρμογής, το **Character Overrides** λέει ότι συγκρίνει τις αλλαγές σου, αντί να γράφει για λίγο ότι οι χαρακτήρες σου δεν υπάρχουν πια στα δεδομένα.',
+      },
+      {
+        en: 'An old link to the **Account** page now takes you to **Settings** instead of a page that was not found.',
+        el: 'Ένας παλιός σύνδεσμος για τη σελίδα **Λογαριασμός** σε πηγαίνει πλέον στις **Ρυθμίσεις**, αντί για μια σελίδα που δεν βρέθηκε.',
+      },
+      {
+        en: 'On the guide and tool pages, such as **How to Build an OPTC Team**, a **Home** button takes you back to the start page, in place of a menu button that did nothing.',
+        el: 'Στις σελίδες οδηγών και εργαλείων, όπως το **How to Build an OPTC Team**, ένα κουμπί **Home** σε πηγαίνει πίσω στην αρχική σελίδα, στη θέση ενός κουμπιού μενού που δεν έκανε τίποτα.',
+      },
+      {
+        en: 'On **Home**, the end of the page no longer hides behind the bar at the bottom of the screen, and the title and text of **Your data** wrap instead of being cut off with «…».',
+        el: 'Στην **Αρχική**, το τέλος της σελίδας δεν κρύβεται πια πίσω από τη μπάρα στο κάτω μέρος της οθόνης, και ο τίτλος και το κείμενο του **Τα δεδομένα σου** συνεχίζουν στην επόμενη γραμμή αντί να κόβονται με «…».',
+      },
+      {
+        en: 'On the legal pages, such as **Privacy** and **Terms**, and on a **character page**, the title sits next to the back button again instead of on a line below it.',
+        el: 'Στις νομικές σελίδες, όπως το **Απόρρητο** και οι **Όροι**, και στη **σελίδα ενός χαρακτήρα**, ο τίτλος κάθεται ξανά δίπλα στο κουμπί επιστροφής αντί για μια γραμμή πιο κάτω.',
+      },
+    ],
+  },
+  {
     version: '0.11.0',
     date: '2026-12-08',
     userVisible: true,
