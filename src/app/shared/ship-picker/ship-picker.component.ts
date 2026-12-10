@@ -95,9 +95,6 @@ export class ShipPickerComponent implements OnChanges {
   @Output() public readonly saveSelection = new EventEmitter<number | null>();
   @Output() public readonly toggleFavoriteShip = new EventEmitter<number>();
 
-  @Input() public favoritesOnlyLabel = 'Favorites only';
-  @Input() public favoritesOnlyEmptyLabel = '';
-
   public readonly closeIcon = closeOutline;
   public readonly shipIcon = boatOutline;
   public readonly favoriteIcon = heart;
