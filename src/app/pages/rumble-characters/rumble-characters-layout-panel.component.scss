@@ -1,5 +1,7 @@
 .rumble-characters-shell {
   display: grid;
+  /* 1amndjnv1az (4.1). The one column takes the page's width, never its widest content's. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -27,14 +29,11 @@
 }
 
 .catalog-summary h1 {
-  overflow: hidden;
   margin: 0;
   color: #f8fbff;
   font-family: 'Bricolage Grotesque', sans-serif;
   font-size: clamp(1.2rem, 2vw, 1.55rem);
   line-height: 1.1;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .catalog-summary__meta,
