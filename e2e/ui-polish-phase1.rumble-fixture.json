@@ -1,0 +1,421 @@
+{
+  "savedRumbleTeams": [
+    {
+      "id": "fixture-rumble-a",
+      "name": "Fixture: Rumble crew A",
+      "notes": "",
+      "settings": {
+        "types": [],
+        "selectedClasses": [],
+        "onlySelectedTypes": false,
+        "onlySelectedClasses": false,
+        "favoritesOnly": false,
+        "favoriteCharacterIds": [],
+        "characterBoxId": null,
+        "opponentSlots": [],
+        "buffFocus": [
+          {
+            "stat": "ATK",
+            "rank": "primary"
+          },
+          {
+            "stat": "HP",
+            "rank": "primary"
+          },
+          {
+            "stat": "DEF",
+            "rank": "primary"
+          },
+          {
+            "stat": "SPD",
+            "rank": "secondary"
+          },
+          {
+            "stat": "RCV",
+            "rank": "secondary"
+          },
+          {
+            "stat": "Special CT",
+            "rank": "secondary"
+          }
+        ],
+        "requireFullTeam": true
+      },
+      "teams": [
+        {
+          "activeSlots": [
+            {
+              "characterId": 4313,
+              "index": 0,
+              "reasonChips": [
+                "Rumble Data",
+                "Rumble SPT",
+                "CT 24",
+                "DEF 209",
+                "SPD 152",
+                "Damage",
+                "Buffs",
+                "Defense",
+                "Disruption",
+                "Speed",
+                "Stats 567"
+              ],
+              "role": "active",
+              "score": 1632
+            },
+            {
+              "characterId": 4498,
+              "index": 1,
+              "reasonChips": [
+                "Rumble Data",
+                "Rumble SPT",
+                "CT 25",
+                "DEF 199",
+                "SPD 175",
+                "Damage",
+                "Buffs",
+                "Defense",
+                "Healing",
+                "Speed",
+                "Stats 569"
+              ],
+              "role": "active",
+              "score": 1404
+            },
+            {
+              "characterId": 4288,
+              "index": 2,
+              "reasonChips": [
+                "Rumble Data",
+                "Rumble SPT",
+                "CT 20",
+                "DEF 200",
+                "SPD 175",
+                "Damage",
+                "Buffs",
+                "Defense",
+                "Speed",
+                "Stats 577"
+              ],
+              "role": "active",
+              "score": 1110
+            },
+            {
+              "characterId": 4537,
+              "index": 3,
+              "reasonChips": [
+                "Rumble Data",
+                "Rumble ATK",
+                "CT 36",
+                "DEF 162",
+                "SPD 170",
+                "Damage",
+                "Buffs",
+                "Defense",
+                "Speed",
+                "Stats 524"
+              ],
+              "role": "active",
+              "score": 1407
+            },
+            {
+              "characterId": 4560,
+              "index": 4,
+              "reasonChips": [
+                "Rumble Data",
+                "Rumble ATK",
+                "CT 28",
+                "DEF 158",
+                "SPD 174",
+                "Damage",
+                "Buffs",
+                "Defense",
+                "Disruption",
+                "Speed",
+                "Stats 526"
+              ],
+              "role": "active",
+              "score": 1142
+            }
+          ],
+          "benchSlots": [
+            {
+              "characterId": 4564,
+              "index": 0,
+              "reasonChips": [
+                "Bench value",
+                "Rumble Data",
+                "Rumble DEF",
+                "CT 28",
+                "DEF 285",
+                "SPD 130",
+                "Damage",
+                "Buffs",
+                "Defense",
+                "Speed",
+                "Stats 662"
+              ],
+              "role": "bench",
+              "score": 850
+            }
+          ],
+          "candidateCount": 1778,
+          "classCoverage": [
+            "Cerebral",
+            "Driven",
+            "Free Spirit",
+            "Shooter",
+            "Slasher"
+          ],
+          "droppedClasses": [],
+          "droppedTypes": [],
+          "input": {
+            "types": [],
+            "selectedClasses": [],
+            "onlySelectedTypes": false,
+            "onlySelectedClasses": false,
+            "favoritesOnly": false,
+            "favoriteCharacterIds": [],
+            "characterBoxId": null,
+            "opponentSlots": [],
+            "buffFocus": [
+              {
+                "stat": "ATK",
+                "rank": "primary"
+              },
+              {
+                "stat": "HP",
+                "rank": "primary"
+              },
+              {
+                "stat": "DEF",
+                "rank": "primary"
+              },
+              {
+                "stat": "SPD",
+                "rank": "secondary"
+              },
+              {
+                "stat": "RCV",
+                "rank": "secondary"
+              },
+              {
+                "stat": "Special CT",
+                "rank": "secondary"
+              }
+            ],
+            "requireFullTeam": true
+          },
+          "requestedClasses": [],
+          "requestedTypes": [],
+          "resolvedClasses": [],
+          "resolvedTypes": [],
+          "roleCoverage": [
+            "attacker",
+            "booster",
+            "defender",
+            "disruptor",
+            "healer",
+            "speed"
+          ],
+          "selectedCount": 6,
+          "topFactors": [
+            "Core power: Sentomaru - Commanding the Strongest Weapon, Stussy - Carrying Out the Final Job, Uta - Happy Christmas!!",
+            "Roles: Damage, Buffs, Defense, Disruption, Healing, Speed",
+            "Fastest CT: 20"
+          ],
+          "totalScore": 62036,
+          "typeCoverage": [
+            "INT",
+            "STR"
+          ]
+        },
+        {
+          "activeSlots": [
+            {
+              "characterId": 4537,
+              "index": 0,
+              "reasonChips": [
+                "Rumble Data",
+                "Rumble ATK",
+                "CT 36",
+                "DEF 162",
+                "SPD 170",
+                "Damage",
+                "Buffs",
+                "Defense",
+                "Speed",
+                "Stats 524"
+              ],
+              "role": "active",
+              "score": 1407
+            },
+            {
+              "characterId": 3889,
+              "index": 1,
+              "reasonChips": [
+                "Rumble Data",
+                "Rumble SPT",
+                "CT 33",
+                "DEF 161",
+                "SPD 197",
+                "Damage",
+                "Buffs",
+                "Defense",
+                "Speed",
+                "Stats 539"
+              ],
+              "role": "active",
+              "score": 1037
+            },
+            {
+              "characterId": 4492,
+              "index": 2,
+              "reasonChips": [
+                "Rumble Data",
+                "Rumble RCV",
+                "CT 40",
+                "DEF 174",
+                "SPD 142",
+                "Damage",
+                "Buffs",
+                "Defense",
+                "Disruption",
+                "Healing",
+                "Stats 516"
+              ],
+              "role": "active",
+              "score": 1210
+            },
+            {
+              "characterId": 4515,
+              "index": 3,
+              "reasonChips": [
+                "Rumble Data",
+                "Rumble SPT",
+                "CT 20",
+                "DEF 153",
+                "SPD 160",
+                "Damage",
+                "Buffs",
+                "Defense",
+                "Speed",
+                "Stats 492"
+              ],
+              "role": "active",
+              "score": 1020
+            },
+            {
+              "characterId": 4536,
+              "index": 4,
+              "reasonChips": [
+                "Rumble Data",
+                "Rumble ATK",
+                "CT 36",
+                "DEF 126",
+                "SPD 185",
+                "Damage",
+                "Buffs",
+                "Defense",
+                "Disruption",
+                "Speed",
+                "Stats 483"
+              ],
+              "role": "active",
+              "score": 1193
+            }
+          ],
+          "benchSlots": [],
+          "candidateCount": 1778,
+          "classCoverage": [
+            "Cerebral",
+            "Fighter",
+            "Free Spirit",
+            "Shooter",
+            "Slasher"
+          ],
+          "droppedClasses": [],
+          "droppedTypes": [],
+          "input": {
+            "types": [],
+            "selectedClasses": [],
+            "onlySelectedTypes": false,
+            "onlySelectedClasses": false,
+            "favoritesOnly": false,
+            "favoriteCharacterIds": [],
+            "characterBoxId": null,
+            "opponentSlots": [],
+            "buffFocus": [
+              {
+                "stat": "ATK",
+                "rank": "primary"
+              },
+              {
+                "stat": "HP",
+                "rank": "primary"
+              },
+              {
+                "stat": "DEF",
+                "rank": "primary"
+              },
+              {
+                "stat": "SPD",
+                "rank": "secondary"
+              },
+              {
+                "stat": "RCV",
+                "rank": "secondary"
+              },
+              {
+                "stat": "Special CT",
+                "rank": "secondary"
+              }
+            ],
+            "requireFullTeam": false
+          },
+          "requestedClasses": [],
+          "requestedTypes": [],
+          "resolvedClasses": [],
+          "resolvedTypes": [],
+          "roleCoverage": [
+            "attacker",
+            "booster",
+            "defender",
+            "disruptor",
+            "healer",
+            "speed"
+          ],
+          "selectedCount": 5,
+          "topFactors": [
+            "Core power: Luffy & Broggy, Sanji - Ifrit Imbued Strikes, Bartholomew Kuma - Weak-Willed Pacifist",
+            "Roles: Damage, Buffs, Defense, Disruption, Healing, Speed",
+            "Fastest CT: 20"
+          ],
+          "totalScore": 64518,
+          "typeCoverage": [
+            "DEX",
+            "INT",
+            "QCK",
+            "STR"
+          ]
+        }
+      ],
+      "selectedTeamIndex": 0,
+      "opponentActiveCharacterIds": [
+        3889,
+        4492,
+        4515,
+        4536,
+        4313
+      ],
+      "opponentBenchCharacterIds": [
+        4498,
+        4564,
+        null
+      ],
+      "opponentAwarenessEnabled": true,
+      "createdAt": "2026-12-01T10:00:00.000Z",
+      "updatedAt": "2026-12-01T10:00:00.000Z"
+    }
+  ]
+}
