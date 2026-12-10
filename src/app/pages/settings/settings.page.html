@@ -679,8 +679,17 @@
               </div>
             }
 
+            <!--
+              1amndjnv1az (6.18). While the dataset rows are read, each edit keeps its row (its name and
+              Revert) and says it is being compared, so the card does not change shape when they arrive.
+            -->
+            <p class="visually-hidden" role="status">
+              @if (characterOverrideDiffsLoading()) {
+                {{ t('management.characterOverrides.list.loading') }}
+              }
+            </p>
             @if (characterOverrideDiffs().length > 0) {
-              <ul class="override-list">
+              <ul class="override-list" [attr.aria-busy]="characterOverrideDiffsLoading()">
                 @for (diff of characterOverrideDiffs(); track diff.characterId) {
                   <li class="override-list__item">
                     <div class="override-list__head">
@@ -696,7 +705,11 @@
                       </ion-button>
                     </div>
 
-                    @if (diff.datasetMissing) {
+                    @if (characterOverridePendingIds().has(diff.characterId)) {
+                      <p class="override-list__note">
+                        {{ t('management.characterOverrides.list.loading') }}
+                      </p>
+                    } @else if (diff.datasetMissing) {
                       <p class="override-list__note">
                         {{ t('management.characterOverrides.list.datasetMissing') }}
                       </p>

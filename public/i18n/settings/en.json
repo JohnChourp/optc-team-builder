@@ -200,6 +200,7 @@
       "import": "Import character overrides",
       "list": {
         "datasetMissing": "This character is no longer in the app data, so there is nothing to compare against. Your edits are kept.",
+        "loading": "Comparing your edits with the app data…",
         "noDifferences": "Your local edits currently match the app data, so nothing is listed.",
         "revert": "Revert"
       },

@@ -1039,6 +1039,75 @@ describe('SettingsPage', () => {
   });
 
   /*
+   * 1amndjnv1az (6.18). Until the dataset rows are read, an edit's character is unknown. The card
+   * used to list every edit as "no longer in the app data" for about 600 ms, then jump.
+   */
+  it('waits for the dataset rows before listing edits, and then lists them', async () => {
+    const { page, repository, characterOverrideState } = createPage();
+    let releaseRead: () => void = () => undefined;
+    const readHeld = new Promise<void>((resolve) => {
+      releaseRead = resolve;
+    });
+    const readRows = repository.getCharactersByIds.getMockImplementation();
+
+    repository.getCharactersByIds.mockImplementation(async (...args: [number[]]) => {
+      await readHeld;
+
+      return readRows?.(...args) ?? [];
+    });
+    characterOverrideState.overrides.set([createOverride(1002, { maxAtk: 1400 })]);
+
+    expect(page.characterOverrideDiffsLoading()).toBe(true);
+
+    const refreshed = page.refreshCharacterOverrideDiffs();
+
+    expect(page.characterOverrideDiffsLoading()).toBe(true);
+    // The edit keeps its row while it waits, so the card does not change shape when the rows arrive.
+    expect([...page.characterOverridePendingIds()]).toEqual([1002]);
+    expect(page.characterOverrideDiffs().map((diff) => diff.characterId)).toEqual([1002]);
+
+    releaseRead();
+    await refreshed;
+
+    expect(page.characterOverrideDiffsLoading()).toBe(false);
+    expect(page.characterOverridePendingIds().size).toBe(0);
+    expect(page.characterOverrideDiffs()[0]).toMatchObject({
+      characterId: 1002,
+      datasetMissing: false,
+    });
+  });
+
+  it('says per row that an edit is being compared, not that its character is gone', () => {
+    const template = readFileSync(
+      resolve(process.cwd(), 'src/app/pages/settings/settings.page.html'),
+      'utf8',
+    );
+    const row = template.match(
+      /@for \(diff of characterOverrideDiffs\(\)[\s\S]*?<\/li>/u,
+    )?.[0] ?? '';
+
+    expect(template).toContain('[attr.aria-busy]="characterOverrideDiffsLoading()"');
+    expect(template).toMatch(
+      /<p class="visually-hidden" role="status">\s*@if \(characterOverrideDiffsLoading\(\)\)/u,
+    );
+    expect(row.indexOf('characterOverridePendingIds().has(diff.characterId)')).toBeGreaterThan(-1);
+    expect(row.indexOf('characterOverridePendingIds().has(diff.characterId)')).toBeLessThan(
+      row.indexOf('diff.datasetMissing'),
+    );
+  });
+
+  it('stops waiting when the dataset read fails, and lists the edits without it', async () => {
+    const { page, repository, characterOverrideState } = createPage();
+
+    repository.getCharactersByIds.mockRejectedValue(new Error('read failed'));
+    characterOverrideState.overrides.set([createOverride(1002, { maxAtk: 1400 })]);
+    await page.refreshCharacterOverrideDiffs();
+
+    expect(page.characterOverrideDiffsLoading()).toBe(false);
+    expect(page.characterOverrideDiffs()[0]).toMatchObject({ datasetMissing: true });
+  });
+
+  /*
    * 1amndjnv1az (6.19). The real repository applies a Local edit to every row it reads unless asked
    * not to. Read that way the edit is compared with itself, and the list says nothing changed.
    */
