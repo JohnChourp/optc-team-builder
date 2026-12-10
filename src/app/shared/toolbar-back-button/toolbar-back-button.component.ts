@@ -13,6 +13,12 @@ import { ToolbarBackNavigationService } from '../../core/services/toolbar-back-n
   imports: [IonButton, IonButtons, IonIcon, TranslocoPipe],
   templateUrl: './toolbar-back-button.component.html',
   styleUrl: './toolbar-back-button.component.scss',
+  /*
+   * 1amndjnv1az (7.14). `ion-toolbar` slots only its direct children, and this host is the child, not
+   * the `ion-buttons` inside it. Unslotted, the host took the content row and pushed the title to a
+   * second one: the legal pages' header was 73 px instead of 56, with the title under the button.
+   */
+  host: { slot: 'start' },
 })
 export class ToolbarBackButtonComponent {
   public readonly backIcon = chevronBackOutline;
