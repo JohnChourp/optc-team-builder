@@ -27,10 +27,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .ship-picker-card {
-    min-height: 0;
-  }
-
   .ship-picker-card__select {
     grid-template-columns: 72px minmax(0, 1fr);
   }
