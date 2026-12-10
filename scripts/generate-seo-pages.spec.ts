@@ -109,10 +109,30 @@ describe('retired public pages', () => {
     expect(html).toContain(`<meta http-equiv="refresh" content="0; url=${target}">`);
     expect(html).toContain(`<link rel="canonical" href="${target}">`);
     expect(html).toContain('<meta name="robots" content="noindex">');
+    // 1amndjnv1az (G6.15a). In Greek, as the app's readers use it.
+    expect(html).toContain('<html lang="el">');
+    expect(html).toContain('Η σελίδα μεταφέρθηκε στις Ρυθμίσεις.');
 
     const sitemap = await readFile(path.join(outputDir, 'sitemap.xml'), 'utf8');
 
     expect(sitemap).not.toContain(`${siteBaseUrl}/${route}/`);
+  });
+
+  /*
+   * 1amndjnv1az (G6.15a). The page both redirects point at. With no file there GitHub Pages answered
+   * 404, and `404.html` sent the browser on a second hop before Settings opened.
+   */
+  it('gives Settings a noindex app page of its own, outside the sitemap', async () => {
+    const html = await readFile(path.join(outputDir, 'tabs', 'settings', 'index.html'), 'utf8');
+
+    expect(html).toContain('<app-root></app-root>');
+    expect(html).toContain('<meta name="robots" content="noindex">');
+    expect(html).not.toContain('rel="canonical"');
+    expect(html).not.toContain('index,follow');
+
+    const sitemap = await readFile(path.join(outputDir, 'sitemap.xml'), 'utf8');
+
+    expect(sitemap).not.toContain(`${siteBaseUrl}/tabs/settings/`);
   });
 });
 

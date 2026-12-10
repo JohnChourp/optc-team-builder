@@ -250,6 +250,28 @@ export class SettingsPage implements OnInit {
     ReadonlyMap<number, CharacterListItem>
   >(new Map());
 
+  /**
+   * 1amndjnv1az (6.18). The ids whose dataset row has been read. Until an edit's row is read its
+   * character is unknown, not missing: an empty map used to show every row as "no longer in the
+   * data" for about 600 ms, and then the card jumped.
+   */
+  private readonly characterOverrideLookedUpIds = signal<ReadonlySet<number>>(new Set());
+
+  /** The edits whose dataset row is still being read: each keeps its row, saying it is compared. */
+  public readonly characterOverridePendingIds = computed<ReadonlySet<number>>(() => {
+    const lookedUpIds = this.characterOverrideLookedUpIds();
+
+    return new Set(
+      this.characterOverrides()
+        .map((override) => override.characterId)
+        .filter((characterId) => !lookedUpIds.has(characterId)),
+    );
+  });
+
+  public readonly characterOverrideDiffsLoading = computed(
+    () => this.characterOverridePendingIds().size > 0,
+  );
+
   public readonly characterOverrideDiffs = computed<readonly CharacterOverrideDiff[]>(() =>
     buildCharacterOverrideDiffs(
       this.characterOverrides(),
@@ -823,12 +845,16 @@ export class SettingsPage implements OnInit {
 
     if (characterIds.length === 0) {
       this.characterOverrideDatasetCharacters.set(new Map());
+      this.characterOverrideLookedUpIds.set(new Set());
 
       return;
     }
 
     try {
-      const characters = await this.repository.getCharactersByIds(characterIds);
+      // 1amndjnv1az (6.19). The dataset as shipped: a row with the edit applied would match itself.
+      const characters = await this.repository.getCharactersByIds(characterIds, {
+        withOverrides: false,
+      });
 
       this.characterOverrideDatasetCharacters.set(
         new Map(characters.map((character) => [character.id, character])),
@@ -836,6 +862,9 @@ export class SettingsPage implements OnInit {
     } catch {
       this.characterOverrideDatasetCharacters.set(new Map());
     }
+
+    // A failed read ends the wait too: the edits are then listed without the dataset side.
+    this.characterOverrideLookedUpIds.set(new Set(characterIds));
   }
 
   public resolveCharacterOverrideFieldLabel(field: string): string {

@@ -24,9 +24,6 @@ vi.mock('@ionic/angular/ion-content', () => ({
 vi.mock('@ionic/angular/ion-header', () => ({
   IonHeader: class {},
 }));
-vi.mock('@ionic/angular/ion-menu-button', () => ({
-  IonMenuButton: class {},
-}));
 vi.mock('@ionic/angular/ion-title', () => ({
   IonTitle: class {},
 }));
@@ -36,6 +33,7 @@ vi.mock('@ionic/angular/ion-toolbar', () => ({
 
 const source = readFileSync(resolve(process.cwd(), 'src/app/pages/seo-content/seo-content.page.ts'), 'utf8');
 const template = readFileSync(resolve(process.cwd(), 'src/app/pages/seo-content/seo-content.page.html'), 'utf8');
+const styles = readFileSync(resolve(process.cwd(), 'src/app/pages/seo-content/seo-content.page.scss'), 'utf8');
 
 /*
  * 869f13c6b. The tool and guide pages are English by decision (869dwcbb8), while the app sets
@@ -50,6 +48,32 @@ describe('SeoContentPage language', () => {
   it('is still untranslated, which is what makes lang="en" true', () => {
     // Translating this page means removing the host declaration above, or it lies the other way.
     expect(template).not.toMatch(/transloco|\bt\(/u);
+  });
+});
+
+/*
+ * 1amndjnv1az (7.1). These pages load outside `TabsPage`, the only place with an `ion-menu`, so the
+ * menu button they drew did nothing on direct entry and opened an invisible menu from inside the app.
+ */
+describe('SeoContentPage toolbar', () => {
+  it('draws no menu button, since there is no menu on these pages', () => {
+    expect(template).not.toContain('ion-menu-button');
+  });
+
+  it('offers a Home control that leads to the app', () => {
+    const home = template.match(/<ion-button[^>]*data-testid="seo-content-home"[\s\S]*?<\/ion-button>/u)?.[0] ?? '';
+
+    expect(home).toContain(`[routerLink]="['/']"`);
+    expect(home).toMatch(/<ion-icon[^>]*\[icon\]="homeIcon"[^>]*aria-hidden="true"/u);
+    expect(home).toMatch(/<span class="seo-content-home__label">Home<\/span>\s*<\/ion-button>/u);
+  });
+
+  it('keeps the page title whole on a phone: below 576 px the Home word is for screen readers only', () => {
+    const phone = styles.match(/@media \(max-width: 575\.98px\) \{([\s\S]*?)\n\}/u)?.[1] ?? '';
+
+    expect(phone).toContain('.seo-content-home__label');
+    expect(phone).toContain('clip-path: inset(50%)');
+    expect(phone).not.toMatch(/display:\s*none|visibility:\s*hidden/u);
   });
 });
 

@@ -31,6 +31,19 @@ describe('ToolbarBackButtonComponent', () => {
     expect(template).toContain('[icon]="backIcon"');
   });
 
+  /*
+   * 1amndjnv1az (7.14). The toolbar slots its direct children only, which is this component's host.
+   * With the slot on the inner `ion-buttons` the title fell to a second row on five pages.
+   */
+  it('puts its own host in the toolbar start slot', () => {
+    const source = readFileSync(
+      resolve(process.cwd(), 'src/app/shared/toolbar-back-button/toolbar-back-button.component.ts'),
+      'utf8',
+    );
+
+    expect(source).toMatch(/host:\s*\{\s*slot:\s*'start'\s*\}/u);
+  });
+
   it('delegates back navigation through the shared toolbar service', () => {
     const toolbarBackNavigation = {
       goBackOrFallback: vi.fn().mockResolvedValue(undefined),

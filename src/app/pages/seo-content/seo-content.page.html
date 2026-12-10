@@ -1,7 +1,21 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
+    <!--
+      1amndjnv1az (7.1). These pages sit outside the tab shell, which holds the app's only menu, so a
+      menu button here did nothing. A Home control works however the reader arrived.
+    -->
     <ion-buttons slot="start">
-      <ion-menu-button menu="tabs-navigation-menu" autoHide="false"></ion-menu-button>
+      <ion-button
+        class="seo-content-home"
+        data-testid="seo-content-home"
+        fill="clear"
+        color="light"
+        [routerLink]="['/']"
+        routerDirection="root"
+      >
+        <ion-icon slot="start" [icon]="homeIcon" aria-hidden="true"></ion-icon>
+        <span class="seo-content-home__label">Home</span>
+      </ion-button>
     </ion-buttons>
     <ion-title>{{ page.title }}</ion-title>
   </ion-toolbar>

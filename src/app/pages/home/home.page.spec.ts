@@ -3,6 +3,34 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 describe('HomePage', () => {
+  /*
+   * 1amndjnv1az (7.2). `:host { display: contents }` removed the page box Ionic sizes for every routed
+   * page, so Home's content ran past the window: the last 24 px of the workflow card and 3-5 tab stops
+   * stayed under the footer.
+   */
+  it('keeps the page box Ionic gives every routed page', () => {
+    const styles = readFileSync(resolve(process.cwd(), 'src/app/pages/home/home.page.scss'), 'utf8');
+
+    expect(styles).not.toMatch(/:host\s*\{[^}]*display:\s*contents/u);
+  });
+
+  /*
+   * 1amndjnv1az (7.3). "Your data" holds a title and a sentence. Cut to one line with an ellipsis,
+   * the sentence (and in Greek at 375 px the title) could not be read in full anywhere on the page.
+   */
+  it('lets the Your data title and sentence wrap instead of cutting them', () => {
+    const styles = readFileSync(
+      resolve(process.cwd(), 'src/app/pages/home/home-account-panel.component.scss'),
+      'utf8',
+    );
+    const textRules = [...styles.matchAll(/([^{}]*\.home-account__body (?:strong|small)[^{}]*)\{([^}]*)\}/gu)];
+
+    expect(textRules.length).toBeGreaterThan(0);
+    for (const [, , body] of textRules) {
+      expect(body).not.toMatch(/white-space:\s*nowrap|text-overflow:\s*ellipsis/u);
+    }
+  });
+
   it('renders menu access, translated sections, and primary CTA routes', () => {
     const template = readFileSync(
       resolve(process.cwd(), 'src/app/pages/home/home.page.html'),

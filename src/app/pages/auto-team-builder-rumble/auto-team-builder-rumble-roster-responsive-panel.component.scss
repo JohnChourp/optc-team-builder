@@ -55,9 +55,15 @@
     padding: 12px;
   }
 
+  /*
+   * 1amndjnv1az (4.18, 4.19). In the slot's flow here, not in its corner. `relative` with no
+   * offset lays out like `static` and still holds each button's 44px hit area (`::before`).
+   */
   .slot-replace-button,
   .slot-exclude-button {
-    position: static;
+    position: relative;
+    top: auto;
+    right: auto;
     width: auto;
     height: 36px;
     min-height: 36px;
@@ -98,7 +104,6 @@
  * overriding it would move the button.
  */
 .slot-exclude-button {
-  position: relative;
   &::before {
     content: '';
     position: absolute;

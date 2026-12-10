@@ -38,7 +38,8 @@
   display: grid;
   gap: 6px;
   flex: 1;
-  min-width: 0;
+  /* 1amndjnv1az (5.1). A readable width for the name and notes; the actions wrap instead. */
+  min-width: min(16rem, 100%);
 }
 
 .saved-team-copy strong,

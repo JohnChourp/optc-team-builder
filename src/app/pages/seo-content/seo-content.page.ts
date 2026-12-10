@@ -6,10 +6,9 @@ import { IonButton } from '@ionic/angular/ion-button';
 import { IonButtons } from '@ionic/angular/ion-buttons';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonHeader } from '@ionic/angular/ion-header';
-import { IonMenuButton } from '@ionic/angular/ion-menu-button';
 import { IonTitle } from '@ionic/angular/ion-title';
 import { IonToolbar } from '@ionic/angular/ion-toolbar';
-import { albumsOutline, flashOutline, gridOutline, shieldHalfOutline } from 'ionicons/icons';
+import { albumsOutline, flashOutline, gridOutline, homeOutline, shieldHalfOutline } from 'ionicons/icons';
 
 import { SEO_CONTENT_PAGES, type SeoContentPageData } from './seo-content.data';
 
@@ -40,7 +39,6 @@ const defaultPage: SeoContentPageData = {
     IonContent,
     IonHeader,
     IonIcon,
-    IonMenuButton,
     IonTitle,
     IonToolbar,
     RouterLink,
@@ -65,6 +63,7 @@ export class SeoContentPage {
   public readonly page: SeoContentPageData =
     SEO_CONTENT_PAGES[this.route.snapshot.routeConfig?.path ?? ''] ?? defaultPage;
   public readonly primaryIcon = resolveIcon(this.route.snapshot.data['contentIcon']);
+  public readonly homeIcon = homeOutline;
 }
 
 function resolveIcon(value: unknown): string {

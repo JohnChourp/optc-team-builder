@@ -36,6 +36,7 @@ import {
   type OfflinePackSummary,
   type CharacterRegionArtwork,
   type CharacterRegionRelease,
+  type LocalCharacterOverride,
   type ShipRecord,
   type SuperCriteriaBranch,
 } from '../models/optc.models';
@@ -1716,7 +1717,15 @@ export class OptcRepositoryService {
     );
   }
 
-  public async getCharactersByIds(ids: number[]): Promise<CharacterListItem[]> {
+  /**
+   * 1amndjnv1az (6.19). `withOverrides: false` returns the rows as the dataset ships them, with no
+   * Local edit applied: the one read that can say what an edit changed. Every other caller wants
+   * what the reader sees, which is the default.
+   */
+  public async getCharactersByIds(
+    ids: number[],
+    { withOverrides = true }: { withOverrides?: boolean } = {},
+  ): Promise<CharacterListItem[]> {
     if (!ids.length) {
       return [];
     }
@@ -1758,7 +1767,7 @@ export class OptcRepositoryService {
       ids,
     );
 
-    const decorated = await this.decorateCharacterRows(rows);
+    const decorated = await this.decorateCharacterRows(rows, { withOverrides });
     const order = new Map(ids.map((id, index) => [id, index]));
 
     return decorated.sort((left, right) => (order.get(left.id) ?? 0) - (order.get(right.id) ?? 0));
@@ -1975,11 +1984,16 @@ export class OptcRepositoryService {
     return this.characterFormsPromise;
   }
 
-  private async decorateCharacterRows(rows: SqlRow[]): Promise<CharacterListItem[]> {
+  private async decorateCharacterRows(
+    rows: SqlRow[],
+    { withOverrides = true }: { withOverrides?: boolean } = {},
+  ): Promise<CharacterListItem[]> {
     await this.characterOverrides.ready();
     const manifest = await this.getDatasetManifest();
     const installedPacks = new Map(manifest.packs.map((pack) => [pack.key, pack]));
-    const overridesByCharacterId = this.characterOverrides.overridesByCharacterId();
+    const overridesByCharacterId: ReadonlyMap<number, LocalCharacterOverride> = withOverrides
+      ? this.characterOverrides.overridesByCharacterId()
+      : new Map();
     const datasetCaptainById = await this.loadOverriddenDatasetCaptains(rows, overridesByCharacterId);
     const formsById = await this.getCharacterFormsById();
 
