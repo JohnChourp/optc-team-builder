@@ -14,6 +14,23 @@ describe('HomePage', () => {
     expect(styles).not.toMatch(/:host\s*\{[^}]*display:\s*contents/u);
   });
 
+  /*
+   * 1amndjnv1az (7.3). "Your data" holds a title and a sentence. Cut to one line with an ellipsis,
+   * the sentence (and in Greek at 375 px the title) could not be read in full anywhere on the page.
+   */
+  it('lets the Your data title and sentence wrap instead of cutting them', () => {
+    const styles = readFileSync(
+      resolve(process.cwd(), 'src/app/pages/home/home-account-panel.component.scss'),
+      'utf8',
+    );
+    const textRules = [...styles.matchAll(/([^{}]*\.home-account__body (?:strong|small)[^{}]*)\{([^}]*)\}/gu)];
+
+    expect(textRules.length).toBeGreaterThan(0);
+    for (const [, , body] of textRules) {
+      expect(body).not.toMatch(/white-space:\s*nowrap|text-overflow:\s*ellipsis/u);
+    }
+  });
+
   it('renders menu access, translated sections, and primary CTA routes', () => {
     const template = readFileSync(
       resolve(process.cwd(), 'src/app/pages/home/home.page.html'),

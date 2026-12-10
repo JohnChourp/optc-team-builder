@@ -45,11 +45,13 @@
   text-transform: uppercase;
 }
 
+/*
+ * 1amndjnv1az (7.3). One line with an ellipsis suited the signed-in name this panel once showed.
+ * It now holds a title and a sentence, which were cut with no way to read the rest: they wrap.
+ */
 .home-account__body strong,
 .home-account__body small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 
 .home-account__body strong {
