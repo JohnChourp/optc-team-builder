@@ -197,7 +197,7 @@
                     <div class="image-import-slot-card__head">
                       <div>
                         <strong>{{ item.slot.label }}</strong>
-                        <small>{{ item.slot.role }} • {{ item.slot.status }}</small>
+                        <small>{{ t(recognitionStatusLabelKey(item.slot.status)) }}</small>
                       </div>
                       <span class="metric-pill">
                         <strong>{{ (item.slot.confidence * 100).toFixed(0) }}%</strong>
@@ -350,7 +350,7 @@
                         />
                         <div>
                           <strong>{{ slot.character.name }}</strong>
-                          <small>{{ slot.role }}</small>
+                          <small>{{ t(resultSlotRoleLabelKey(slot.role)) }}</small>
                         </div>
                       </a>
                     }

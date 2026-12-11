@@ -21,6 +21,7 @@ import {
   MAX_AUTO_BUILD_RANKED_RESULT_COUNT,
   type AutoBuildAbilityCoverageBreakdownItem,
   type AutoBuildRankedResult,
+  type AutoBuildSlot,
 } from '../../core/models/auto-team-builder.models';
 import {
   type CharacterListItem,
@@ -40,6 +41,20 @@ import { CrewForgeStylePanelsComponent } from './crew-forge-style-panels.compone
 
 const MINIMUM_RECOGNIZED_ROSTER_COUNT = 5;
 const RESULT_PAGE_SIZE = 10;
+
+const RESULT_SLOT_ROLE_LABELS: Record<AutoBuildSlot['role'], string> = {
+  captain: 'results.slotRoles.captain',
+  friendCaptain: 'results.slotRoles.friendCaptain',
+  sub: 'results.slotRoles.sub',
+};
+
+const RECOGNITION_STATUS_LABELS: Record<CrewForgeImageRecognitionSlotResult['status'], string> = {
+  matched: 'imageImport.status.matched',
+  ambiguous: 'imageImport.status.ambiguous',
+  manual: 'imageImport.status.manual',
+  empty: 'imageImport.status.empty',
+  no_profile: 'imageImport.status.noProfile',
+};
 
 type RecognitionPreviewCandidateView = {
   candidate: CrewForgeImageRecognitionCandidate;
@@ -600,6 +615,14 @@ export class CrewForgePage implements OnInit, OnDestroy {
     character: Pick<CharacterListItem, 'id'> | null | undefined,
   ): string[] | null {
     return character ? ['/characters', character.id.toString()] : null;
+  }
+
+  public resultSlotRoleLabelKey(role: AutoBuildSlot['role']): string {
+    return RESULT_SLOT_ROLE_LABELS[role];
+  }
+
+  public recognitionStatusLabelKey(status: CrewForgeImageRecognitionSlotResult['status']): string {
+    return RECOGNITION_STATUS_LABELS[status];
   }
 
   public resultCoverageSummary(result: AutoBuildRankedResult): string {

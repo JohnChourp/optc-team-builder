@@ -20,6 +20,11 @@
   gap: 12px;
 }
 
+.image-import-slot-card__head > div {
+  display: grid;
+  gap: 6px;
+}
+
 .image-import-slot-card__head strong {
   color: #fff8ee;
 }
