@@ -26,7 +26,6 @@
             "inlineStyleLanguage": "scss",
             "allowedCommonJsDependencies": [
               "sql.js",
-              "tesseract.js",
               "regenerator-runtime/runtime"
             ],
             "assets": [

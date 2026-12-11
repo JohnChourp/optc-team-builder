@@ -22,6 +22,12 @@ export class InventoryCaptureImportError extends Error {
   }
 }
 
+const MISSING_THUMBNAILS_ERROR = 'management.inventoryCapture.errors.thumbnailsUnavailable';
+
+export function isMissingThumbnailsError(error: unknown): boolean {
+  return error instanceof InventoryCaptureImportError && error.key === MISSING_THUMBNAILS_ERROR;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }

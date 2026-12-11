@@ -4,6 +4,7 @@ import {
   type CharacterListItem,
   type ShipRecord,
 } from '../models/optc.models';
+import { BoxScreenshotRecognitionService } from './box-screenshot-recognition.service';
 import { OptcbxImportService } from './optcbx-import.service';
 import { OptcRepositoryService } from './optc-repository.service';
 import { UserStateService } from './user-state.service';
@@ -13,42 +14,31 @@ import {
   type InventoryCapturePayload,
 } from '../../pages/settings/inventory-capture.utils';
 
-interface TesseractRecognizeResult {
-  data?: {
-    text?: string | null;
-  };
-}
-
-interface MatchCatalogEntry {
-  id: number;
-  kind: 'character' | 'ship';
-  normalizedName: string;
-  rawName: string;
-}
-
 interface CatalogCaches {
   characters: CharacterListItem[];
   charactersById: Map<number, CharacterListItem>;
-  ships: ShipRecord[];
-  shipsById: Map<number, ShipRecord>;
 }
 
-interface FuzzyMatchResult {
-  entry: MatchCatalogEntry;
-  score: number;
+/** One portrait of the screenshot: the characters it can be, and the one that will be imported. */
+export interface InventoryCapturePortrait {
+  position: number;
+  cropDataUrl: string;
+  candidates: CharacterListItem[];
+  selectedId: number | null;
 }
 
 export interface InventoryCapturePreview {
   capturedAt: string;
   duplicateCharacterCount: number;
   duplicateShipCount: number;
-  extractedText: string | null;
   fileName: string;
   invalidCharacterCount: number;
   invalidShipCount: number;
   matchedCharacters: CharacterListItem[];
   matchedShips: ShipRecord[];
   payload: InventoryCapturePayload;
+  /** Empty for an OPTCbx file, which names its characters by id. */
+  portraits: InventoryCapturePortrait[];
   sourceKind: 'optcbx-json' | 'screenshot';
   suggestedBoxName: string;
 }
@@ -69,9 +59,6 @@ export interface InventoryCaptureApplySummary {
   unmatchedCount: number;
 }
 
-const OCR_WORD_MIN_LENGTH = 3;
-const FUZZY_MATCH_THRESHOLD = 0.88;
-const FUZZY_MATCH_DELTA = 0.03;
 @Injectable({ providedIn: 'root' })
 export class InventoryCaptureImportService {
   private catalogPromise: Promise<CatalogCaches> | null = null;
@@ -80,6 +67,7 @@ export class InventoryCaptureImportService {
     private readonly repository: OptcRepositoryService,
     private readonly optcbxImport: OptcbxImportService,
     private readonly userState: UserStateService,
+    private readonly boxScreenshot: BoxScreenshotRecognitionService,
   ) {}
 
   public async buildPreviewFromOptcbxFile(file: File): Promise<InventoryCapturePreview> {
@@ -106,7 +94,6 @@ export class InventoryCaptureImportService {
       capturedAt: sanitized.payload.capturedAt,
       duplicateCharacterCount: parsedImport.duplicatesRemoved + sanitized.duplicateCharacterCount,
       duplicateShipCount: sanitized.duplicateShipCount,
-      extractedText: null,
       fileName: file.name,
       invalidCharacterCount: sanitized.invalidCharacterCount,
       invalidShipCount: sanitized.invalidShipCount,
@@ -115,81 +102,48 @@ export class InventoryCaptureImportService {
         .filter((character): character is CharacterListItem => Boolean(character)),
       matchedShips: [],
       payload: sanitized.payload,
+      portraits: [],
       sourceKind: 'optcbx-json',
       suggestedBoxName: this.buildSuggestedBoxName(file.name, 'Imported OPTCbx Box'),
     };
   }
 
-  public async buildPreviewFromScreenshotFile(file: File): Promise<InventoryCapturePreview> {
+  public async buildPreviewFromScreenshotFile(
+    file: File,
+    onProgress?: (percent: number) => void,
+  ): Promise<InventoryCapturePreview> {
     const catalogs = await this.getCatalogs();
-    const extractedText = await this.extractTextFromImage(file);
-    const normalizedEntries = this.extractCandidateEntries(extractedText);
-    const characterIds = new Set<number>();
-    const shipIds = new Set<number>();
-    const unmatchedEntries: string[] = [];
+    const recognized = await this.boxScreenshot.recognize(file, catalogs.characters, onProgress);
+    const portraits = recognized.map((portrait): InventoryCapturePortrait => {
+      const candidates = portrait.candidateIds
+        .map((characterId) => catalogs.charactersById.get(characterId) ?? null)
+        .filter((character): character is CharacterListItem => Boolean(character));
 
-    normalizedEntries.forEach((entry) => {
-      const entryIds = this.extractNumericIds(entry);
-      let matchedThisEntry = false;
-
-      entryIds.forEach((id) => {
-        if (catalogs.charactersById.has(id)) {
-          characterIds.add(id);
-          matchedThisEntry = true;
-        }
-
-        if (catalogs.shipsById.has(id)) {
-          shipIds.add(id);
-          matchedThisEntry = true;
-        }
-      });
-
-      const fuzzyMatch = this.findBestCatalogMatch(entry, catalogs);
-
-      if (fuzzyMatch) {
-        if (fuzzyMatch.entry.kind === 'character') {
-          characterIds.add(fuzzyMatch.entry.id);
-        } else {
-          shipIds.add(fuzzyMatch.entry.id);
-        }
-
-        matchedThisEntry = true;
-      }
-
-      if (!matchedThisEntry) {
-        unmatchedEntries.push(entry);
-      }
+      return {
+        position: portrait.position,
+        cropDataUrl: portrait.cropDataUrl,
+        candidates,
+        // Several candidates share the same art, so the choice is the player's.
+        selectedId: candidates.length === 1 ? (candidates[0]?.id ?? null) : null,
+      };
     });
 
-    const sanitized = sanitizeInventoryCapturePayload(
-      buildInventoryCapturePayload(
-        {
-          characterIds: [...characterIds],
-          shipIds: [...shipIds],
-          unmatchedEntries,
-        },
-        new Date().toISOString(),
+    return this.buildScreenshotPreview(file.name, new Date().toISOString(), portraits);
+  }
+
+  /** The same preview with another choice for one portrait; `null` leaves that portrait out. */
+  public selectPortraitCharacter(
+    preview: InventoryCapturePreview,
+    position: number,
+    characterId: number | null,
+  ): InventoryCapturePreview {
+    return this.buildScreenshotPreview(
+      preview.fileName,
+      preview.capturedAt,
+      preview.portraits.map((portrait) =>
+        portrait.position === position ? { ...portrait, selectedId: characterId } : portrait,
       ),
     );
-
-    return {
-      capturedAt: sanitized.payload.capturedAt,
-      duplicateCharacterCount: sanitized.duplicateCharacterCount,
-      duplicateShipCount: sanitized.duplicateShipCount,
-      extractedText,
-      fileName: file.name,
-      invalidCharacterCount: sanitized.invalidCharacterCount,
-      invalidShipCount: sanitized.invalidShipCount,
-      matchedCharacters: sanitized.payload.characterIds
-        .map((characterId) => catalogs.charactersById.get(characterId) ?? null)
-        .filter((character): character is CharacterListItem => Boolean(character)),
-      matchedShips: sanitized.payload.shipIds
-        .map((shipId) => catalogs.shipsById.get(shipId) ?? null)
-        .filter((ship): ship is ShipRecord => Boolean(ship)),
-      payload: sanitized.payload,
-      sourceKind: 'screenshot',
-      suggestedBoxName: this.buildSuggestedBoxName(file.name, 'Screenshot Import Box'),
-    };
   }
 
   public async applyPreview(
@@ -220,6 +174,46 @@ export class InventoryCaptureImportService {
       matchedCharacterCount: preview.payload.characterIds.length,
       matchedShipCount: importedShipIds.length,
       unmatchedCount: preview.payload.unmatchedEntries.length,
+    };
+  }
+
+  private buildScreenshotPreview(
+    fileName: string,
+    capturedAt: string,
+    portraits: InventoryCapturePortrait[],
+  ): InventoryCapturePreview {
+    const selected = new Map(
+      portraits
+        .flatMap(({ candidates, selectedId }) => candidates.filter(({ id }) => id === selectedId))
+        .map((character) => [character.id, character] as const),
+    );
+    const sanitized = sanitizeInventoryCapturePayload(
+      buildInventoryCapturePayload(
+        {
+          characterIds: portraits
+            .map(({ selectedId }) => selectedId)
+            .filter((characterId): characterId is number => characterId !== null),
+          unmatchedEntries: portraits
+            .filter(({ selectedId }) => selectedId === null)
+            .map(({ position }) => `#${position}`),
+        },
+        capturedAt,
+      ),
+    );
+
+    return {
+      capturedAt: sanitized.payload.capturedAt,
+      duplicateCharacterCount: sanitized.duplicateCharacterCount,
+      duplicateShipCount: sanitized.duplicateShipCount,
+      fileName,
+      invalidCharacterCount: sanitized.invalidCharacterCount,
+      invalidShipCount: sanitized.invalidShipCount,
+      matchedCharacters: [...selected.values()],
+      matchedShips: [],
+      payload: sanitized.payload,
+      portraits,
+      sourceKind: 'screenshot',
+      suggestedBoxName: this.buildSuggestedBoxName(fileName, 'Screenshot Import Box'),
     };
   }
 
@@ -292,195 +286,12 @@ export class InventoryCaptureImportService {
   }
 
   private async getCatalogs(): Promise<CatalogCaches> {
-    this.catalogPromise ??= Promise.all([
-      this.repository.getAllCharacters(),
-      this.repository.getShips(),
-    ]).then(([characters, ships]) => ({
+    this.catalogPromise ??= this.repository.getAllCharacters().then((characters) => ({
       characters,
       charactersById: new Map(characters.map((character) => [character.id, character] as const)),
-      ships,
-      shipsById: new Map(ships.map((ship) => [ship.id, ship] as const)),
     }));
 
     return this.catalogPromise;
-  }
-
-  private async extractTextFromImage(file: File): Promise<string> {
-    const tesseractModule = (await import('tesseract.js')) as {
-      recognize: (
-        image: File,
-        langs?: string,
-        options?: {
-          logger?: (message: unknown) => void;
-        },
-      ) => Promise<TesseractRecognizeResult>;
-    };
-    const result = await tesseractModule.recognize(file, 'eng', {
-      logger: () => undefined,
-    });
-
-    return result.data?.text?.trim() ?? '';
-  }
-
-  private extractCandidateEntries(extractedText: string): string[] {
-    const rawEntries = extractedText
-      .split(/\r?\n/)
-      .map((entry) => entry.replace(/\s+/g, ' ').trim())
-      .filter((entry) => entry.length > 0);
-    const seen = new Set<string>();
-    const entries: string[] = [];
-
-    rawEntries.forEach((entry) => {
-      const normalizedEntry = this.normalizeMatchText(entry);
-
-      if (
-        normalizedEntry.length < OCR_WORD_MIN_LENGTH &&
-        this.extractNumericIds(entry).length === 0
-      ) {
-        return;
-      }
-
-      if (seen.has(normalizedEntry)) {
-        return;
-      }
-
-      seen.add(normalizedEntry);
-      entries.push(entry);
-    });
-
-    return entries;
-  }
-
-  private extractNumericIds(value: string): number[] {
-    return [...value.matchAll(/\b\d{3,6}\b/g)]
-      .map((match) => Number(match[0]))
-      .filter((id) => Number.isInteger(id) && id > 0);
-  }
-
-  private findBestCatalogMatch(entry: string, catalogs: CatalogCaches): FuzzyMatchResult | null {
-    const normalizedEntry = this.normalizeMatchText(entry);
-
-    if (normalizedEntry.length < OCR_WORD_MIN_LENGTH) {
-      return null;
-    }
-
-    const catalogEntries: MatchCatalogEntry[] = [
-      ...catalogs.characters.map((character) => ({
-        id: character.id,
-        kind: 'character' as const,
-        normalizedName: this.normalizeMatchText(character.name),
-        rawName: character.name,
-      })),
-      ...catalogs.ships.map((ship) => ({
-        id: ship.id,
-        kind: 'ship' as const,
-        normalizedName: this.normalizeMatchText(ship.name),
-        rawName: ship.name,
-      })),
-    ];
-
-    const candidates = catalogEntries
-      .map((catalogEntry) => ({
-        entry: catalogEntry,
-        score: this.scoreFuzzyMatch(normalizedEntry, catalogEntry.normalizedName),
-      }))
-      .sort((left, right) => right.score - left.score);
-    const best = candidates[0] ?? null;
-    const secondBest = candidates[1] ?? null;
-
-    if (!best || best.score < FUZZY_MATCH_THRESHOLD) {
-      return null;
-    }
-
-    if (secondBest && best.score - secondBest.score < FUZZY_MATCH_DELTA) {
-      return null;
-    }
-
-    return best;
-  }
-
-  private scoreFuzzyMatch(left: string, right: string): number {
-    if (left === right) {
-      return 1;
-    }
-
-    if (left.includes(right) || right.includes(left)) {
-      const shorterLength = Math.min(left.length, right.length);
-
-      return shorterLength >= 5 ? 0.95 - Math.abs(left.length - right.length) * 0.01 : 0.7;
-    }
-
-    const levenshteinScore = this.calculateLevenshteinScore(left, right);
-    const tokenScore = this.calculateTokenOverlapScore(left, right);
-
-    return Math.max(levenshteinScore, tokenScore);
-  }
-
-  private calculateTokenOverlapScore(left: string, right: string): number {
-    const leftTokens = new Set(left.split(' ').filter((token) => token.length > 1));
-    const rightTokens = new Set(right.split(' ').filter((token) => token.length > 1));
-
-    if (!leftTokens.size || !rightTokens.size) {
-      return 0;
-    }
-
-    let sharedTokenCount = 0;
-
-    leftTokens.forEach((token) => {
-      if (rightTokens.has(token)) {
-        sharedTokenCount += 1;
-      }
-    });
-
-    return sharedTokenCount / Math.max(leftTokens.size, rightTokens.size);
-  }
-
-  private calculateLevenshteinScore(left: string, right: string): number {
-    const maxLength = Math.max(left.length, right.length);
-
-    if (maxLength === 0) {
-      return 1;
-    }
-
-    return 1 - this.calculateLevenshteinDistance(left, right) / maxLength;
-  }
-
-  private calculateLevenshteinDistance(left: string, right: string): number {
-    const rows = Array.from({ length: left.length + 1 }, () =>
-      new Array<number>(right.length + 1).fill(0),
-    );
-
-    for (let leftIndex = 0; leftIndex <= left.length; leftIndex += 1) {
-      rows[leftIndex]![0] = leftIndex;
-    }
-
-    for (let rightIndex = 0; rightIndex <= right.length; rightIndex += 1) {
-      rows[0]![rightIndex] = rightIndex;
-    }
-
-    for (let leftIndex = 1; leftIndex <= left.length; leftIndex += 1) {
-      for (let rightIndex = 1; rightIndex <= right.length; rightIndex += 1) {
-        const substitutionCost = left[leftIndex - 1] === right[rightIndex - 1] ? 0 : 1;
-
-        rows[leftIndex]![rightIndex] = Math.min(
-          rows[leftIndex - 1]![rightIndex]! + 1,
-          rows[leftIndex]![rightIndex - 1]! + 1,
-          rows[leftIndex - 1]![rightIndex - 1]! + substitutionCost,
-        );
-      }
-    }
-
-    return rows[left.length]![right.length] ?? Math.max(left.length, right.length);
-  }
-
-  private normalizeMatchText(value: string): string {
-    return value
-      .normalize('NFKD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, ' ')
-      .trim()
-      .replace(/\s+/g, ' ');
   }
 
   private buildSuggestedBoxName(fileName: string, fallback: string): string {

@@ -114,7 +114,7 @@ import {
   type FavoriteShipsImportError,
   type FavoriteShipsTransferPayload,
 } from './favorite-ships-transfer.utils';
-import { type InventoryCaptureImportError } from './inventory-capture.utils';
+import { isMissingThumbnailsError, type InventoryCaptureImportError } from './inventory-capture.utils';
 
 interface TransferFeedback {
   details: string[];
@@ -306,6 +306,8 @@ export class SettingsPage implements OnInit {
   public readonly favoriteShipsFeedback = signal<TransferFeedback | null>(null);
   public readonly inventoryCaptureFeedback = signal<TransferFeedback | null>(null);
   public readonly inventoryCapturePreview = signal<InventoryCapturePreview | null>(null);
+  /** How many of the app's portraits are ready to compare, in percent. */
+  public readonly inventoryCaptureProgress = signal<number | null>(null);
   public readonly inventoryCaptureBoxSelection = signal<string | 'new'>('new');
   public readonly inventoryCaptureBoxName = signal('');
   public readonly characterBoxesFeedback = signal<TransferFeedback | null>(null);
@@ -684,6 +686,23 @@ export class SettingsPage implements OnInit {
     );
   }
 
+  public onInventoryCapturePortraitChange(position: number, characterId: number | null): void {
+    const preview = this.inventoryCapturePreview();
+
+    if (!preview) {
+      return;
+    }
+
+    const nextPreview = this.inventoryCaptureImport.selectPortraitCharacter(
+      preview,
+      position,
+      characterId,
+    );
+
+    this.inventoryCapturePreview.set(nextPreview);
+    this.inventoryCaptureFeedback.set(this.buildInventoryCapturePreviewFeedback(nextPreview));
+  }
+
   public onInventoryCaptureBoxNameInput(event: Event): void {
     const target = event.target as HTMLInputElement | null;
 
@@ -943,13 +962,18 @@ export class SettingsPage implements OnInit {
       const preview =
         sourceKind === 'optcbx-json'
           ? await this.inventoryCaptureImport.buildPreviewFromOptcbxFile(file)
-          : await this.inventoryCaptureImport.buildPreviewFromScreenshotFile(file);
+          : await this.inventoryCaptureImport.buildPreviewFromScreenshotFile(file, (percent) =>
+              this.inventoryCaptureProgress.set(percent),
+            );
 
       this.inventoryCapturePreview.set(preview);
       this.inventoryCaptureBoxSelection.set('new');
       this.inventoryCaptureBoxName.set(preview.suggestedBoxName);
       this.inventoryCaptureFeedback.set(this.buildInventoryCapturePreviewFeedback(preview));
     } catch (error) {
+      // The app's own pictures did not load: advice about the screenshot would be wrong.
+      const family = isMissingThumbnailsError(error) ? 'loadFailed' : 'recognitionFailed';
+
       this.clearInventoryCapturePreview();
       this.inventoryCaptureFeedback.set({
         tone: 'error',
@@ -958,10 +982,11 @@ export class SettingsPage implements OnInit {
           undefined,
           'settings',
         ),
-        details: this.failureDetails('recognitionFailed', this.resolveInventoryCaptureError(error), error),
+        details: this.failureDetails(family, this.resolveInventoryCaptureError(error), error),
       });
     } finally {
       this.inventoryCaptureImporting.set(false);
+      this.inventoryCaptureProgress.set(null);
     }
   }
 

@@ -247,7 +247,6 @@
     "ionicons": "^8.1.0",
     "rxjs": "~7.8.0",
     "sql.js": "^1.14.2",
-    "tesseract.js": "^7.0.0",
     "tslib": "^2.3.0"
   },
   "devDependencies": {

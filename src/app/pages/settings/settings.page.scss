@@ -163,6 +163,54 @@
   outline-offset: 2px;
 }
 
+.portrait-review {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.portrait-review li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 14px;
+}
+
+.portrait-review .portrait-review__open {
+  background: rgba(245, 200, 76, 0.16);
+}
+
+.portrait-review label {
+  display: grid;
+  grid-template-columns: 22px 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+}
+
+.portrait-review__own {
+  display: grid;
+  justify-items: center;
+  font-size: 0.85rem;
+}
+
+.portrait-review input {
+  margin: 0;
+  width: 22px;
+  height: 22px;
+  accent-color: #f5c84c;
+}
+
+.portrait-review img {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+}
+
 .transfer-feedback {
   display: grid;
   gap: 6px;
