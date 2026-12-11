@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-10T15:12:31.362Z",
+  "generatedAt": "2026-12-11T07:13:21.571Z",
   "sourceVersion": "36",
-  "total": 633,
-  "distinctClauses": 110,
+  "total": 635,
+  "distinctClauses": 112,
   "totals": {
-    "triggerClauses": 920,
+    "triggerClauses": 922,
     "teamConditions": 324,
-    "clauses": 1244
+    "clauses": 1246
   },
   "unresolvedShare": {
-    "triggerClause": 0.6141,
+    "triggerClause": 0.615,
     "teamConditionRawOnly": 0.2099,
-    "overall": 0.5088
+    "overall": 0.5096
   },
   "byKind": {
     "teamConditionRawOnly": 68,
-    "triggerClause": 565
+    "triggerClause": 567
   },
   "items": [
     {
@@ -771,6 +771,14 @@
     },
     {
       "kind": "triggerClause",
+      "clause": "HP is 50% or above",
+      "instances": 1,
+      "characterIds": [
+        4694
+      ]
+    },
+    {
+      "kind": "triggerClause",
       "clause": "HP is below 10%",
       "instances": 1,
       "characterIds": [
@@ -1055,6 +1063,14 @@
       "instances": 1,
       "characterIds": [
         2318
+      ]
+    },
+    {
+      "kind": "triggerClause",
+      "clause": "when HP is full (4x otherwise), and allows healing up to 2x crew's max HP ignoring max HP limit (effect cannot stack) [Applies following effect based on number of applicable Character Tags on crew] Boosts [Ryugu Kingdom] [Tontatta Kingdom] [Reverie Arc] [Royalty] [Merfolk] [Tontatta] [Paramythia-type] characters' ATK by 1.15x",
+      "instances": 1,
+      "characterIds": [
+        4694
       ]
     }
   ]
