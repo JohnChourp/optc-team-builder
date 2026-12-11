@@ -31,6 +31,36 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    version: '0.12.0',
+    date: '2026-12-11',
+    userVisible: true,
+    headline: {
+      en: 'Import your box from a screenshot: the app recognises your characters by their portraits',
+      el: 'Import του κουτιού σου από screenshot: η εφαρμογή αναγνωρίζει τους χαρακτήρες σου από τα πορτρέτα τους',
+    },
+    summaryEn:
+      'In **Settings**, **Import from screenshots** under **Import Inventory** did not work: it stopped with an error whatever picture you gave it. Now you give it a screenshot of the game\'s **Character Box**, the screen with five portraits in each row, and the app finds each portrait and tells you which character it is. You see your portrait next to the character it found, untick any that is wrong, and then save them to a character box. When the app is not sure, it says so and leaves the choice to you. Your screenshot stays on your device. On the website, the first import downloads about 45 MB of character pictures.',
+    summaryEl:
+      'Στις **Ρυθμίσεις**, το **Import από screenshots** στο **Import Inventory** δεν δούλευε: σταματούσε με σφάλμα όποια εικόνα κι αν του έδινες. Τώρα του δίνεις ένα screenshot από το **Character Box** του παιχνιδιού, την οθόνη με πέντε πορτρέτα σε κάθε σειρά, και η εφαρμογή βρίσκει κάθε πορτρέτο και σου λέει ποιος χαρακτήρας είναι. Βλέπεις το πορτρέτο σου δίπλα στον χαρακτήρα που βρήκε, βγάζεις το τικ από όποιον είναι λάθος, και μετά τους αποθηκεύεις σε ένα κουτί χαρακτήρων. Όταν η εφαρμογή δεν είναι σίγουρη, το λέει και αφήνει την επιλογή σε σένα. Το screenshot σου μένει στη συσκευή σου. Στο site, το πρώτο import κατεβάζει περίπου 45 MB εικόνες χαρακτήρων.',
+    added: [
+      {
+        en: 'In **Settings**, the **Review inventory import** list shows each portrait of your screenshot next to the character the app found, with a tick you can remove. Portraits the app is not sure about have a yellow background and are not imported until you tick a character.',
+        el: 'Στις **Ρυθμίσεις**, η λίστα **Review inventory import** δείχνει κάθε πορτρέτο του screenshot σου δίπλα στον χαρακτήρα που βρήκε η εφαρμογή, με ένα τικ που μπορείς να βγάλεις. Τα πορτρέτα για τα οποία η εφαρμογή δεν είναι σίγουρη έχουν κίτρινο φόντο και δεν μπαίνουν, αν δεν βάλεις τικ σε χαρακτήρα.',
+      },
+    ],
+    improved: [],
+    fixed: [
+      {
+        en: 'In **Settings**, **Import from screenshots** under **Import Inventory** works: it recognises your characters by their portraits instead of looking for names, which the game does not print on that screen.',
+        el: 'Στις **Ρυθμίσεις**, το **Import από screenshots** στο **Import Inventory** δουλεύει: αναγνωρίζει τους χαρακτήρες σου από τα πορτρέτα τους, αντί να ψάχνει ονόματα, που το παιχνίδι δεν γράφει σε εκείνη την οθόνη.',
+      },
+      {
+        en: 'In **Settings**, the text of **Import Inventory** no longer promises to import ships, because it never did.',
+        el: 'Στις **Ρυθμίσεις**, το κείμενο του **Import Inventory** δεν υπόσχεται πια import για ships, γιατί δεν το έκανε ποτέ.',
+      },
+    ],
+  },
+  {
     version: '0.11.2',
     date: '2026-12-11',
     userVisible: true,
