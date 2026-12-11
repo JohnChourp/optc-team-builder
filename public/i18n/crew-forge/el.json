@@ -39,6 +39,13 @@
       "thresholdExcluded": "{{count}} θέση/θέσεις είχαν καλύτερη αντιστοίχιση που το όριο {{threshold}} του προφίλ σου απέρριψε. Βρίσκονται στην κορυφή της λίστας παρακάτω - αν ο σωστός χαρακτήρας είναι ανάμεσα στις επιλογές, διάλεξέ τον· αν συμβαίνει συνέχεια, χαμήλωσε το όριο στο προφίλ."
     },
     "confidence": "Βεβαιότητα",
+    "status": {
+      "matched": "Ταίριαξε",
+      "ambiguous": "Αβέβαιη αντιστοίχιση",
+      "manual": "Δική σου επιλογή",
+      "empty": "Κενή θέση",
+      "noProfile": "Χωρίς προφίλ"
+    },
     "picker": {
       "title": "Επιλογή χαρακτήρα",
       "copy": "Κάνε override στο αποτέλεσμα για αυτό το slot αν το recognition διάλεξε λάθος portrait."
@@ -65,6 +72,11 @@
     "empty": "Δεν ήταν δυνατό να δημιουργηθούν έγκυρες ομάδες από το τρέχον recognized roster.",
     "loading": "Το Crew Forge αξιολογεί τους καλύτερους συνδυασμούς ομάδων...",
     "resultLabel": "Αποτέλεσμα {{index}}",
+    "slotRoles": {
+      "captain": "Captain",
+      "friendCaptain": "Friend Captain",
+      "sub": "Sub"
+    },
     "distinctAbilities": "διαφορετικά abilities",
     "coverageSummary": "{{utility}} utility • {{burst}} burst • {{consistency}} consistency",
     "utility": "Utility",
