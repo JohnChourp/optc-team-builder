@@ -63,4 +63,12 @@ No wrong name in any of the three, checked by eye.
 - A character with no thumbnail in the app cannot be recognised.
 - The app's thumbnail must hold the same art as the game. Character 218 is drawn upside down in one of
   the two, so it is the one fully visible portrait of the 75 that was left unrecognised.
-- Ships are not read from a screenshot. The OPTCbx file still carries them.
+- An outer row in which nobody is recognised is left out of the review, because it cannot be told from
+  the game's menu. The review tells the player what a missing row means.
+- Every thumbnail must load, after one retry, or the import stops. With one missing, a character with
+  the same art would be ticked by mistake.
+- Ships are not imported here, neither from a screenshot nor from an OPTCbx file.
+- The comparison runs in one go and took about 0.65 s on a Mac; a phone was not measured.
+- Only the width of a screenshot is limited. A very tall stitched one may pass a browser's canvas limit;
+  this was not tested.
+- With a screen reader, a tick names the character but not the number of the portrait.

@@ -1002,12 +1002,17 @@ export class SettingsPage implements OnInit {
         { count: preview.payload.characterIds.length },
         'settings',
       ),
-      this.i18n.translate(
-        'management.inventoryCapture.feedback.stats.ships',
-        { count: preview.payload.shipIds.length },
-        'settings',
-      ),
     ];
+
+    if (preview.payload.shipIds.length > 0) {
+      details.push(
+        this.i18n.translate(
+          'management.inventoryCapture.feedback.stats.ships',
+          { count: preview.payload.shipIds.length },
+          'settings',
+        ),
+      );
+    }
 
     if (preview.payload.unmatchedEntries.length > 0) {
       details.push(
@@ -1055,12 +1060,17 @@ export class SettingsPage implements OnInit {
         { count: summary.matchedCharacterCount },
         'settings',
       ),
-      this.i18n.translate(
-        'management.inventoryCapture.feedback.stats.ships',
-        { count: summary.matchedShipCount },
-        'settings',
-      ),
     ];
+
+    if (summary.matchedShipCount > 0) {
+      details.push(
+        this.i18n.translate(
+          'management.inventoryCapture.feedback.stats.ships',
+          { count: summary.matchedShipCount },
+          'settings',
+        ),
+      );
+    }
 
     if (summary.boxAction === 'created' && summary.boxName) {
       details.push(

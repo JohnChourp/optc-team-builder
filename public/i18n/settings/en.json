@@ -236,7 +236,7 @@
       "title": "Favorites"
     },
     "inventoryCapture": {
-      "copy": "Review and import owned characters and ships from an OPTCbx-style JSON export, or owned characters from a screenshot of the game's Character Box. The screenshot stays on this device, and the app never connects to the game account.",
+      "copy": "Review and import owned characters from an OPTCbx-style JSON export or from a screenshot of the game's Character Box. The screenshot stays on this device, and the app never connects to the game account.",
       "clearPreview": "Clear preview",
       "commit": "Commit inventory import",
       "errors": {
@@ -246,7 +246,7 @@
         "unsupportedSchema": "The selected inventory capture file uses an unsupported schema version.",
         "invalidImage": "That file could not be opened as an image.",
         "noPortraits": "No character portraits were found. Use a screenshot of the Character Box screen, the one with five portraits in each row.",
-        "thumbnailsUnavailable": "The app could not load its own character portraits, so it had nothing to compare with. Your screenshot is fine."
+        "thumbnailsUnavailable": "The app could not load all of its own character portraits, so it could not compare safely. Your screenshot is fine."
       },
       "feedback": {
         "committedTitle": "Inventory import completed",
@@ -280,7 +280,7 @@
         "targetBox": "Target character box",
         "title": "Review inventory import",
         "unmatchedTitle": "Unmatched entries",
-        "portraitsHint": "Your portrait is on the left and the character the app found is on the right. Untick any that is wrong. Rows with a yellow background are not imported until you tick a character.",
+        "portraitsHint": "Your portrait is on the left and the character the app found is on the right. Untick any that is wrong. Rows with a yellow background are not imported until you tick a character. If a row of your screenshot is missing from this list, nobody in it was recognised: add those characters by hand.",
         "unknownPortrait": "Not recognised. Add this one by hand."
       },
       "subtitle": "OPTCbx JSON or Character Box screenshot",

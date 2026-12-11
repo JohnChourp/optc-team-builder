@@ -400,11 +400,13 @@
                     count: preview.payload.characterIds.length,
                   })
                 }}</span>
-                <span>{{
-                  t('management.inventoryCapture.feedback.stats.ships', {
-                    count: preview.payload.shipIds.length,
-                  })
-                }}</span>
+                @if (preview.payload.shipIds.length > 0) {
+                  <span>{{
+                    t('management.inventoryCapture.feedback.stats.ships', {
+                      count: preview.payload.shipIds.length,
+                    })
+                  }}</span>
+                }
                 <span>{{
                   t('management.inventoryCapture.feedback.stats.unmatched', {
                     count: preview.payload.unmatchedEntries.length,

@@ -236,7 +236,7 @@
       "title": "Favorites"
     },
     "inventoryCapture": {
-      "copy": "Κάνε έλεγχο και import χαρακτήρων και ships που έχεις από OPTCbx-style JSON export, ή χαρακτήρων από screenshot της οθόνης Character Box του παιχνιδιού. Το screenshot μένει σε αυτή τη συσκευή και η εφαρμογή δεν συνδέεται με το game account.",
+      "copy": "Κάνε έλεγχο και import των χαρακτήρων που έχεις, από OPTCbx-style JSON export ή από screenshot της οθόνης Character Box του παιχνιδιού. Το screenshot μένει σε αυτή τη συσκευή και η εφαρμογή δεν συνδέεται με το game account.",
       "clearPreview": "Καθαρισμός preview",
       "commit": "Εφαρμογή inventory import",
       "errors": {
@@ -246,7 +246,7 @@
         "unsupportedSchema": "Το επιλεγμένο inventory capture αρχείο χρησιμοποιεί μη υποστηριζόμενο schema version.",
         "invalidImage": "Αυτό το αρχείο δεν άνοιξε ως εικόνα.",
         "noPortraits": "Δεν βρέθηκαν πορτρέτα χαρακτήρων. Χρησιμοποίησε screenshot της οθόνης Character Box, αυτής με πέντε πορτρέτα σε κάθε σειρά.",
-        "thumbnailsUnavailable": "Η εφαρμογή δεν μπόρεσε να φορτώσει τα δικά της πορτρέτα, άρα δεν είχε με τι να συγκρίνει. Το screenshot σου είναι εντάξει."
+        "thumbnailsUnavailable": "Η εφαρμογή δεν μπόρεσε να φορτώσει όλα τα δικά της πορτρέτα, άρα δεν μπορούσε να συγκρίνει με ασφάλεια. Το screenshot σου είναι εντάξει."
       },
       "feedback": {
         "committedTitle": "Το inventory import ολοκληρώθηκε",
@@ -280,7 +280,7 @@
         "targetBox": "Target character box",
         "title": "Review inventory import",
         "unmatchedTitle": "Unmatched entries",
-        "portraitsHint": "Αριστερά είναι το δικό σου πορτρέτο και δεξιά ο χαρακτήρας που βρήκε η εφαρμογή. Βγάλε το τικ από όποιον είναι λάθος. Οι σειρές με κίτρινο φόντο δεν μπαίνουν, αν δεν βάλεις τικ σε χαρακτήρα.",
+        "portraitsHint": "Αριστερά είναι το δικό σου πορτρέτο και δεξιά ο χαρακτήρας που βρήκε η εφαρμογή. Βγάλε το τικ από όποιον είναι λάθος. Οι σειρές με κίτρινο φόντο δεν μπαίνουν, αν δεν βάλεις τικ σε χαρακτήρα. Αν λείπει από τη λίστα μια σειρά του screenshot σου, δεν αναγνωρίστηκε κανείς σε αυτήν: πρόσθεσε αυτούς τους χαρακτήρες με το χέρι.",
         "unknownPortrait": "Δεν αναγνωρίστηκε. Πρόσθεσέ το με το χέρι."
       },
       "subtitle": "OPTCbx JSON ή screenshot του Character Box",

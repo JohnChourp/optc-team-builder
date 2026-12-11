@@ -27,8 +27,6 @@ interface CatalogFeature {
 
 const MAX_SCREENSHOT_WIDTH = 1440;
 const THUMBNAIL_BATCH_SIZE = 64;
-/** With fewer thumbnails than this, a missing character would look like an unknown one. */
-const MIN_LOADED_THUMBNAILS = 0.95;
 const PLACEHOLDER_IMAGE_PATH = '/placeholders/';
 
 /** Names the characters of a Character Box screenshot by their portraits. 1amndjnudtr. */
@@ -59,7 +57,8 @@ export class BoxScreenshotRecognitionService {
       ).map((candidate) => candidate.characterId),
     }));
     // The grid search repeats its rows over the whole image, header and menu included. Only the
-    // rows between the first and the last recognised portrait are the box.
+    // rows between the first and the last recognised portrait are the box. An outer row with nobody
+    // recognised cannot be told from the menu, so the review says what a missing row means.
     const boxRows = read.filter((entry) => entry.candidateIds.length).map((entry) => entry.slot.row);
 
     if (!boxRows.length) {
@@ -91,32 +90,26 @@ export class BoxScreenshotRecognitionService {
 
     for (let start = 0; start < withArt.length; start += THUMBNAIL_BATCH_SIZE) {
       const batch = withArt.slice(start, start + THUMBNAIL_BATCH_SIZE);
-      const loaded = await Promise.all(
-        batch.map(async (character) => ({
-          characterId: character.id,
-          feature: await this.loadThumbnailFeature(character.imageUrl),
-        })),
-      );
 
-      loaded.forEach(({ characterId, feature }) => {
-        if (feature) {
-          features.push({ characterId, feature });
-        }
-      });
+      features.push(
+        ...(await Promise.all(
+          batch.map(async (character) => ({
+            characterId: character.id,
+            feature: await this.loadThumbnailFeature(character.imageUrl),
+          })),
+        )),
+      );
       onProgress(Math.round(((start + batch.length) / withArt.length) * 100));
-    }
-
-    if (!features.length || features.length < withArt.length * MIN_LOADED_THUMBNAILS) {
-      throw new InventoryCaptureImportError(
-        'management.inventoryCapture.errors.thumbnailsUnavailable',
-      );
     }
 
     return features;
   }
 
-  /** `null` when the picture did not load. Not remembered, so a later try asks for it again. */
-  private async loadThumbnailFeature(imageUrl: string): Promise<Float32Array | null> {
+  /**
+   * Asks twice, then gives up on the whole import. With one thumbnail missing, another character
+   * with the same art would look like the only match and be ticked by mistake.
+   */
+  private async loadThumbnailFeature(imageUrl: string): Promise<Float32Array> {
     const known = this.thumbnailFeatures.get(imageUrl);
 
     if (known) {
@@ -124,14 +117,16 @@ export class BoxScreenshotRecognitionService {
     }
 
     try {
-      const image = await this.loadImage(imageUrl);
+      const image = await this.loadImage(imageUrl).catch(() => this.loadImage(imageUrl));
       const feature = this.featureOf(image, 0, 0, image.width, image.height);
 
       this.thumbnailFeatures.set(imageUrl, feature);
 
       return feature;
     } catch {
-      return null;
+      throw new InventoryCaptureImportError(
+        'management.inventoryCapture.errors.thumbnailsUnavailable',
+      );
     }
   }
 
