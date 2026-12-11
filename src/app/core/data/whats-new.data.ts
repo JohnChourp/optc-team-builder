@@ -35,14 +35,19 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
     date: '2026-12-11',
     userVisible: true,
     headline: {
-      en: 'The Crew Forge cards say what they mean, in words you can read',
-      el: 'Οι κάρτες του Crew Forge λένε αυτό που εννοούν, με κανονικές λέξεις',
+      en: 'The Crew Forge cards say what they mean, in words you can read, and 4 new characters',
+      el: 'Οι κάρτες του Crew Forge λένε αυτό που εννοούν, με κανονικές λέξεις, και 4 νέοι χαρακτήρες',
     },
     summaryEn:
-      'On **Crew Forge**, two lists of cards showed internal words stuck to the name, such as "Sub 5sub • matched" or "friendCaptain". The cards in **Recognized slots** now say how each character was found, and the cards in **Ranked team results** say **Captain**, **Friend Captain** or **Sub** on a line of their own. How your screenshot is read and which teams you get have not changed.',
+      'On **Crew Forge**, two lists of cards showed internal words stuck to the name, such as "Sub 5sub • matched" or "friendCaptain". The cards in **Recognized slots** now say how each character was found, and the cards in **Ranked team results** say **Captain**, **Friend Captain** or **Sub** on a line of their own. How your screenshot is read and which teams you get have not changed. 4 new characters also join the roster on the **Characters** screen.',
     summaryEl:
-      'Στο **Crew Forge**, δύο λίστες με κάρτες έδειχναν εσωτερικές λέξεις κολλημένες στο όνομα, όπως «Sub 5sub • matched» ή «friendCaptain». Οι κάρτες στα **Αναγνωρισμένα slots** λένε πλέον πώς βρέθηκε κάθε χαρακτήρας, και οι κάρτες στα **Ranked αποτελέσματα ομάδων** γράφουν **Captain**, **Friend Captain** ή **Sub** σε δική τους γραμμή. Ο τρόπος που διαβάζεται το screenshot σου και οι ομάδες που παίρνεις δεν άλλαξαν.',
-    added: [],
+      'Στο **Crew Forge**, δύο λίστες με κάρτες έδειχναν εσωτερικές λέξεις κολλημένες στο όνομα, όπως «Sub 5sub • matched» ή «friendCaptain». Οι κάρτες στα **Αναγνωρισμένα slots** λένε πλέον πώς βρέθηκε κάθε χαρακτήρας, και οι κάρτες στα **Ranked αποτελέσματα ομάδων** γράφουν **Captain**, **Friend Captain** ή **Sub** σε δική τους γραμμή. Ο τρόπος που διαβάζεται το screenshot σου και οι ομάδες που παίρνεις δεν άλλαξαν. Στην οθόνη **Χαρακτήρες** μπαίνουν και 4 νέοι χαρακτήρες.',
+    added: [
+      {
+        en: '4 new characters on the **Characters** screen: **Charlotte Linlin - Innocent Girl** (6-star PSY Striker/Powerhouse), **Streusen - Failed Piratical Cook** (5-star PSY Driven/Slasher), **Sister Carmel - Holy Woman Bringing Peace** (5-star PSY Driven/Shooter) and **Shirahoshi & Mansherry - Race-Crossing Friendship** (6+ star INT,PSY Cerebral/Striker).',
+        el: '4 νέοι χαρακτήρες στην οθόνη **Χαρακτήρες**: **Charlotte Linlin - Innocent Girl** (6 αστέρων PSY Striker/Powerhouse), **Streusen - Failed Piratical Cook** (5 αστέρων PSY Driven/Slasher), **Sister Carmel - Holy Woman Bringing Peace** (5 αστέρων PSY Driven/Shooter) και **Shirahoshi & Mansherry - Race-Crossing Friendship** (6+ αστέρων INT,PSY Cerebral/Striker).',
+      },
+    ],
     improved: [],
     fixed: [
       {
