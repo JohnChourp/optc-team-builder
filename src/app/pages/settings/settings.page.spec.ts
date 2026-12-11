@@ -14,6 +14,7 @@ import {
   restoreJsonDownloadCapture,
 } from '../../testing/download-capture';
 import { APP_VERSION } from '../../core/data/app-version.data';
+import { InventoryCaptureImportError } from './inventory-capture.utils';
 import { SettingsPage } from './settings.page';
 
 vi.mock('@ionic/angular', () => ({
@@ -351,7 +352,6 @@ describe('SettingsPage', () => {
       capturedAt: '2026-04-21T10:00:00.000Z',
       duplicateCharacterCount: 0,
       duplicateShipCount: 0,
-      extractedText: null,
       fileName: 'inventory.json',
       invalidCharacterCount: 0,
       invalidShipCount: 0,
@@ -365,6 +365,7 @@ describe('SettingsPage', () => {
         shipIds: [9003],
         unmatchedEntries: ['Ghost Ship'],
       },
+      portraits: [],
       sourceKind: 'optcbx-json',
       suggestedBoxName: 'Imported Box',
     });
@@ -393,7 +394,6 @@ describe('SettingsPage', () => {
       capturedAt: '2026-04-21T10:00:00.000Z',
       duplicateCharacterCount: 0,
       duplicateShipCount: 0,
-      extractedText: '1001',
       fileName: 'inventory.png',
       invalidCharacterCount: 0,
       invalidShipCount: 0,
@@ -407,6 +407,7 @@ describe('SettingsPage', () => {
         shipIds: [9002],
         unmatchedEntries: [],
       },
+      portraits: [],
       sourceKind: 'screenshot',
       suggestedBoxName: 'Screenshot Box',
     });
@@ -438,6 +439,46 @@ describe('SettingsPage', () => {
     expect(page.inventoryCaptureFeedback()).toMatchObject({
       tone: 'success',
     });
+  });
+
+  it('says the app could not load its portraits instead of blaming the screenshot', async () => {
+    const { page, inventoryCaptureImport } = createPage();
+
+    const failWith = async (key: string) => {
+      inventoryCaptureImport.buildPreviewFromScreenshotFile.mockRejectedValueOnce(
+        new InventoryCaptureImportError(`management.inventoryCapture.errors.${key}`),
+      );
+      await page.onInventoryScreenshotFileSelected(createFileEvent(buildFile('box.png', 'x')), {
+        value: '',
+      } as HTMLInputElement);
+
+      return page.inventoryCaptureFeedback()?.details.join(' ') ?? '';
+    };
+
+    const missingThumbnails = await failWith('thumbnailsUnavailable');
+
+    expect(missingThumbnails).toContain('loadFailed');
+    expect(missingThumbnails).not.toContain('recognitionFailed');
+    expect(await failWith('noPortraits')).toContain('recognitionFailed');
+    expect(page.inventoryCaptureProgress()).toBeNull();
+  });
+
+  it('applies the choice of a portrait to the preview', () => {
+    const { page, inventoryCaptureImport } = createPage();
+    const preview = { fileName: 'box.png', payload: { characterIds: [], shipIds: [], unmatchedEntries: ['#1'] } };
+    const chosen = { ...preview, payload: { characterIds: [1001], shipIds: [], unmatchedEntries: [] } };
+
+    page.inventoryCapturePreview.set(preview as never);
+    inventoryCaptureImport.selectPortraitCharacter.mockReturnValue(chosen);
+    page.onInventoryCapturePortraitChange(1, 1001);
+
+    expect(inventoryCaptureImport.selectPortraitCharacter).toHaveBeenCalledWith(preview, 1, 1001);
+    expect(page.inventoryCapturePreview()).toBe(chosen);
+    expect(page.inventoryCaptureFeedback()).toMatchObject({ tone: 'success' });
+
+    page.onInventoryCapturePortraitChange(1, null);
+
+    expect(inventoryCaptureImport.selectPortraitCharacter).toHaveBeenLastCalledWith(chosen, 1, null);
   });
 
   it('imports favorite ships from settings and ignores duplicate or unknown ids', async () => {
@@ -1724,6 +1765,7 @@ function createPage() {
     applyPreview: vi.fn(),
     buildPreviewFromOptcbxFile: vi.fn(),
     buildPreviewFromScreenshotFile: vi.fn(),
+    selectPortraitCharacter: vi.fn(),
   };
   // 869f13d6y. The real service over a stub: it holds no dependency beyond a Document,
   // so a stub would only be a second implementation of the message-stripping rule - and

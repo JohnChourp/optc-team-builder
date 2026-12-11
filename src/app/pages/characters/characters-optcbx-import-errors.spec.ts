@@ -193,7 +193,7 @@ function createSettings(language: Language) {
     {} as never,
     { available: false, consent: () => 'unknown' } as never,
     optcbxImport,
-    new InventoryCaptureImportService({} as never, optcbxImport, {} as never),
+    new InventoryCaptureImportService({} as never, optcbxImport, {} as never, {} as never),
     {} as never,
     errorLog,
   );

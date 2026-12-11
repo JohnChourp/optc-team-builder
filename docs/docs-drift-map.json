@@ -154,9 +154,12 @@
         "src/app/pages/settings/",
         "src/app/core/services/user-state.service.ts",
         "src/app/core/services/user-data-transfer.service.ts",
-        "src/app/core/services/inventory-capture-import.service.ts"
+        "src/app/core/services/inventory-capture-import.service.ts",
+        "src/app/core/services/box-screenshot.utils.ts",
+        "src/app/core/services/box-screenshot-recognition.service.ts"
       ],
       "docsPaths": [
+        "docs/box-screenshot-import.md",
         "docs/data-schemas.md",
         "scripts/fixtures/data/README.md",
         "docs/feature-coverage-map.md"

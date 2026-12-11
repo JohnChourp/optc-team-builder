@@ -236,14 +236,17 @@
       "title": "Favorites"
     },
     "inventoryCapture": {
-      "copy": "Κάνε review και import owned χαρακτήρων και ships από OPTCbx-style JSON export ή από screenshot OCR. Η ροή μένει τοπική στην εφαρμογή και δεν συνδέεται με το game account.",
+      "copy": "Κάνε έλεγχο και import των χαρακτήρων που έχεις, από OPTCbx-style JSON export ή από screenshot της οθόνης Character Box του παιχνιδιού. Το screenshot μένει σε αυτή τη συσκευή και η εφαρμογή δεν συνδέεται με το game account.",
       "clearPreview": "Καθαρισμός preview",
       "commit": "Εφαρμογή inventory import",
       "errors": {
         "generic": "Το inventory import απέτυχε.",
         "invalidJson": "Το επιλεγμένο inventory capture αρχείο δεν είναι έγκυρο JSON.",
         "invalidPayload": "Το επιλεγμένο inventory capture αρχείο δεν έχει το αναμενόμενο format.",
-        "unsupportedSchema": "Το επιλεγμένο inventory capture αρχείο χρησιμοποιεί μη υποστηριζόμενο schema version."
+        "unsupportedSchema": "Το επιλεγμένο inventory capture αρχείο χρησιμοποιεί μη υποστηριζόμενο schema version.",
+        "invalidImage": "Αυτό το αρχείο δεν άνοιξε ως εικόνα.",
+        "noPortraits": "Δεν βρέθηκαν πορτρέτα χαρακτήρων. Χρησιμοποίησε screenshot της οθόνης Character Box, αυτής με πέντε πορτρέτα σε κάθε σειρά.",
+        "thumbnailsUnavailable": "Η εφαρμογή δεν μπόρεσε να φορτώσει όλα τα δικά της πορτρέτα, άρα δεν μπορούσε να συγκρίνει με ασφάλεια. Το screenshot σου είναι εντάξει."
       },
       "feedback": {
         "committedTitle": "Το inventory import ολοκληρώθηκε",
@@ -272,14 +275,17 @@
         "newBox": "Δημιουργία νέου character box",
         "source": {
           "optcbx-json": "Πηγή: OPTCbx / raw JSON import",
-          "screenshot": "Πηγή: screenshot OCR import"
+          "screenshot": "Πηγή: screenshot του Character Box"
         },
         "targetBox": "Target character box",
         "title": "Review inventory import",
-        "unmatchedTitle": "Unmatched entries"
+        "unmatchedTitle": "Unmatched entries",
+        "portraitsHint": "Αριστερά είναι το δικό σου πορτρέτο και δεξιά ο χαρακτήρας που βρήκε η εφαρμογή. Βγάλε το τικ από όποιον είναι λάθος. Οι σειρές με κίτρινο φόντο δεν μπαίνουν, αν δεν βάλεις τικ σε χαρακτήρα. Αν λείπει από τη λίστα μια σειρά του screenshot σου, δεν αναγνωρίστηκε κανείς σε αυτήν: πρόσθεσε αυτούς τους χαρακτήρες με το χέρι.",
+        "unknownPortrait": "Δεν αναγνωρίστηκε. Πρόσθεσέ το με το χέρι."
       },
-      "subtitle": "OPTCbx JSON ή screenshot OCR",
-      "title": "Import Inventory"
+      "subtitle": "OPTCbx JSON ή screenshot του Character Box",
+      "title": "Import Inventory",
+      "comparing": "Σύγκριση με τα πορτρέτα της εφαρμογής: {{percent}}%. Την πρώτη φορά στο site κατεβαίνουν περίπου 45 MB."
     },
     "favoriteShips": {
       "copy": "Κάνε export όλων των αγαπημένων καραβιών σε JSON, import ενός backup για favorite ships ή διαγραφή όλης της λίστας favorite ships από αυτή τη συσκευή.",

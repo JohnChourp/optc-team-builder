@@ -4,14 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { InventoryCaptureImportService } from './inventory-capture-import.service';
 
-const { recognize } = vi.hoisted(() => ({
-  recognize: vi.fn(),
-}));
-
-vi.mock('tesseract.js', () => ({
-  recognize,
-}));
-
 describe('InventoryCaptureImportService', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -21,24 +13,48 @@ describe('InventoryCaptureImportService', () => {
     vi.restoreAllMocks();
   });
 
-  it('builds a screenshot preview by matching OCR text against characters and ships', async () => {
-    recognize.mockResolvedValue({
-      data: {
-        text: '1002\nGoing Merry\nGhost Boat',
-      },
-    });
+  const screenshot = new File(['image-data'], 'inventory.png', { type: 'image/png' });
+  const portrait = (position: number, candidateIds: number[]) => ({
+    position,
+    candidateIds,
+    cropDataUrl: `crop-${position}`,
+  });
 
-    const { service } = createService();
-    const preview = await service.buildPreviewFromScreenshotFile(
-      new File(['image-data'], 'inventory.png', { type: 'image/png' }),
-    );
+  it('builds a screenshot preview from the recognised portraits', async () => {
+    const { service, boxScreenshot } = createService();
+
+    boxScreenshot.recognize.mockResolvedValue([portrait(1, [1002]), portrait(2, []), portrait(3, [1002])]);
+
+    const preview = await service.buildPreviewFromScreenshotFile(screenshot);
 
     expect(preview.sourceKind).toBe('screenshot');
     expect(preview.payload.characterIds).toEqual([1002]);
-    expect(preview.payload.shipIds).toEqual([9001]);
-    expect(preview.payload.unmatchedEntries).toEqual(['Ghost Boat']);
+    expect(preview.duplicateCharacterCount).toBe(1);
+    expect(preview.payload.shipIds).toEqual([]);
+    expect(preview.payload.unmatchedEntries).toEqual(['#2']);
     expect(preview.matchedCharacters.map((character) => character.id)).toEqual([1002]);
-    expect(preview.matchedShips.map((ship) => ship.id)).toEqual([9001]);
+    expect(preview.portraits.map(({ selectedId }) => selectedId)).toEqual([1002, null, 1002]);
+  });
+
+  it('leaves the choice to the player when characters share the same art', async () => {
+    const { service, boxScreenshot } = createService();
+
+    boxScreenshot.recognize.mockResolvedValue([portrait(1, [1001, 1002])]);
+
+    const preview = await service.buildPreviewFromScreenshotFile(screenshot);
+
+    expect(preview.payload.characterIds).toEqual([]);
+    expect(preview.portraits[0]?.candidates.map(({ id }) => id)).toEqual([1001, 1002]);
+
+    const chosen = service.selectPortraitCharacter(preview, 1, 1001);
+
+    expect(chosen.payload.characterIds).toEqual([1001]);
+    expect(chosen.payload.unmatchedEntries).toEqual([]);
+
+    const leftOut = service.selectPortraitCharacter(chosen, 1, null);
+
+    expect(leftOut.payload.characterIds).toEqual([]);
+    expect(leftOut.payload.unmatchedEntries).toEqual(['#1']);
   });
 
   it('builds an OPTCbx preview with unmatched ids kept for manual review', async () => {
@@ -88,7 +104,6 @@ describe('InventoryCaptureImportService', () => {
         capturedAt: '2026-04-21T10:00:00.000Z',
         duplicateCharacterCount: 0,
         duplicateShipCount: 0,
-        extractedText: '1001\n1002\nThousand Sunny',
         fileName: 'inventory.png',
         invalidCharacterCount: 0,
         invalidShipCount: 0,
@@ -102,6 +117,7 @@ describe('InventoryCaptureImportService', () => {
           shipIds: [9002],
           unmatchedEntries: ['Ghost Boat'],
         },
+        portraits: [],
         sourceKind: 'screenshot',
         suggestedBoxName: 'Inventory',
       },
@@ -200,14 +216,17 @@ function createService(overrides: {
     setFavoriteShipIds: vi.fn().mockResolvedValue(undefined),
     ...overrides.userState,
   };
+  const boxScreenshot = { recognize: vi.fn() };
   const service = new InventoryCaptureImportService(
     repository as never,
     optcbxImport as never,
     userState as never,
+    boxScreenshot as never,
   );
 
   return {
     service,
+    boxScreenshot,
     repository,
     optcbxImport,
     userState,

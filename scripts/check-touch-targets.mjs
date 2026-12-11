@@ -90,6 +90,12 @@ const SIZE = /(?:^|[;{\s])(min-height|min-width|height|width)\s*:\s*(\d+(?:\.\d+
  */
 export const TOUCH_TARGET_EXEMPTIONS = [
   {
+    selector: '.portrait-review input',
+    kind: 'hitArea',
+    reason:
+      'Painted at 22px inside a label at least 48px tall that also holds the portrait and the name, and the whole label toggles it.',
+  },
+  {
     selector: '.character-thumb-card__favorite',
     kind: 'hitArea',
     reason:

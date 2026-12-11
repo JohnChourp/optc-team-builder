@@ -383,7 +383,11 @@
             @if (inventoryCaptureImporting()) {
               <div class="transfer-feedback transfer-feedback--progress">
                 <ion-spinner name="crescent"></ion-spinner>
-                <span>{{ t('management.inventoryCapture.processing') }}</span>
+                @if (inventoryCaptureProgress(); as percent) {
+                  <span>{{ t('management.inventoryCapture.comparing', { percent }) }}</span>
+                } @else {
+                  <span>{{ t('management.inventoryCapture.processing') }}</span>
+                }
               </div>
             }
 
@@ -396,11 +400,13 @@
                     count: preview.payload.characterIds.length,
                   })
                 }}</span>
-                <span>{{
-                  t('management.inventoryCapture.feedback.stats.ships', {
-                    count: preview.payload.shipIds.length,
-                  })
-                }}</span>
+                @if (preview.payload.shipIds.length > 0) {
+                  <span>{{
+                    t('management.inventoryCapture.feedback.stats.ships', {
+                      count: preview.payload.shipIds.length,
+                    })
+                  }}</span>
+                }
                 <span>{{
                   t('management.inventoryCapture.feedback.stats.unmatched', {
                     count: preview.payload.unmatchedEntries.length,
@@ -435,7 +441,39 @@
                 />
               </label>
 
-              @if (preview.payload.unmatchedEntries.length > 0) {
+              @if (preview.portraits.length > 0) {
+                <p>{{ t('management.inventoryCapture.review.portraitsHint') }}</p>
+                <ul class="portrait-review">
+                  @for (portrait of preview.portraits; track portrait.position) {
+                    <li [class.portrait-review__open]="portrait.selectedId === null">
+                      <div class="portrait-review__own">
+                        <img [src]="portrait.cropDataUrl" alt="" />
+                        <span>#{{ portrait.position }}</span>
+                      </div>
+                      <div>
+                        @for (candidate of portrait.candidates; track candidate.id) {
+                          <label>
+                            <input
+                              type="checkbox"
+                              [checked]="candidate.id === portrait.selectedId"
+                              (change)="
+                                onInventoryCapturePortraitChange(
+                                  portrait.position,
+                                  candidate.id === portrait.selectedId ? null : candidate.id
+                                )
+                              "
+                            />
+                            <img [src]="candidate.imageUrl" alt="" />
+                            <span>{{ candidate.name }} (#{{ candidate.id }})</span>
+                          </label>
+                        } @empty {
+                          <span>{{ t('management.inventoryCapture.review.unknownPortrait') }}</span>
+                        }
+                      </div>
+                    </li>
+                  }
+                </ul>
+              } @else if (preview.payload.unmatchedEntries.length > 0) {
                 <div class="transfer-feedback transfer-feedback--warning">
                   <strong>{{ t('management.inventoryCapture.review.unmatchedTitle') }}</strong>
                   @for (entry of preview.payload.unmatchedEntries.slice(0, 8); track entry) {
