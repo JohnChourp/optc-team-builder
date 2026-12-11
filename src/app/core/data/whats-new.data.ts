@@ -31,6 +31,31 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    version: '0.11.2',
+    date: '2026-12-11',
+    userVisible: true,
+    headline: {
+      en: 'The Crew Forge cards say what they mean, in words you can read',
+      el: 'Οι κάρτες του Crew Forge λένε αυτό που εννοούν, με κανονικές λέξεις',
+    },
+    summaryEn:
+      'On **Crew Forge**, two lists of cards showed internal words stuck to the name, such as "Sub 5sub • matched" or "friendCaptain". The cards in **Recognized slots** now say how each character was found, and the cards in **Ranked team results** say **Captain**, **Friend Captain** or **Sub** on a line of their own. How your screenshot is read and which teams you get have not changed.',
+    summaryEl:
+      'Στο **Crew Forge**, δύο λίστες με κάρτες έδειχναν εσωτερικές λέξεις κολλημένες στο όνομα, όπως «Sub 5sub • matched» ή «friendCaptain». Οι κάρτες στα **Αναγνωρισμένα slots** λένε πλέον πώς βρέθηκε κάθε χαρακτήρας, και οι κάρτες στα **Ranked αποτελέσματα ομάδων** γράφουν **Captain**, **Friend Captain** ή **Sub** σε δική τους γραμμή. Ο τρόπος που διαβάζεται το screenshot σου και οι ομάδες που παίρνεις δεν άλλαξαν.',
+    added: [],
+    improved: [],
+    fixed: [
+      {
+        en: 'On **Crew Forge**, each card in **Recognized slots** says **Matched**, **Uncertain match**, **Your pick**, **Empty slot** or **No profile** under its name, in English and in Greek.',
+        el: 'Στο **Crew Forge**, κάθε κάρτα στα **Αναγνωρισμένα slots** γράφει κάτω από το όνομά της **Ταίριαξε**, **Αβέβαιη αντιστοίχιση**, **Δική σου επιλογή**, **Κενή θέση** ή **Χωρίς προφίλ**, στα ελληνικά και στα αγγλικά.',
+      },
+      {
+        en: 'On **Crew Forge**, the **character cards** in **Ranked team results** show **Captain**, **Friend Captain** or **Sub** under the character name, instead of an internal word stuck to it.',
+        el: 'Στο **Crew Forge**, οι **κάρτες χαρακτήρων** στα **Ranked αποτελέσματα ομάδων** δείχνουν **Captain**, **Friend Captain** ή **Sub** κάτω από το όνομα του χαρακτήρα, αντί για μια εσωτερική λέξη κολλημένη σε αυτό.',
+      },
+    ],
+  },
+  {
     version: '0.11.1',
     date: '2026-12-10',
     userVisible: true,
