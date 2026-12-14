@@ -758,6 +758,29 @@ function mergeCaptainCoverageAlternativeBranchResults(
   };
 }
 
+/**
+ * 1amndjnu1ae. Whether a dual Captain's "Both sides" takes the higher of its two sides, so the
+ * result card can say so. It does only in the default (simple) mode when every boost clause of
+ * both sides is ATK-only (5f6befb9, 2026-05-23); otherwise it takes the lower side (d3b579e0).
+ * The same test `resolveCaptainCoverage` runs: a clause is neutral or not by its own wording, never
+ * by the target, so the Captain itself stands in as the target.
+ */
+export function captainBothSidesUsesHigherSide(
+  captain: CharacterDetailRecord,
+  coverageMode: AutoBuildCaptainAbilityCoverageMode,
+): boolean {
+  if (coverageMode !== 'simpleBoostScope') {
+    return false;
+  }
+
+  const options: CaptainCoverageOptions = { coverageMode, branchMode: 'both' };
+  const branches = resolveCaptainCoverageBranchTextsForOptions(captain, options);
+
+  return shouldUseSimpleAlternativeCaptainCoverageBranches(
+    branches.map((branch) => resolveCaptainCoverageForText(branch.text, captain, options)),
+  );
+}
+
 function shouldUseSimpleAlternativeCaptainCoverageBranches(
   branchResults: readonly CaptainCoverageResult[],
 ): boolean {

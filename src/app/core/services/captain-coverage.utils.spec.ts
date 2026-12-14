@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { type CharacterDetailRecord } from '../models/optc.models';
 import captainContractCases from './fixtures/captain-contract-cases.json';
 import {
+  captainBothSidesUsesHigherSide,
   combineLeaderCaptainCoverageBoosts,
   createCaptainBoostScopeCache,
   resolveCaptainBoostScope,
@@ -1123,6 +1124,47 @@ function createCharacter(
     },
   } satisfies CharacterDetailRecord;
 }
+
+describe('captainBothSidesUsesHigherSide (1amndjnu1ae)', () => {
+  const dualCaptain = (character1Text: string, character2Text: string) =>
+    createCharacter({
+      id: 2180,
+      captainAbility: character1Text,
+      captainAbilityVariants: [
+        { key: 'character1', label: 'Captain Ability (Character 1)', text: character1Text },
+        { key: 'character2', label: 'Captain Ability (Character 2)', text: character2Text },
+      ],
+    });
+
+  it('says higher side exactly where "Both sides" takes the higher side', () => {
+    const captain = dualCaptain(
+      'Boosts ATK of [PSY] characters by 3.5x.',
+      'Boosts ATK of [PSY] characters by 2.75x.',
+    );
+    const psyTarget = createCharacter({ id: 2181, type: 'PSY' });
+    const boostsIn = (coverageMode: 'simpleBoostScope' | 'fullAbilityCoverage') =>
+      resolveCaptainCoverage(captain, psyTarget, { coverageMode, branchMode: 'both' }).boosts.atk;
+
+    expect(boostsIn('simpleBoostScope')).toBe(3.5);
+    expect(captainBothSidesUsesHigherSide(captain, 'simpleBoostScope')).toBe(true);
+    expect(boostsIn('fullAbilityCoverage')).toBe(2.75);
+    expect(captainBothSidesUsesHigherSide(captain, 'fullAbilityCoverage')).toBe(false);
+  });
+
+  it('keeps the plain label when a side also boosts HP, or the Captain has one side', () => {
+    const hpAndAtk = dualCaptain(
+      'Boosts ATK of [QCK] characters by 5x and HP by 1.35x.',
+      'Boosts ATK of [DEX] characters by 5x and HP by 1.35x.',
+    );
+    const single = createCharacter({
+      id: 2182,
+      captainAbility: 'Boosts ATK of [PSY] characters by 2x.',
+    });
+
+    expect(captainBothSidesUsesHigherSide(hpAndAtk, 'simpleBoostScope')).toBe(false);
+    expect(captainBothSidesUsesHigherSide(single, 'simpleBoostScope')).toBe(false);
+  });
+});
 
 describe('combineLeaderCaptainCoverageBoosts', () => {
   /*

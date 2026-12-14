@@ -978,7 +978,8 @@
     },
     "branches": {
       "startsAs": "Starts as {{name}}",
-      "usesBoth": "Uses both sides"
+      "usesBoth": "Uses both sides",
+      "usesBothHigher": "Uses both sides (higher side)"
     },
     "explanations": {
       "title": "Why picked?",

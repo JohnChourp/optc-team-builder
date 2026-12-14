@@ -4632,6 +4632,56 @@ describe('AutoTeamBuilderPage builder interactions', () => {
     ).toMatchObject({ branchLabel: 'Both sides' });
   });
 
+  it('says when a leader built on both sides takes the higher side (1amndjnu1ae)', async () => {
+    const { page } = await createPage();
+    const atkOnlyText = 'Boosts ATK of [PSY] characters by 3.5x.';
+    const captain = createCharacterRecord(2180, 'ATK-only Dual Captain');
+    captain.detail.captainAbility = atkOnlyText;
+    captain.detail.captainAbilityVariants = [
+      { key: 'character1', label: 'Captain Ability (Character 1)', text: atkOnlyText },
+      {
+        key: 'character2',
+        label: 'Captain Ability (Character 2)',
+        text: 'Boosts ATK of [PSY] characters by 2.75x.',
+      },
+    ];
+    const currentResult = createAutoBuildResult([
+      {
+        role: 'captain',
+        character: captain,
+        reasonChips: ['Captain slot'],
+        captainBranchSelection: {
+          characterId: 2180,
+          mode: 'both',
+          label: 'Both Captain Ability branches',
+          displayName: 'Both',
+          source: 'auto',
+        },
+      },
+      {
+        role: 'friendCaptain',
+        character: createCharacterRecord(102),
+        reasonChips: ['Friend captain slot'],
+      },
+      { role: 'sub', character: createCharacterRecord(103), reasonChips: [] },
+      { role: 'sub', character: createCharacterRecord(104), reasonChips: [] },
+      { role: 'sub', character: createCharacterRecord(105), reasonChips: [] },
+      { role: 'sub', character: createCharacterRecord(106), reasonChips: [] },
+    ]);
+
+    await page.ngOnInit();
+    page.result.set(currentResult);
+
+    expect(page.teamSlots()[0]?.captainBranchLabel).toBe('Uses both sides (higher side)');
+
+    page.result.set({
+      ...currentResult,
+      input: { ...currentResult.input, requireFullCaptainAbilityCoverage: true },
+    });
+
+    expect(page.teamSlots()[0]?.captainBranchLabel).toBe('Uses both sides');
+  });
+
   it('adds generated subs to their matching manual sub slots', async () => {
     const { page } = await createPage();
     const currentResult = createAutoBuildResult();
