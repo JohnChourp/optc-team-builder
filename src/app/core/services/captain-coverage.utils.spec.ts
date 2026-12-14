@@ -1136,7 +1136,7 @@ describe('captainBothSidesCountsEitherSide (1amndjnu1ae)', () => {
       ],
     });
 
-  it('counts a member either side boosts only in the default mode, ATK-only Captain', () => {
+  it('counts a member either side boosts only in the simple mode, ATK-only Captain', () => {
     const captain = dualCaptain(
       2468,
       'Boosts ATK of [PSY] characters by 2x.',

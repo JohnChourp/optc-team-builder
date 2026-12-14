@@ -760,9 +760,10 @@ function mergeCaptainCoverageAlternativeBranchResults(
 
 /**
  * 1amndjnu1ae. Whether a dual Captain's "Both sides" counts a member that either side boosts, so
- * the result card can say so. It does only in the default (simple) mode when every boost clause of
- * both sides is ATK-only (5f6befb9, 2026-05-23): one side is enough, and the boost is the higher
- * side. Otherwise both sides must boost the member, and the boost is the lower side (d3b579e0).
+ * the result card can say so. It does only in the simple mode (full Captain ability coverage off;
+ * the page starts with it on) when every boost clause of both sides is ATK-only (5f6befb9,
+ * 2026-05-23): one side is enough, and the boost is the higher side. Otherwise both sides must
+ * boost the member, and the boost is the lower side (d3b579e0).
  * The same test `resolveCaptainCoverage` runs: a clause is neutral or not by its own wording, never
  * by the target, so the Captain itself stands in as the target. A spec checks the two agree.
  */
