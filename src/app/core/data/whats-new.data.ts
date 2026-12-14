@@ -31,6 +31,27 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    version: '0.12.1',
+    date: '2026-12-14',
+    userVisible: true,
+    headline: {
+      en: 'Auto Team Builder says when one side of a dual Captain is enough',
+      el: 'Το Auto Team Builder λέει πότε αρκεί η μία πλευρά ενός dual Captain',
+    },
+    summaryEn:
+      'On **Auto Team Builder**, a dual Captain set to **Both sides** does not always count your team the same way. With **full Captain ability coverage** on, which is how the screen starts, a character counts only when both sides of the Captain boost it. With it off, and a Captain that boosts only ATK, one side is enough. The Captain\'s **character card** in the **results list** now says so: **Uses both sides (either side counts)**. Otherwise it still says **Uses both sides**. Nothing else changed: the same teams, the same numbers.',
+    summaryEl:
+      'Στο **Auto Team Builder**, ένας dual Captain με **Και οι δύο πλευρές** δεν μετράει πάντα την ομάδα σου με τον ίδιο τρόπο. Με το **full Captain ability coverage** ανοιχτό, όπως ξεκινά η οθόνη, ένας χαρακτήρας μετράει μόνο αν τον ενισχύουν και οι δύο πλευρές του Captain. Με αυτό κλειστό, και Captain που ενισχύει μόνο ATK, αρκεί η μία πλευρά. Η **κάρτα χαρακτήρα** του Captain στη **λίστα αποτελεσμάτων** το λέει πλέον: **Με τις δύο πλευρές (αρκεί η μία)**. Αλλιώς γράφει ακόμα **Με τις δύο πλευρές**. Τίποτε άλλο δεν άλλαξε: ίδιες ομάδες, ίδια νούμερα.',
+    added: [],
+    improved: [
+      {
+        en: 'On **Auto Team Builder**, the Captain\'s **character card** in the **results list** says **Uses both sides (either side counts)** when one side of a dual Captain is enough for a character to count.',
+        el: 'Στο **Auto Team Builder**, η **κάρτα χαρακτήρα** του Captain στη **λίστα αποτελεσμάτων** γράφει **Με τις δύο πλευρές (αρκεί η μία)** όταν αρκεί η μία πλευρά ενός dual Captain για να μετρήσει ένας χαρακτήρας.',
+      },
+    ],
+    fixed: [],
+  },
+  {
     version: '0.12.0',
     date: '2026-12-11',
     userVisible: true,
