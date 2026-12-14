@@ -137,7 +137,7 @@ import {
   type CaptainTeamConditionStatus,
 } from '../../core/services/captain-team-condition-status.utils';
 import {
-  captainBothSidesUsesHigherSide,
+  captainBothSidesCountsEitherSide,
   isVsCaptainCoverageBranchCaptain,
   resolveCaptainCoverage,
   resolveCaptainCoverageBranchDisplay,
@@ -9795,8 +9795,8 @@ export class AutoTeamBuilderPage implements OnInit, OnDestroy, ViewWillEnter {
 
   /**
    * 1amndjnu14n. A leader on both sides gets a sentence of its own, not "Starts as Both".
-   * 1amndjnu1ae. It also says when "Both sides" took the higher side (default mode, ATK-only
-   * Captain), read from the input the build really used, so a downgraded coverage counts.
+   * 1amndjnu1ae. It also says when either side was enough for a member to count (default mode,
+   * ATK-only Captain), read from the input the build really used, so a downgraded coverage counts.
    */
   private resolveResultCaptainBranchLabel(
     selection: AutoBuildCaptainBranchSelection | null | undefined,
@@ -9819,8 +9819,8 @@ export class AutoTeamBuilderPage implements OnInit, OnDestroy, ViewWillEnter {
         ? 'fullAbilityCoverage'
         : 'simpleBoostScope';
 
-    return captainBothSidesUsesHigherSide(character, coverageMode)
-      ? this.t('results.branches.usesBothHigher')
+    return captainBothSidesCountsEitherSide(character, coverageMode)
+      ? this.t('results.branches.usesBothEither')
       : this.t('results.branches.usesBoth');
   }
 

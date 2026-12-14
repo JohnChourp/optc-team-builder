@@ -979,7 +979,7 @@
     "branches": {
       "startsAs": "Starts as {{name}}",
       "usesBoth": "Uses both sides",
-      "usesBothHigher": "Uses both sides (higher side)"
+      "usesBothEither": "Uses both sides (either side counts)"
     },
     "explanations": {
       "title": "Why picked?",

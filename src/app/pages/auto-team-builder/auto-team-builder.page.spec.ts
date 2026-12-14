@@ -4632,7 +4632,7 @@ describe('AutoTeamBuilderPage builder interactions', () => {
     ).toMatchObject({ branchLabel: 'Both sides' });
   });
 
-  it('says when a leader built on both sides takes the higher side (1amndjnu1ae)', async () => {
+  it('says when either side was enough for a leader on both sides (1amndjnu1ae)', async () => {
     const { page } = await createPage();
     const atkOnlyText = 'Boosts ATK of [PSY] characters by 3.5x.';
     const captain = createCharacterRecord(2180, 'ATK-only Dual Captain');
@@ -4672,7 +4672,7 @@ describe('AutoTeamBuilderPage builder interactions', () => {
     await page.ngOnInit();
     page.result.set(currentResult);
 
-    expect(page.teamSlots()[0]?.captainBranchLabel).toBe('Uses both sides (higher side)');
+    expect(page.teamSlots()[0]?.captainBranchLabel).toBe('Uses both sides (either side counts)');
 
     page.result.set({
       ...currentResult,
@@ -4680,6 +4680,21 @@ describe('AutoTeamBuilderPage builder interactions', () => {
     });
 
     expect(page.teamSlots()[0]?.captainBranchLabel).toBe('Uses both sides');
+
+    page.result.set({
+      ...currentResult,
+      input: { ...currentResult.input, requireBothLeadersFullCaptainAbilityCoverage: true },
+    });
+
+    expect(page.teamSlots()[0]?.captainBranchLabel).toBe('Uses both sides');
+
+    // Asked for full coverage, built in the default mode: the label follows the build.
+    page.result.set({
+      ...currentResult,
+      requestedInput: { ...currentResult.requestedInput, requireFullCaptainAbilityCoverage: true },
+    });
+
+    expect(page.teamSlots()[0]?.captainBranchLabel).toBe('Uses both sides (either side counts)');
   });
 
   it('adds generated subs to their matching manual sub slots', async () => {

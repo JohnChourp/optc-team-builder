@@ -979,7 +979,7 @@
     "branches": {
       "startsAs": "Ξεκινά ως {{name}}",
       "usesBoth": "Με τις δύο πλευρές",
-      "usesBothHigher": "Με τις δύο πλευρές (η υψηλότερη)"
+      "usesBothEither": "Με τις δύο πλευρές (αρκεί η μία)"
     },
     "explanations": {
       "title": "Why picked?",
