@@ -9,11 +9,11 @@
   "charactersWithNoClasses": 18,
   "detailRows": 4669,
   "supportOnlyCharacters": 13,
-  "teamConditions": 324,
-  "triggerConditions": 922,
-  "fieldConditions": 20,
+  "teamConditions": 327,
+  "triggerConditions": 923,
+  "fieldConditions": 21,
   "teamConditionsByKind": {
-    "crew-composition": 262,
+    "crew-composition": 265,
     "crew-exclusion": 9,
     "requires-captain": 53
   },
