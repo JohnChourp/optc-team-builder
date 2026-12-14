@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { type CharacterDetailRecord } from '../models/optc.models';
 import captainContractCases from './fixtures/captain-contract-cases.json';
 import {
+  captainBothSidesCountsEitherSide,
   combineLeaderCaptainCoverageBoosts,
   createCaptainBoostScopeCache,
   resolveCaptainBoostScope,
@@ -1123,6 +1124,107 @@ function createCharacter(
     },
   } satisfies CharacterDetailRecord;
 }
+
+describe('captainBothSidesCountsEitherSide (1amndjnu1ae)', () => {
+  const dualCaptain = (id: number, character1Text: string, character2Text: string) =>
+    createCharacter({
+      id,
+      captainAbility: character1Text,
+      captainAbilityVariants: [
+        { key: 'character1', label: 'Captain Ability (Character 1)', text: character1Text },
+        { key: 'character2', label: 'Captain Ability (Character 2)', text: character2Text },
+      ],
+    });
+
+  it('counts a member either side boosts only in the simple mode, ATK-only Captain', () => {
+    const captain = dualCaptain(
+      2468,
+      'Boosts ATK of [PSY] characters by 2x.',
+      'Boosts ATK of [QCK] characters by 2x.',
+    );
+    const qckTarget = createCharacter({ id: 2470, type: 'QCK' });
+    const bothSides = (coverageMode: 'simpleBoostScope' | 'fullAbilityCoverage') =>
+      resolveCaptainCoverage(captain, qckTarget, { coverageMode, branchMode: 'both' });
+
+    expect(captainBothSidesCountsEitherSide(captain, 'simpleBoostScope')).toBe(true);
+    expect(bothSides('simpleBoostScope')).toMatchObject({ matches: true, boosts: { atk: 2 } });
+    expect(captainBothSidesCountsEitherSide(captain, 'fullAbilityCoverage')).toBe(false);
+    expect(bothSides('fullAbilityCoverage')).toMatchObject({ matches: false, boosts: { atk: 0 } });
+  });
+
+  it('keeps the plain label when a side also boosts HP, or the Captain has one side', () => {
+    const hpAndAtk = dualCaptain(
+      2471,
+      'Boosts ATK of [QCK] characters by 5x and HP by 1.35x.',
+      'Boosts ATK of [DEX] characters by 5x and HP by 1.35x.',
+    );
+    const single = createCharacter({
+      id: 2472,
+      captainAbility: 'Boosts ATK of [PSY] characters by 2x.',
+    });
+
+    expect(captainBothSidesCountsEitherSide(hpAndAtk, 'simpleBoostScope')).toBe(false);
+    expect(captainBothSidesCountsEitherSide(single, 'simpleBoostScope')).toBe(false);
+  });
+
+  /*
+   * The guard that keeps the label and the build in step: wherever the helper says "either side",
+   * Both sides must count a member exactly when one side does; everywhere else, only when both do.
+   */
+  it('agrees with what resolveCaptainCoverage does for Both sides', () => {
+    const captains = [
+      dualCaptain(
+        2480,
+        'Boosts ATK of [PSY] characters by 3.5x.',
+        'Boosts ATK of [PSY] characters by 2.75x.',
+      ),
+      dualCaptain(
+        2481,
+        'Boosts ATK of [PSY] characters by 2x.',
+        'Boosts ATK of [QCK] characters by 2x.',
+      ),
+      dualCaptain(
+        2482,
+        'Boosts ATK of [STR] characters by 4x and HP by 1.2x.',
+        'Boosts ATK of [DEX] characters by 4x.',
+      ),
+      dualCaptain(
+        2483,
+        'Boosts ATK and HP of [INT] characters by 2x.',
+        'Boosts ATK and HP of [QCK] characters by 2x.',
+      ),
+      dualCaptain(
+        2484,
+        'Boosts ATK of [INT] characters by 5.5x. Reduces VS Gauge of all characters by 6.',
+        'Boosts ATK of [STR] characters by 5.5x. Reduces VS Gauge of all characters by 6.',
+      ),
+    ];
+    const targets = ['STR', 'DEX', 'QCK', 'PSY', 'INT'].map((type, index) =>
+      createCharacter({ id: 2490 + index, type }),
+    );
+    const coverageModes = ['simpleBoostScope', 'fullAbilityCoverage'] as const;
+
+    for (const captain of captains) {
+      for (const coverageMode of coverageModes) {
+        const eitherSide = captainBothSidesCountsEitherSide(captain, coverageMode);
+
+        for (const target of targets) {
+          const side = (branchMode: 'character1' | 'character2') =>
+            resolveCaptainCoverage(captain, target, { coverageMode, branchMode }).matches;
+          const both = resolveCaptainCoverage(captain, target, {
+            coverageMode,
+            branchMode: 'both',
+          });
+          const expected = eitherSide
+            ? side('character1') || side('character2')
+            : side('character1') && side('character2');
+
+          expect(both.matches, `#${captain.id} ${coverageMode} ${target.type}`).toBe(expected);
+        }
+      }
+    }
+  });
+});
 
 describe('combineLeaderCaptainCoverageBoosts', () => {
   /*

@@ -137,6 +137,7 @@ import {
   type CaptainTeamConditionStatus,
 } from '../../core/services/captain-team-condition-status.utils';
 import {
+  captainBothSidesCountsEitherSide,
   isVsCaptainCoverageBranchCaptain,
   resolveCaptainCoverage,
   resolveCaptainCoverageBranchDisplay,
@@ -3412,7 +3413,11 @@ export class AutoTeamBuilderPage implements OnInit, OnDestroy, ViewWillEnter {
           characterTags: (slot.character.detail.characterTags ?? []).filter(
             (tag) => tag.trim().length > 0,
           ),
-          captainBranchLabel: this.resolveResultCaptainBranchLabel(slot.captainBranchSelection),
+          captainBranchLabel: this.resolveResultCaptainBranchLabel(
+            slot.captainBranchSelection,
+            slot.character,
+            currentResult.input,
+          ),
           explanationSummaryLabel: explanationView.summaryLabel,
           explanationDetailLabels: explanationView.detailLabels,
           crewAbilities: (crewAbilities[index] ?? []).filter(
@@ -9788,17 +9793,36 @@ export class AutoTeamBuilderPage implements OnInit, OnDestroy, ViewWillEnter {
     return this.resolveFallbackCaptainBranchDisplayName(mode);
   }
 
-  /** 1amndjnu14n. A leader on both sides gets a sentence of its own, not "Starts as Both". */
+  /**
+   * 1amndjnu14n. A leader on both sides gets a sentence of its own, not "Starts as Both".
+   * 1amndjnu1ae. It also says when either side was enough for a member to count (full coverage
+   * off, ATK-only Captain), read from the input the build really used, so a downgraded coverage
+   * counts.
+   */
   private resolveResultCaptainBranchLabel(
     selection: AutoBuildCaptainBranchSelection | null | undefined,
+    character: CharacterDetailRecord,
+    input: Pick<
+      AutoBuildResult['input'],
+      'requireFullCaptainAbilityCoverage' | 'requireBothLeadersFullCaptainAbilityCoverage'
+    >,
   ): string | null {
     if (!selection) {
       return null;
     }
 
-    return selection.mode === 'both'
-      ? this.t('results.branches.usesBoth')
-      : this.t('results.branches.startsAs', { name: selection.displayName });
+    if (selection.mode !== 'both') {
+      return this.t('results.branches.startsAs', { name: selection.displayName });
+    }
+
+    const coverageMode =
+      input.requireFullCaptainAbilityCoverage || input.requireBothLeadersFullCaptainAbilityCoverage
+        ? 'fullAbilityCoverage'
+        : 'simpleBoostScope';
+
+    return captainBothSidesCountsEitherSide(character, coverageMode)
+      ? this.t('results.branches.usesBothEither')
+      : this.t('results.branches.usesBoth');
   }
 
   private resolveManualSlotCharacterBranchMode(

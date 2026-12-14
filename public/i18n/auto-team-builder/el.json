@@ -978,7 +978,8 @@
     },
     "branches": {
       "startsAs": "Ξεκινά ως {{name}}",
-      "usesBoth": "Με τις δύο πλευρές"
+      "usesBoth": "Με τις δύο πλευρές",
+      "usesBothEither": "Με τις δύο πλευρές (αρκεί η μία)"
     },
     "explanations": {
       "title": "Why picked?",
