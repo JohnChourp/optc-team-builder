@@ -278,8 +278,11 @@ describe('check-whats-new', () => {
 
     const entries = parseEntries(source);
 
-    expect(entries.length).toBeGreaterThan(100);
+    // The recent file holds only the newest entries since 1amndjnwh9t; the
+    // frozen archive files hold the rest, and the whole history still parses.
+    expect(entries.length).toBeGreaterThan(0);
     expect(entries[0]?.version).toMatch(/^\d+\.\d+\.\d+$/u);
+    expect(inspectWhatsNew({ appRoot: process.cwd() }).entryCount).toBeGreaterThan(200);
   });
 
   it('orders versions numerically, not as strings', () => {
@@ -294,5 +297,82 @@ describe('check-whats-new', () => {
     const appRoot = await makeRoot([entry()]);
 
     expect(formatWhatsNewResult(inspectWhatsNew({ appRoot }))).toContain('Status: passed');
+  });
+});
+
+/*
+ * 1amndjnwh9t. Older entries live in frozen archive files that the app loads
+ * after the recent ones, so the history is checked as one list across them.
+ */
+describe('check-whats-new with frozen archive files', () => {
+  async function addArchive(appRoot: string, files: Record<string, unknown[]>, loads: string[]) {
+    const dir = path.join(appRoot, 'src/app/core/data/whats-new-archive');
+
+    await mkdir(dir, { recursive: true });
+
+    for (const [name, entries] of Object.entries(files)) {
+      await writeFile(
+        path.join(dir, `${name}.ts`),
+        `export const WHATS_NEW_ARCHIVE_ENTRIES: readonly WhatsNewEntry[] = ${JSON.stringify(entries, null, 2)};\n`,
+      );
+    }
+
+    await writeFile(
+      path.join(dir, 'whats-new-archive.ts'),
+      `export const WHATS_NEW_ARCHIVE_LOADERS = [\n${loads
+        .map((name) => `  () => import('./${name}').then((module) => module.WHATS_NEW_ARCHIVE_ENTRIES),`)
+        .join('\n')}\n];\n`,
+    );
+  }
+
+  it('reads the archive after the recent entries, in load order', async () => {
+    const appRoot = await makeRoot([entry({ version: '1.0.2' })], '1.0.2');
+
+    await addArchive(
+      appRoot,
+      {
+        'whats-new-archive-1.data': [entry({ version: '1.0.0' })],
+        'whats-new-archive-2.data': [entry({ version: '1.0.1' })],
+      },
+      ['whats-new-archive-2.data', 'whats-new-archive-1.data'],
+    );
+
+    const result = inspectWhatsNew({ appRoot });
+
+    expect(result.findings).toEqual([]);
+    expect(result.entryCount).toBe(3);
+  });
+
+  it('rejects an archive that breaks newest-first order or repeats a version', async () => {
+    const appRoot = await makeRoot([entry({ version: '1.0.1' })], '1.0.1');
+
+    await addArchive(
+      appRoot,
+      { 'whats-new-archive-1.data': [entry({ version: '1.0.1' }), entry({ version: '1.0.2' })] },
+      ['whats-new-archive-1.data'],
+    );
+
+    const kinds = inspectWhatsNew({ appRoot }).findings.map((finding) => finding.kind);
+
+    expect(kinds).toContain('duplicate-version');
+    expect(kinds).toContain('out-of-order');
+  });
+
+  it('rejects an archive the app does not load, and a load with no file', async () => {
+    const appRoot = await makeRoot([entry({ version: '1.0.1' })], '1.0.1');
+
+    await addArchive(
+      appRoot,
+      { 'whats-new-archive-1.data': [entry({ version: '1.0.0' })] },
+      ['whats-new-archive-2.data'],
+    );
+
+    const details = inspectWhatsNew({ appRoot })
+      .findings.filter((finding) => finding.kind === 'archive-listing')
+      .map((finding) => finding.detail);
+
+    expect(details).toHaveLength(2);
+    expect(details[0]).toContain('does not load it');
+    expect(details[1]).toContain('does not exist');
   });
 });

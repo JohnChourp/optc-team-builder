@@ -8,6 +8,7 @@ import { closeOutline, sparklesOutline } from 'ionicons/icons';
 
 import { APP_VERSION } from '../../core/data/app-version.data';
 import { WHATS_NEW_ENTRIES, type WhatsNewEntry } from '../../core/data/whats-new.data';
+import { loadWhatsNewArchive } from '../../core/data/whats-new-archive/whats-new-archive';
 import { AppI18nService } from '../../core/services/app-i18n.service';
 import { PreferencesAdapterService } from '../../core/services/preferences-adapter.service';
 import { partitionWhatsNewEntries } from './whats-new-partition.utils';
@@ -75,6 +76,7 @@ const WHATS_NEW_LAST_SEEN_VERSION_KEY = 'whatsNewLastSeenVersion';
             </ion-buttons>
           </header>
 
+          @if (historyReady()) {
           @if (unseen().length) {
             <p class="whats-new__divider" data-test="whats-new-unseen-divider">
               {{ 'whatsNew.sinceLastOpened' | transloco: { count: unseen().length } }}
@@ -259,6 +261,7 @@ const WHATS_NEW_LAST_SEEN_VERSION_KEY = 'whatsNewLastSeenVersion';
               </ol>
             }
           }
+          }
         </ion-content>
       </ng-template>
     </ion-modal>
@@ -274,7 +277,14 @@ export class WhatsNewModalComponent {
 
   private readonly preferences = inject(PreferencesAdapterService);
 
-  public readonly entries = computed<readonly WhatsNewEntry[]>(() => WHATS_NEW_ENTRIES);
+  /** The recent entries at once; the frozen archive is appended once it has loaded. */
+  public readonly entries = signal<readonly WhatsNewEntry[]>(WHATS_NEW_ENTRIES);
+
+  /**
+   * False until the archive has loaded (or failed to), so the lists are drawn once,
+   * from the whole history, and the divider never jumps.
+   */
+  public readonly historyReady = signal(false);
 
   private readonly lastSeenVersion = signal<string | null>(null);
   public readonly showOlder = signal(false);
@@ -289,6 +299,7 @@ export class WhatsNewModalComponent {
 
   public constructor(private readonly i18n: AppI18nService) {
     void this.restoreLastSeenVersion();
+    void this.loadArchive();
   }
 
   public onDismiss(): void {
@@ -298,6 +309,23 @@ export class WhatsNewModalComponent {
 
   public revealOlder(): void {
     this.showOlder.set(true);
+  }
+
+  /*
+   * 1amndjnwh9t. The archive is its own frozen chunk, which the service worker has
+   * usually prefetched already, so this resolves from its cache. If it fails (an
+   * offline first visit), the recent entries are still shown rather than nothing.
+   */
+  private async loadArchive(): Promise<void> {
+    try {
+      const archive = await loadWhatsNewArchive();
+
+      this.entries.set([...WHATS_NEW_ENTRIES, ...archive]);
+    } catch {
+      /* Recent entries only: a shorter list is better than an empty pop-up. */
+    } finally {
+      this.historyReady.set(true);
+    }
   }
 
   /*

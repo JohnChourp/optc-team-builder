@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { WHATS_NEW_ENTRIES } from '../../core/data/whats-new.data';
+import { WHATS_NEW_ARCHIVE_ENTRIES } from '../../core/data/whats-new-archive/whats-new-archive-1.data';
+import { WHATS_NEW_ENTRIES as RECENT_WHATS_NEW_ENTRIES } from '../../core/data/whats-new.data';
+
+/** The whole history: the recent file, then the frozen archive (1amndjnwh9t). */
+const WHATS_NEW_ENTRIES = [...RECENT_WHATS_NEW_ENTRIES, ...WHATS_NEW_ARCHIVE_ENTRIES];
 import { type InlineToken, tokenizeInlineMarkdown } from './whats-new-markdown.utils';
 
 /**

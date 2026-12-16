@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -17,7 +17,8 @@ import ts from 'typescript';
  * So this checks four things:
  *
  *   A. the version in package.json has an entry;
- *   B. entries are unique and ordered newest-first;
+ *   B. entries are unique and ordered newest-first, across the recent file and
+ *      every frozen archive file (1amndjnwh9t), each archive listed once;
  *   C. every entry says something in BOTH languages;
  *   D. `userVisible: false` means all three lists are empty, and a visible
  *      release has at least one bullet - neither invented value nor silence.
@@ -70,7 +71,7 @@ export function normalizePath(value) {
  * the guard that is supposed to protect the release then dies on the release
  * that touched it. Parsing the source properly costs nothing and cannot care.
  */
-export function parseEntries(source) {
+export function parseEntries(source, exportName = 'WHATS_NEW_ENTRIES') {
   const file = ts.createSourceFile('whats-new.data.ts', source, ts.ScriptTarget.Latest, true);
   let literal = null;
 
@@ -82,7 +83,7 @@ export function parseEntries(source) {
     if (
       ts.isVariableDeclaration(node) &&
       ts.isIdentifier(node.name) &&
-      node.name.text === 'WHATS_NEW_ENTRIES'
+      node.name.text === exportName
     ) {
       // `as const`, `satisfies`, and parentheses may wrap the literal.
       let value = node.initializer;
@@ -97,7 +98,7 @@ export function parseEntries(source) {
       }
 
       if (!value || !ts.isArrayLiteralExpression(value)) {
-        throw new Error('WHATS_NEW_ENTRIES is not an array literal.');
+        throw new Error(`${exportName} is not an array literal.`);
       }
 
       literal = value;
@@ -111,7 +112,7 @@ export function parseEntries(source) {
   ts.forEachChild(file, visit);
 
   if (!literal) {
-    throw new Error('WHATS_NEW_ENTRIES is not exported from the data module.');
+    throw new Error(`${exportName} is not exported from the data module.`);
   }
 
   return literal.elements.map((element) => readNode(element));
@@ -166,6 +167,47 @@ function readNode(node) {
   throw new Error(`Unsupported node in the entry data: ${ts.SyntaxKind[node.kind]}`);
 }
 
+export const WHATS_NEW_ARCHIVE_DIR = 'src/app/core/data/whats-new-archive';
+export const WHATS_NEW_ARCHIVE_INDEX = `${WHATS_NEW_ARCHIVE_DIR}/whats-new-archive.ts`;
+export const WHATS_NEW_ARCHIVE_EXPORT = 'WHATS_NEW_ARCHIVE_ENTRIES';
+const ARCHIVE_FILE_PATTERN = /^whats-new-archive-\d+\.data\.ts$/u;
+const ARCHIVE_IMPORT_PATTERN = /import\('\.\/(whats-new-archive-\d+\.data)'\)/gu;
+
+/**
+ * The frozen archive files, in the order the app loads them (newest first), read
+ * from the `import()` calls of the archive index. Files on disk that the index
+ * does not load, and loads of files that do not exist, are both returned as
+ * problems, because either one silently drops history from the pop-up.
+ */
+export function listArchiveFiles({ appRoot = process.cwd() } = {}) {
+  const indexPath = path.join(appRoot, WHATS_NEW_ARCHIVE_INDEX);
+  const dirPath = path.join(appRoot, WHATS_NEW_ARCHIVE_DIR);
+
+  if (!existsSync(indexPath)) {
+    return { files: [], problems: [] };
+  }
+
+  const listed = [...readFileSync(indexPath, 'utf8').matchAll(ARCHIVE_IMPORT_PATTERN)].map(
+    (match) => `${WHATS_NEW_ARCHIVE_DIR}/${match[1]}.ts`,
+  );
+  const onDisk = readdirSync(dirPath)
+    .filter((name) => ARCHIVE_FILE_PATTERN.test(name))
+    .map((name) => `${WHATS_NEW_ARCHIVE_DIR}/${name}`);
+  const problems = [
+    ...onDisk
+      .filter((file) => !listed.includes(file))
+      .map((file) => `${file} exists but ${WHATS_NEW_ARCHIVE_INDEX} does not load it.`),
+    ...listed
+      .filter((file) => !onDisk.includes(file))
+      .map((file) => `${WHATS_NEW_ARCHIVE_INDEX} loads ${file}, which does not exist.`),
+    ...listed
+      .filter((file, index) => listed.indexOf(file) !== index)
+      .map((file) => `${WHATS_NEW_ARCHIVE_INDEX} loads ${file} twice.`),
+  ];
+
+  return { files: listed.filter((file) => onDisk.includes(file)), problems };
+}
+
 export function compareVersionsDescending(left, right) {
   const l = String(left).split('.').map(Number);
   const r = String(right).split('.').map(Number);
@@ -187,7 +229,19 @@ export function inspectWhatsNew({ appRoot = process.cwd() } = {}) {
     };
   }
 
-  const entries = parseEntries(readFileSync(full, 'utf8'));
+  const archive = listArchiveFiles({ appRoot });
+
+  for (const problem of archive.problems) {
+    findings.push({ kind: 'archive-listing', detail: problem });
+  }
+
+  // The recent file first, then each frozen archive: the order the pop-up shows.
+  const entries = [
+    ...parseEntries(readFileSync(full, 'utf8')),
+    ...archive.files.flatMap((file) =>
+      parseEntries(readFileSync(path.join(appRoot, file), 'utf8'), WHATS_NEW_ARCHIVE_EXPORT),
+    ),
+  ];
   const packageJsonPath = path.join(appRoot, 'package.json');
   const releasedVersion = existsSync(packageJsonPath)
     ? JSON.parse(readFileSync(packageJsonPath, 'utf8')).version

@@ -1613,6 +1613,9 @@ function isE2ePath(filePath) {
 function isWhatsNewPath(filePath) {
   return (
     filePath === 'src/app/core/data/whats-new.data.ts' ||
+    filePath.startsWith('src/app/core/data/whats-new-archive/') ||
+    filePath === 'scripts/check-changelog-growth.mjs' ||
+    filePath === 'scripts/check-changelog-growth.spec.ts' ||
     filePath === 'scripts/check-whats-new.mjs' ||
     filePath === 'scripts/check-whats-new.spec.ts' ||
     filePath.startsWith('src/app/shared/whats-new/')
