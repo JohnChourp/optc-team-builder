@@ -1,15 +1,4 @@
-import {
-  Component,
-  EventEmitter,
-  InjectionToken,
-  Input,
-  type OnChanges,
-  Output,
-  type SimpleChanges,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, EventEmitter, InjectionToken, Input, Output, computed, inject, signal } from '@angular/core';
 import { IonIcon, IonModal } from '@ionic/angular';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonButtons } from '@ionic/angular/ion-buttons';
@@ -283,7 +272,7 @@ export const WHATS_NEW_ARCHIVE_LOADER = new InjectionToken<() => Promise<readonl
 
           @if (archiveLoading()) {
             <p
-              class="whats-new__divider whats-new__divider--quiet"
+              class="whats-new__note"
               data-test="whats-new-archive-loading"
               role="status"
             >
@@ -291,7 +280,7 @@ export const WHATS_NEW_ARCHIVE_LOADER = new InjectionToken<() => Promise<readonl
             </p>
           } @else if (archiveFailure()) {
             <p
-              class="whats-new__divider whats-new__divider--quiet"
+              class="whats-new__note"
               data-test="whats-new-archive-failed"
               role="status"
             >
@@ -304,7 +293,7 @@ export const WHATS_NEW_ARCHIVE_LOADER = new InjectionToken<() => Promise<readonl
   `,
   styleUrl: './whats-new-modal.component.scss',
 })
-export class WhatsNewModalComponent implements OnChanges {
+export class WhatsNewModalComponent {
   @Input() public isOpen = false;
   @Output() public readonly dismiss = new EventEmitter<void>();
 
@@ -337,7 +326,6 @@ export class WhatsNewModalComponent implements OnChanges {
     return (
       this.lastSeenRestored() &&
       (!this.archiveLoading() ||
-        this.archiveFailure() !== null ||
         !lastSeen ||
         WHATS_NEW_ENTRIES.some((entry) => entry.version === lastSeen))
     );
@@ -358,13 +346,6 @@ export class WhatsNewModalComponent implements OnChanges {
     void this.loadArchive();
   }
 
-  /** A failed archive load gets another try each time the pop-up is opened again. */
-  public ngOnChanges(changes: SimpleChanges): void {
-    if (changes['isOpen'] && this.isOpen && this.archiveFailure() !== null && !this.archiveLoading()) {
-      void this.loadArchive();
-    }
-  }
-
   public onDismiss(): void {
     // Closed while only the loading line was showing: nothing was read yet.
     if (this.historyReady()) {
@@ -382,17 +363,15 @@ export class WhatsNewModalComponent implements OnChanges {
    * 1amndjnwh9t. The archive is its own frozen chunk, which the service worker has
    * usually prefetched already, so this resolves from its cache. If it fails (an
    * offline first visit), the recent entries are still shown, with a line saying the
-   * older ones are missing. During a retry the failure stays set, so the recent
-   * entries keep showing, while the loading line takes its place on screen.
+   * older ones are missing and to reload. There is no retry on reopening: Chromium
+   * remembers a failed `import()` and never requests the file again, so only a
+   * reload can work (measured 2026-12-16).
    */
   private async loadArchive(): Promise<void> {
-    this.archiveLoading.set(true);
-
     try {
       const archive = await this.loadOlderEntries();
 
       this.entries.set([...WHATS_NEW_ENTRIES, ...archive]);
-      this.archiveFailure.set(null);
     } catch (error) {
       this.archiveFailure.set(
         buildFailureLines(
