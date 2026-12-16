@@ -265,7 +265,8 @@
     "fixed": "Fixed",
     "sinceLastOpened": "New since you last opened this - {{count}} version(s)",
     "earlier": "Earlier versions",
-    "showOlder": "Show older versions ({{count}})"
+    "showOlder": "Show older versions ({{count}})",
+    "loadingOlder": "Loading older versions…"
   },
   "offline": {
     "title": "You are offline",

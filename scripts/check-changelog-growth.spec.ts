@@ -5,7 +5,6 @@ import path from 'node:path';
 
 import {
   ARCHIVE_DIR,
-  ARCHIVE_SHA256,
   CHANGELOG_BYTE_BUDGET,
   CHANGELOG_FILE,
   DATE_PATTERN,
@@ -14,6 +13,7 @@ import {
   RATE_WINDOW_DAYS,
   checkArchivePins,
   checkChangelogGrowth,
+  readArchivePins,
   releasesPerDayFromDates,
 } from './check-changelog-growth.mjs';
 
@@ -127,13 +127,13 @@ describe('frozen archive pins', () => {
   }
 
   it('match the archive files as committed', () => {
-    expect(Object.keys(ARCHIVE_SHA256).length).toBeGreaterThan(0);
+    expect(Object.keys(readArchivePins()).length).toBeGreaterThan(0);
     expect(checkArchivePins()).toEqual([]);
   });
 
   it('fail when one byte of an archive changes', () => {
     const root = copyArchive();
-    const [name] = Object.keys(ARCHIVE_SHA256);
+    const [name] = Object.keys(readArchivePins());
     const file = path.join(root, ARCHIVE_DIR, name);
 
     writeFileSync(file, `${readFileSync(file, 'utf8')} `);
@@ -156,7 +156,7 @@ describe('frozen archive pins', () => {
     try {
       const errors = checkArchivePins({
         appRoot: root,
-        pins: { ...ARCHIVE_SHA256, 'whats-new-archive-98.data.ts': '0'.repeat(64) },
+        pins: { ...readArchivePins(), 'whats-new-archive-98.data.ts': '0'.repeat(64) },
       });
 
       expect(errors).toHaveLength(2);

@@ -4,7 +4,6 @@ import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { WHATS_NEW_ENTRIES } from '../whats-new.data';
-import { WHATS_NEW_ARCHIVE_ENTRIES } from './whats-new-archive-1.data';
 import { WHATS_NEW_ARCHIVE_LOADERS, loadWhatsNewArchive } from './whats-new-archive';
 
 function appSourceFiles(dir: string): string[] {
@@ -28,8 +27,12 @@ describe('whats-new archive', () => {
     const archive = await loadWhatsNewArchive();
 
     expect(WHATS_NEW_ARCHIVE_LOADERS.length).toBeGreaterThan(0);
-    expect(archive).toEqual(WHATS_NEW_ARCHIVE_ENTRIES);
-    expect(archive.map((entry) => entry.version)).not.toContain(WHATS_NEW_ENTRIES[0]?.version);
+    expect(archive.length).toBeGreaterThanOrEqual(221);
+    expect(archive.at(-1)?.version).toBe('0.0.1');
+
+    const recent = new Set(WHATS_NEW_ENTRIES.map((entry) => entry.version));
+
+    expect(archive.filter((entry) => recent.has(entry.version))).toEqual([]);
   });
 
   it('is reached only through import(), never a static import', () => {

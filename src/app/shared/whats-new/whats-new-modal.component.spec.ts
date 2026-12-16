@@ -1,14 +1,18 @@
 import '@angular/compiler';
+import { Injector, runInInjectionContext, signal } from '@angular/core';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { describe, expect, it, vi } from 'vitest';
 
-import { WHATS_NEW_ARCHIVE_ENTRIES } from '../../core/data/whats-new-archive/whats-new-archive-1.data';
-import { WHATS_NEW_ENTRIES as RECENT_WHATS_NEW_ENTRIES } from '../../core/data/whats-new.data';
+import { loadWhatsNewArchive } from '../../core/data/whats-new-archive/whats-new-archive';
+import { WHATS_NEW_ENTRIES as RECENT_WHATS_NEW_ENTRIES, type WhatsNewEntry } from '../../core/data/whats-new.data';
+import { type AppI18nService } from '../../core/services/app-i18n.service';
+import { PreferencesAdapterService } from '../../core/services/preferences-adapter.service';
+import { WHATS_NEW_ARCHIVE_LOADER, WhatsNewModalComponent } from './whats-new-modal.component';
 
 /** The whole history: the recent file, then the frozen archive (1amndjnwh9t). */
-const WHATS_NEW_ENTRIES = [...RECENT_WHATS_NEW_ENTRIES, ...WHATS_NEW_ARCHIVE_ENTRIES];
+const WHATS_NEW_ENTRIES = [...RECENT_WHATS_NEW_ENTRIES, ...(await loadWhatsNewArchive())];
 
 vi.mock('@ionic/angular', () => ({
   IonIcon: class {},
@@ -110,5 +114,88 @@ describe('whats-new', () => {
     // 121 releases of history must not sit in the initial bundle.
     expect(template).toContain('@defer (when whatsNewRequested())');
     expect(template).toContain('<app-whats-new-modal');
+  });
+});
+
+/*
+ * 1amndjnwh9t. The older entries arrive after the pop-up opens, so each state of
+ * that load is checked: still running, finished and failed.
+ */
+describe('whats-new pop-up while the archive loads', () => {
+  const ARCHIVE = WHATS_NEW_ENTRIES.slice(RECENT_WHATS_NEW_ENTRIES.length);
+
+  function deferred<T>() {
+    let resolve!: (value: T) => void;
+    let reject!: (reason: Error) => void;
+    const promise = new Promise<T>((onResolve, onReject) => {
+      resolve = onResolve;
+      reject = onReject;
+    });
+
+    return { promise, resolve, reject };
+  }
+
+  function createModal(lastSeen: string | null) {
+    const archive = deferred<readonly WhatsNewEntry[]>();
+    const stored = deferred<{ value: string | null }>();
+    const injector = Injector.create({
+      providers: [
+        { provide: PreferencesAdapterService, useValue: { get: () => stored.promise } },
+        { provide: WHATS_NEW_ARCHIVE_LOADER, useValue: () => archive.promise },
+      ],
+    });
+    const i18n = { activeLanguage: signal('en') } as unknown as AppI18nService;
+    const modal = runInInjectionContext(injector, () => new WhatsNewModalComponent(i18n));
+
+    return { modal, archive, restore: () => stored.resolve({ value: lastSeen }) };
+  }
+
+  it.each([null, RECENT_WHATS_NEW_ENTRIES[0]!.version])(
+    'shows the recent entries at once when the last version seen is %s',
+    async (lastSeen) => {
+      const { modal, restore } = createModal(lastSeen);
+
+      restore();
+      await vi.waitFor(() => expect(modal.historyReady()).toBe(true));
+
+      expect(modal.archiveLoading()).toBe(true);
+      expect(modal.recent().length).toBeGreaterThan(0);
+    },
+  );
+
+  it('waits for the archive when the last version seen is in it, then counts across both', async () => {
+    const { modal, archive, restore } = createModal(ARCHIVE[1]!.version);
+
+    restore();
+    await new Promise((resolveTimer) => setTimeout(resolveTimer, 0));
+    expect(modal.historyReady()).toBe(false);
+
+    archive.resolve(ARCHIVE);
+    await vi.waitFor(() => expect(modal.historyReady()).toBe(true));
+
+    expect(modal.unseen()).toHaveLength(RECENT_WHATS_NEW_ENTRIES.length + 1);
+    expect([...modal.unseen(), ...modal.recent(), ...modal.older()]).toEqual(WHATS_NEW_ENTRIES);
+  });
+
+  it('waits for the stored version even when the archive is first', async () => {
+    const { modal, archive, restore } = createModal(ARCHIVE[1]!.version);
+
+    archive.resolve(ARCHIVE);
+    await vi.waitFor(() => expect(modal.archiveLoading()).toBe(false));
+    expect(modal.historyReady()).toBe(false);
+
+    restore();
+    await vi.waitFor(() => expect(modal.historyReady()).toBe(true));
+  });
+
+  it('keeps the recent entries when the archive fails to load', async () => {
+    const { modal, archive, restore } = createModal(ARCHIVE[1]!.version);
+
+    restore();
+    archive.reject(new Error('offline'));
+    await vi.waitFor(() => expect(modal.historyReady()).toBe(true));
+
+    expect(modal.archiveLoading()).toBe(false);
+    expect(modal.entries()).toEqual(RECENT_WHATS_NEW_ENTRIES);
   });
 });

@@ -66,22 +66,22 @@ import { fileURLToPath } from 'node:url';
  * rest live in frozen archive files under `whats-new-archive/`, each behind its
  * own `import()`. Angular's service worker reuses a file whose hash did not
  * change (`ngsw-worker.js`, `maybeUpdate` -> `lookupResourceWithHash`), so an
- * archive is downloaded once. Two things keep that true, and this lane checks
- * both:
+ * archive is downloaded once. Three things keep that true. This lane checks the
+ * first two; nothing checks the third:
  *
  *   - The budget is now for the RECENT file, the only part a release changes.
  *     When it fires, its entries below the newest few move into a NEW archive
  *     file (`whats-new-archive-<n+1>.data.ts`, loaded first in
- *     `whats-new-archive.ts`, pinned below). Never grow an existing archive.
- *   - Every archive file's SHA-256 is pinned. One changed byte, even a typo fix,
+ *     `whats-new-archive.ts`). Never grow an existing archive.
+ *   - Every archive file's SHA-256 is pinned in `whats-new-archive.pins.json`. One changed byte, even a typo fix,
  *     gives its chunk a new hash and every player downloads all of it again.
  *   - The chunk's FILE NAME must not move either. Angular 22.1.8 ships rolldown
  *     1.2.0, whose name deduplication lowercased hash placeholders and appended
  *     a "2" to some chunks depending on the chunk count (fixed in rolldown 1.2.5,
  *     rolldown#10590): the same archive was `chunk--KEYBBlp2.js` in one build and
- *     `chunk--KEYBBlp.js` in the next. `package.json` therefore overrides
- *     rolldown to 1.2.9 for `@angular/build` only. Remove that override when
- *     `@angular/build` itself brings rolldown 1.2.5 or newer (22.3.x brings 1.3.1).
+ *     `chunk--KEYBBlp.js` in the next. `package.json` therefore replaces a
+ *     request for exactly rolldown 1.2.0 with 1.2.9. The override stops matching
+ *     once `@angular/build` asks for another version, and can then be deleted.
  *
  * Run: npm run whats-new:growth
  */
@@ -106,18 +106,22 @@ export const ARCHIVE_DIR = 'src/app/core/data/whats-new-archive';
 const ARCHIVE_FILE_PATTERN = /^whats-new-archive-\d+\.data\.ts$/u;
 
 /**
- * SHA-256 of every frozen archive file. A new archive adds its line here in the
- * same commit that creates it; an existing line never changes.
+ * SHA-256 of every frozen archive file. A new archive adds its line in the same
+ * commit that creates it; an existing line never changes. It sits beside the
+ * archives, not in this script, so that commit touches only What's New files and
+ * does not stop the nightly data release (`isNonAppPath`).
  */
-export const ARCHIVE_SHA256 = {
-  'whats-new-archive-1.data.ts': 'c97fc37e5696fa43b1e20b008dee867d9d9effe8c9e05247e457d3d1a5243e8c',
-};
+export const ARCHIVE_PINS_FILE = `${ARCHIVE_DIR}/whats-new-archive.pins.json`;
+
+export function readArchivePins(appRoot = projectRoot) {
+  return JSON.parse(readFileSync(path.join(appRoot, ARCHIVE_PINS_FILE), 'utf8'));
+}
 
 /**
  * An archive that changed, or one with no pin, would be downloaded again by every
  * player; a pin with no file means history was dropped from the pop-up.
  */
-export function checkArchivePins({ appRoot = projectRoot, pins = ARCHIVE_SHA256 } = {}) {
+export function checkArchivePins({ appRoot = projectRoot, pins = readArchivePins(appRoot) } = {}) {
   const errors = [];
   const dir = path.join(appRoot, ARCHIVE_DIR);
   const files = existsSync(dir) ? readdirSync(dir).filter((name) => ARCHIVE_FILE_PATTERN.test(name)) : [];
@@ -126,7 +130,7 @@ export function checkArchivePins({ appRoot = projectRoot, pins = ARCHIVE_SHA256 
     const sha = createHash('sha256').update(readFileSync(path.join(dir, name))).digest('hex');
 
     if (!pins[name]) {
-      errors.push(`${ARCHIVE_DIR}/${name} has no pinned SHA-256. Add it to ARCHIVE_SHA256 in the commit that creates it.`);
+      errors.push(`${ARCHIVE_DIR}/${name} has no pinned SHA-256. Add it to ${ARCHIVE_PINS_FILE} in the commit that creates it.`);
     } else if (pins[name] !== sha) {
       errors.push(
         `${ARCHIVE_DIR}/${name} changed (SHA-256 ${sha}). Archive files are frozen: one changed byte makes every player download it all again. Undo the change.`,
@@ -194,7 +198,7 @@ export function checkChangelogGrowth({
       `${CHANGELOG_FILE} is ${sourceBytes.toLocaleString('en-US')} bytes, over its ${budget.toLocaleString('en-US')}-byte budget. ` +
         `Every player re-downloads this chunk on every release because ngsw-config.json prefetches /*.js. ` +
         `Do not raise the ceiling: move all but the newest few entries into a new archive file under ${ARCHIVE_DIR}, ` +
-        `load it first in whats-new-archive.ts and pin its SHA-256 here (1amndjnwh9t).`,
+        `load it first in whats-new-archive.ts and pin its SHA-256 in whats-new-archive.pins.json (1amndjnwh9t).`,
     );
   }
 
@@ -209,7 +213,8 @@ function main() {
   // The rate counts every release, archived ones too: the recent file alone may
   // hold only a few days of them.
   const archiveDir = path.join(projectRoot, ARCHIVE_DIR);
-  const archiveSources = Object.keys(ARCHIVE_SHA256)
+  const pins = readArchivePins();
+  const archiveSources = Object.keys(pins)
     .map((name) => path.join(archiveDir, name))
     .filter((file) => existsSync(file))
     .map((file) => readFileSync(file, 'utf8'));
@@ -223,7 +228,7 @@ function main() {
     releasesPerDay,
   });
 
-  errors.push(...checkArchivePins());
+  errors.push(...checkArchivePins({ pins }));
 
   if (errors.length) {
     console.error('changelog growth check failed:\n');
@@ -237,7 +242,7 @@ function main() {
     `[whats-new] recent file: ${entries} entries, ${sourceBytes.toLocaleString('en-US')} bytes ` +
       `(${Math.round(bytesPerEntry).toLocaleString('en-US')}/entry, ~${(bytesPerDay / 1024).toFixed(1)} KB/day at ${releasesPerDay.toFixed(2)} releases/day over the last ${RATE_WINDOW_DAYS} days). ` +
       `Budget ${CHANGELOG_BYTE_BUDGET.toLocaleString('en-US')}; about ${daysOfRunway} day(s) of runway. ` +
-      `${Object.keys(ARCHIVE_SHA256).length} frozen archive file(s) unchanged, downloaded once.`,
+      `${Object.keys(pins).length} frozen archive file(s) unchanged.`,
   );
 }
 

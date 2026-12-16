@@ -12,7 +12,9 @@ import { type WhatsNewEntry } from '../whats-new.data';
  *
  * Newest archive first. When the recent file grows past its budget
  * (`npm run whats-new:growth`), its older entries go into a NEW archive file
- * listed at the top here; an existing archive is never grown or edited.
+ * listed at the top here and pinned in `whats-new-archive.pins.json`; an existing
+ * archive is never grown or edited. `docs/dataset-consumers.json` names the data
+ * files, so regenerate it in the same commit.
  */
 export const WHATS_NEW_ARCHIVE_LOADERS: readonly (() => Promise<readonly WhatsNewEntry[]>)[] = [
   () => import('./whats-new-archive-1.data').then((module) => module.WHATS_NEW_ARCHIVE_ENTRIES),

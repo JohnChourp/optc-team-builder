@@ -1,11 +1,14 @@
 /**
- * The player-facing release history, newest first.
+ * The player-facing release history, newest first: the RECENT entries. Older ones
+ * live in frozen files under `whats-new-archive/` (1amndjnwh9t), because players
+ * download this file again on every release. `npm run whats-new:growth` holds its
+ * size limit and says what to do when it is reached.
  *
  * A TypeScript constant rather than a fetched JSON on purpose: every prefetched
  * asset in this repo is unhashed, and a mid-deploy window where ngsw.json is the
  * new build while an asset body is still the old one is exactly what makes a
  * service-worker install fail. Shipping this in the bundle removes that class of
- * problem for the changelog, and it is small enough that it costs nothing.
+ * problem for the changelog.
  *
  * Generated once from the full git history (121 releases, 780 commits). Each new
  * release appends ONE entry at the top - the past never changes, so nothing below

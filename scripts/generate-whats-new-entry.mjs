@@ -25,6 +25,7 @@ import path from 'node:path';
 import process from 'node:process';
 
 export const WHATS_NEW_DATA_PATH = 'src/app/core/data/whats-new.data.ts';
+export const WHATS_NEW_ARCHIVE_PREFIX = 'src/app/core/data/whats-new-archive/';
 /**
  * The roster lives in the seed, not in `optc-preview.json` - that file is a
  * 24-character sample for the landing page, and using it here reported "no new
@@ -309,7 +310,9 @@ export function readPreviousCharacters({ appRoot, ref = 'HEAD' }) {
  * ships nothing, so it does not turn a data release into a code release. The
  * What's New list is here because every manual release is followed by a PR that
  * names its new characters in that file (#662, #678, #687), and each one used
- * to block the next nightly release. A commit that also touches any other path
+ * to block the next nightly release. Its frozen archive folder is here for the
+ * same reason: moving older entries into a new archive changes no text a player
+ * reads (1amndjnwh9t). A commit that also touches any other path
  * still counts. Keep this list short: a wrong entry makes the generator publish
  * "only new characters" for a release that changed more.
  */
@@ -319,7 +322,8 @@ export function isNonAppPath(filePath) {
     filePath.startsWith('.github/') ||
     filePath.endsWith('.md') ||
     filePath.endsWith('.spec.ts') ||
-    filePath === WHATS_NEW_DATA_PATH
+    filePath === WHATS_NEW_DATA_PATH ||
+    filePath.startsWith(WHATS_NEW_ARCHIVE_PREFIX)
   );
 }
 

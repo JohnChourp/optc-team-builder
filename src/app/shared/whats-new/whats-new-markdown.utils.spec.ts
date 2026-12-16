@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { WHATS_NEW_ARCHIVE_ENTRIES } from '../../core/data/whats-new-archive/whats-new-archive-1.data';
+import { loadWhatsNewArchive } from '../../core/data/whats-new-archive/whats-new-archive';
 import { WHATS_NEW_ENTRIES as RECENT_WHATS_NEW_ENTRIES } from '../../core/data/whats-new.data';
+import { type InlineToken, tokenizeInlineMarkdown } from './whats-new-markdown.utils';
 
 /** The whole history: the recent file, then the frozen archive (1amndjnwh9t). */
-const WHATS_NEW_ENTRIES = [...RECENT_WHATS_NEW_ENTRIES, ...WHATS_NEW_ARCHIVE_ENTRIES];
-import { type InlineToken, tokenizeInlineMarkdown } from './whats-new-markdown.utils';
+const WHATS_NEW_ENTRIES = [...RECENT_WHATS_NEW_ENTRIES, ...(await loadWhatsNewArchive())];
 
 /**
  * 869f13gam. The rule requires the bold and the screen could not render it, so every

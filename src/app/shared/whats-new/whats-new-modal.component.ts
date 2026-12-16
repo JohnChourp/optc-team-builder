@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, computed, inject, signal } from '@angular/core';
+import { Component, EventEmitter, InjectionToken, Input, Output, computed, inject, signal } from '@angular/core';
 import { IonIcon, IonModal } from '@ionic/angular';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonButtons } from '@ionic/angular/ion-buttons';
@@ -21,6 +21,12 @@ import { WhatsNewTextComponent } from './whats-new-text.component';
  * device rather than their work, so it is deliberately not in the export payload.
  */
 const WHATS_NEW_LAST_SEEN_VERSION_KEY = 'whatsNewLastSeenVersion';
+
+/** Loads the frozen older entries. A token so a spec can hold, fail or finish the load. */
+export const WHATS_NEW_ARCHIVE_LOADER = new InjectionToken<() => Promise<readonly WhatsNewEntry[]>>(
+  'WHATS_NEW_ARCHIVE_LOADER',
+  { providedIn: 'root', factory: () => loadWhatsNewArchive },
+);
 
 /**
  * Every release, newest first, in the words a player understands.
@@ -262,6 +268,16 @@ const WHATS_NEW_LAST_SEEN_VERSION_KEY = 'whatsNewLastSeenVersion';
             }
           }
           }
+
+          @if (archiveLoading()) {
+            <p
+              class="whats-new__divider whats-new__divider--quiet"
+              data-test="whats-new-archive-loading"
+              role="status"
+            >
+              {{ 'whatsNew.loadingOlder' | transloco }}
+            </p>
+          }
         </ion-content>
       </ng-template>
     </ion-modal>
@@ -276,17 +292,33 @@ export class WhatsNewModalComponent {
   public readonly closeIcon = closeOutline;
 
   private readonly preferences = inject(PreferencesAdapterService);
+  private readonly loadOlderEntries = inject(WHATS_NEW_ARCHIVE_LOADER);
 
   /** The recent entries at once; the frozen archive is appended once it has loaded. */
   public readonly entries = signal<readonly WhatsNewEntry[]>(WHATS_NEW_ENTRIES);
 
-  /**
-   * False until the archive has loaded (or failed to), so the lists are drawn once,
-   * from the whole history, and the divider never jumps.
-   */
-  public readonly historyReady = signal(false);
-
   private readonly lastSeenVersion = signal<string | null>(null);
+  private readonly lastSeenRestored = signal(false);
+
+  /** True until the archive has loaded or failed; the pop-up says so meanwhile. */
+  public readonly archiveLoading = signal(true);
+
+  /**
+   * Whether the "since you last looked" divider can already be placed. The recent
+   * entries are enough for a reader who never opened this, or whose last version is
+   * among them; only an older last version has to wait for the archive.
+   */
+  public readonly historyReady = computed(() => {
+    const lastSeen = this.lastSeenVersion();
+
+    return (
+      this.lastSeenRestored() &&
+      (!this.archiveLoading() ||
+        !lastSeen ||
+        WHATS_NEW_ENTRIES.some((entry) => entry.version === lastSeen))
+    );
+  });
+
   public readonly showOlder = signal(false);
 
   private readonly partition = computed(() =>
@@ -318,13 +350,13 @@ export class WhatsNewModalComponent {
    */
   private async loadArchive(): Promise<void> {
     try {
-      const archive = await loadWhatsNewArchive();
+      const archive = await this.loadOlderEntries();
 
       this.entries.set([...WHATS_NEW_ENTRIES, ...archive]);
     } catch {
       /* Recent entries only: a shorter list is better than an empty pop-up. */
     } finally {
-      this.historyReady.set(true);
+      this.archiveLoading.set(false);
     }
   }
 
@@ -345,6 +377,8 @@ export class WhatsNewModalComponent {
        * opened", which shows the normal recent/older split with no divider - the
        * safe direction, because it hides nothing.
        */
+    } finally {
+      this.lastSeenRestored.set(true);
     }
   }
 
