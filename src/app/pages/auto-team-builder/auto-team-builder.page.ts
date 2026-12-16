@@ -2461,6 +2461,19 @@ export class AutoTeamBuilderPage implements OnInit, OnDestroy, ViewWillEnter {
   public readonly obtainableOnlySupportLabel = computed(() =>
     this.t('filters.obtainableOnly.support'),
   );
+  public readonly fullCaptainAbilityCoverage = computed(
+    () =>
+      this.requireFullCaptainAbilityCoverage() ||
+      this.requireBothLeadersFullCaptainAbilityCoverage(),
+  );
+  public readonly fullCaptainAbilityCoverageToggleLabel = computed(() =>
+    this.t('filters.captainAbilityCoverage.toggle'),
+  );
+  public readonly fullCaptainAbilityCoverageSupportLabel = computed(() =>
+    this.fullCaptainAbilityCoverage()
+      ? this.t('filters.captainAbilityCoverage.support.full')
+      : this.t('filters.captainAbilityCoverage.support.simple'),
+  );
   public readonly allowAnyFriendCaptainAutoFillToggleLabel = computed(() =>
     this.t('filters.allowAnyFriendCaptainAutoFill.toggle'),
   );
@@ -2529,6 +2542,10 @@ export class AutoTeamBuilderPage implements OnInit, OnDestroy, ViewWillEnter {
 
     if (this.requireAllSlotsInLeaderSuperEffectScope()) {
       strictModes.push(this.t('hero.strictModes.leaderSuperEffectScope'));
+    }
+
+    if (this.fullCaptainAbilityCoverage()) {
+      strictModes.push(this.t('hero.strictModes.captainAbilityCoverage'));
     }
 
     return strictModes.length > 0
@@ -5742,6 +5759,13 @@ export class AutoTeamBuilderPage implements OnInit, OnDestroy, ViewWillEnter {
 
   public onObtainableOnlyToggle(event: CustomEvent<{ checked: boolean }>): void {
     this.obtainableOnly.set(event.detail.checked);
+    this.resetBuildState();
+  }
+
+  /** One switch for both settings: the builder counts the simple way only when both are off. */
+  public onFullCaptainAbilityCoverageToggle(event: CustomEvent<{ checked: boolean }>): void {
+    this.requireFullCaptainAbilityCoverage.set(event.detail.checked);
+    this.requireBothLeadersFullCaptainAbilityCoverage.set(event.detail.checked);
     this.resetBuildState();
   }
 

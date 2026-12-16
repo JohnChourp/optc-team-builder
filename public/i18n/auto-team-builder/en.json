@@ -174,8 +174,10 @@
       }
     },
     "captainAbilityCoverage": {
+      "toggle": "Full Captain ability coverage",
       "support": {
-        "full": "Every final slot must match a Captain Ability tier of the leader, and every tier must be covered by at least one team slot."
+        "full": "On: every character must be boosted by both Captains, and every Captain ability tier must be covered by at least one character.",
+        "simple": "Off: a character counts when a Captain boosts it. For a dual Captain that boosts only ATK, either side is enough."
       }
     },
     "bothLeadersCaptainCoverage": {
