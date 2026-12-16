@@ -1616,6 +1616,7 @@ function isWhatsNewPath(filePath) {
     filePath.startsWith('src/app/core/data/whats-new-archive/') ||
     filePath === 'scripts/check-changelog-growth.mjs' ||
     filePath === 'scripts/check-changelog-growth.spec.ts' ||
+    filePath === 'scripts/lib/whats-new-archive.mjs' ||
     filePath === 'scripts/check-whats-new.mjs' ||
     filePath === 'scripts/check-whats-new.spec.ts' ||
     filePath.startsWith('src/app/shared/whats-new/')

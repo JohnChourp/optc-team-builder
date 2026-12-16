@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 import ts from 'typescript';
 
+import { WHATS_NEW_ARCHIVE_DIR, WHATS_NEW_ARCHIVE_FILE_PATTERN } from './lib/whats-new-archive.mjs';
+
 /**
  * The player-facing release history has to stay honest and complete.
  *
@@ -167,10 +169,8 @@ function readNode(node) {
   throw new Error(`Unsupported node in the entry data: ${ts.SyntaxKind[node.kind]}`);
 }
 
-export const WHATS_NEW_ARCHIVE_DIR = 'src/app/core/data/whats-new-archive';
-export const WHATS_NEW_ARCHIVE_INDEX = `${WHATS_NEW_ARCHIVE_DIR}/whats-new-archive.ts`;
-export const WHATS_NEW_ARCHIVE_EXPORT = 'WHATS_NEW_ARCHIVE_ENTRIES';
-const ARCHIVE_FILE_PATTERN = /^whats-new-archive-\d+\.data\.ts$/u;
+const WHATS_NEW_ARCHIVE_INDEX = `${WHATS_NEW_ARCHIVE_DIR}/whats-new-archive.ts`;
+const WHATS_NEW_ARCHIVE_EXPORT = 'WHATS_NEW_ARCHIVE_ENTRIES';
 const ARCHIVE_IMPORT_PATTERN = /import\('\.\/(whats-new-archive-\d+\.data)'\)/gu;
 
 /**
@@ -191,7 +191,7 @@ export function listArchiveFiles({ appRoot = process.cwd() } = {}) {
     (match) => `${WHATS_NEW_ARCHIVE_DIR}/${match[1]}.ts`,
   );
   const onDisk = readdirSync(dirPath)
-    .filter((name) => ARCHIVE_FILE_PATTERN.test(name))
+    .filter((name) => WHATS_NEW_ARCHIVE_FILE_PATTERN.test(name))
     .map((name) => `${WHATS_NEW_ARCHIVE_DIR}/${name}`);
   const problems = [
     ...onDisk

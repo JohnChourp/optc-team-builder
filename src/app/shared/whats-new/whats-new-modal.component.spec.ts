@@ -1,5 +1,5 @@
 import '@angular/compiler';
-import { Injector, runInInjectionContext, signal } from '@angular/core';
+import { Injector, SimpleChange, runInInjectionContext, signal } from '@angular/core';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -136,18 +136,32 @@ describe('whats-new pop-up while the archive loads', () => {
   }
 
   function createModal(lastSeen: string | null) {
-    const archive = deferred<readonly WhatsNewEntry[]>();
+    let archive = deferred<readonly WhatsNewEntry[]>();
+    const set = vi.fn().mockResolvedValue(undefined);
     const stored = deferred<{ value: string | null }>();
     const injector = Injector.create({
       providers: [
-        { provide: PreferencesAdapterService, useValue: { get: () => stored.promise } },
+        { provide: PreferencesAdapterService, useValue: { get: () => stored.promise, set } },
         { provide: WHATS_NEW_ARCHIVE_LOADER, useValue: () => archive.promise },
       ],
     });
-    const i18n = { activeLanguage: signal('en') } as unknown as AppI18nService;
+    const i18n = { activeLanguage: signal('en'), translate: (key: string) => key } as unknown as AppI18nService;
     const modal = runInInjectionContext(injector, () => new WhatsNewModalComponent(i18n));
 
-    return { modal, archive, restore: () => stored.resolve({ value: lastSeen }) };
+    return {
+      modal,
+      set,
+      archive,
+      restore: () => stored.resolve({ value: lastSeen }),
+      /** Opens the pop-up again, with a fresh answer for the next archive load. */
+      reopen: () => {
+        archive = deferred<readonly WhatsNewEntry[]>();
+        modal.isOpen = true;
+        modal.ngOnChanges({ isOpen: new SimpleChange(false, true, false) });
+
+        return archive;
+      },
+    };
   }
 
   it.each([null, RECENT_WHATS_NEW_ENTRIES[0]!.version])(
@@ -188,8 +202,22 @@ describe('whats-new pop-up while the archive loads', () => {
     await vi.waitFor(() => expect(modal.historyReady()).toBe(true));
   });
 
-  it('keeps the recent entries when the archive fails to load', async () => {
-    const { modal, archive, restore } = createModal(ARCHIVE[1]!.version);
+  it('marks the version as seen only once the list has been shown', async () => {
+    const { modal, archive, restore, set } = createModal(ARCHIVE[1]!.version);
+
+    restore();
+    await new Promise((resolveTimer) => setTimeout(resolveTimer, 0));
+    modal.onDismiss();
+    expect(set).not.toHaveBeenCalled();
+
+    archive.resolve(ARCHIVE);
+    await vi.waitFor(() => expect(modal.historyReady()).toBe(true));
+    modal.onDismiss();
+    expect(set).toHaveBeenCalledTimes(1);
+  });
+
+  it('says so when the archive fails, keeps the recent entries and retries on the next open', async () => {
+    const { modal, archive, restore, reopen } = createModal(ARCHIVE[1]!.version);
 
     restore();
     archive.reject(new Error('offline'));
@@ -197,5 +225,27 @@ describe('whats-new pop-up while the archive loads', () => {
 
     expect(modal.archiveLoading()).toBe(false);
     expect(modal.entries()).toEqual(RECENT_WHATS_NEW_ENTRIES);
+    expect(modal.archiveFailure()).toContain('what.loadFailed');
+    expect(modal.archiveFailure()).toContain('whatsNew.olderMissing');
+
+    const retry = reopen();
+
+    expect(modal.archiveLoading()).toBe(true);
+    expect(modal.historyReady()).toBe(true);
+
+    retry.resolve(ARCHIVE);
+    await vi.waitFor(() => expect(modal.archiveFailure()).toBeNull());
+    expect(modal.entries()).toEqual(WHATS_NEW_ENTRIES);
+  });
+
+  it('does not load the archive again when it is already there', async () => {
+    const { modal, archive, restore, reopen } = createModal(null);
+
+    restore();
+    archive.resolve(ARCHIVE);
+    await vi.waitFor(() => expect(modal.archiveLoading()).toBe(false));
+
+    reopen();
+    expect(modal.archiveLoading()).toBe(false);
   });
 });

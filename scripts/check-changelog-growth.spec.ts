@@ -4,7 +4,6 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import {
-  ARCHIVE_DIR,
   CHANGELOG_BYTE_BUDGET,
   CHANGELOG_FILE,
   DATE_PATTERN,
@@ -16,6 +15,7 @@ import {
   readArchivePins,
   releasesPerDayFromDates,
 } from './check-changelog-growth.mjs';
+import { WHATS_NEW_ARCHIVE_DIR } from './lib/whats-new-archive.mjs';
 
 /**
  * 869f13gb7. The guard exists because the changelog is the only thing in this
@@ -121,7 +121,7 @@ describe('frozen archive pins', () => {
   function copyArchive(): string {
     const root = mkdtempSync(path.join(tmpdir(), 'whats-new-archive-'));
 
-    cpSync(ARCHIVE_DIR, path.join(root, ARCHIVE_DIR), { recursive: true });
+    cpSync(WHATS_NEW_ARCHIVE_DIR, path.join(root, WHATS_NEW_ARCHIVE_DIR), { recursive: true });
 
     return root;
   }
@@ -134,7 +134,7 @@ describe('frozen archive pins', () => {
   it('fail when one byte of an archive changes', () => {
     const root = copyArchive();
     const [name] = Object.keys(readArchivePins());
-    const file = path.join(root, ARCHIVE_DIR, name);
+    const file = path.join(root, WHATS_NEW_ARCHIVE_DIR, name);
 
     writeFileSync(file, `${readFileSync(file, 'utf8')} `);
 
@@ -151,7 +151,7 @@ describe('frozen archive pins', () => {
   it('fail for an archive with no pin, and for a pin with no archive', () => {
     const root = copyArchive();
 
-    writeFileSync(path.join(root, ARCHIVE_DIR, 'whats-new-archive-99.data.ts'), 'export {};\n');
+    writeFileSync(path.join(root, WHATS_NEW_ARCHIVE_DIR, 'whats-new-archive-99.data.ts'), 'export {};\n');
 
     try {
       const errors = checkArchivePins({

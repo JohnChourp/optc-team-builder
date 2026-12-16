@@ -5,6 +5,8 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
+import { WHATS_NEW_ARCHIVE_DIR, WHATS_NEW_ARCHIVE_FILE_PATTERN } from './lib/whats-new-archive.mjs';
+
 /**
  * The changelog grows forever, and every player pays for it on every release.
  *
@@ -73,8 +75,9 @@ import { fileURLToPath } from 'node:url';
  *     When it fires, its entries below the newest few move into a NEW archive
  *     file (`whats-new-archive-<n+1>.data.ts`, loaded first in
  *     `whats-new-archive.ts`). Never grow an existing archive.
- *   - Every archive file's SHA-256 is pinned in `whats-new-archive.pins.json`. One changed byte, even a typo fix,
- *     gives its chunk a new hash and every player downloads all of it again.
+ *   - Every archive file's SHA-256 is pinned in `whats-new-archive.pins.json`. One
+ *     changed byte, even a typo fix, gives its chunk a new hash and every player
+ *     downloads all of it again.
  *   - The chunk's FILE NAME must not move either. Angular 22.1.8 ships rolldown
  *     1.2.0, whose name deduplication lowercased hash placeholders and appended
  *     a "2" to some chunks depending on the chunk count (fixed in rolldown 1.2.5,
@@ -101,17 +104,13 @@ export const CHANGELOG_FILE = 'src/app/core/data/whats-new.data.ts';
  */
 export const CHANGELOG_BYTE_BUDGET = 100_000;
 
-/** Where the frozen archive files live; see `whats-new-archive.ts`. */
-export const ARCHIVE_DIR = 'src/app/core/data/whats-new-archive';
-const ARCHIVE_FILE_PATTERN = /^whats-new-archive-\d+\.data\.ts$/u;
-
 /**
  * SHA-256 of every frozen archive file. A new archive adds its line in the same
  * commit that creates it; an existing line never changes. It sits beside the
  * archives, not in this script, so that commit touches only What's New files and
  * does not stop the nightly data release (`isNonAppPath`).
  */
-export const ARCHIVE_PINS_FILE = `${ARCHIVE_DIR}/whats-new-archive.pins.json`;
+export const ARCHIVE_PINS_FILE = `${WHATS_NEW_ARCHIVE_DIR}/whats-new-archive.pins.json`;
 
 export function readArchivePins(appRoot = projectRoot) {
   return JSON.parse(readFileSync(path.join(appRoot, ARCHIVE_PINS_FILE), 'utf8'));
@@ -123,24 +122,24 @@ export function readArchivePins(appRoot = projectRoot) {
  */
 export function checkArchivePins({ appRoot = projectRoot, pins = readArchivePins(appRoot) } = {}) {
   const errors = [];
-  const dir = path.join(appRoot, ARCHIVE_DIR);
-  const files = existsSync(dir) ? readdirSync(dir).filter((name) => ARCHIVE_FILE_PATTERN.test(name)) : [];
+  const dir = path.join(appRoot, WHATS_NEW_ARCHIVE_DIR);
+  const files = existsSync(dir) ? readdirSync(dir).filter((name) => WHATS_NEW_ARCHIVE_FILE_PATTERN.test(name)) : [];
 
   for (const name of files) {
     const sha = createHash('sha256').update(readFileSync(path.join(dir, name))).digest('hex');
 
     if (!pins[name]) {
-      errors.push(`${ARCHIVE_DIR}/${name} has no pinned SHA-256. Add it to ${ARCHIVE_PINS_FILE} in the commit that creates it.`);
+      errors.push(`${WHATS_NEW_ARCHIVE_DIR}/${name} has no pinned SHA-256. Add it to ${ARCHIVE_PINS_FILE} in the commit that creates it.`);
     } else if (pins[name] !== sha) {
       errors.push(
-        `${ARCHIVE_DIR}/${name} changed (SHA-256 ${sha}). Archive files are frozen: one changed byte makes every player download it all again. Undo the change.`,
+        `${WHATS_NEW_ARCHIVE_DIR}/${name} changed (SHA-256 ${sha}). Archive files are frozen: one changed byte makes every player download it all again. Undo the change.`,
       );
     }
   }
 
   for (const name of Object.keys(pins)) {
     if (!files.includes(name)) {
-      errors.push(`${ARCHIVE_DIR}/${name} is pinned but missing: its releases are gone from What's new.`);
+      errors.push(`${WHATS_NEW_ARCHIVE_DIR}/${name} is pinned but missing: its releases are gone from What's new.`);
     }
   }
 
@@ -197,7 +196,7 @@ export function checkChangelogGrowth({
     errors.push(
       `${CHANGELOG_FILE} is ${sourceBytes.toLocaleString('en-US')} bytes, over its ${budget.toLocaleString('en-US')}-byte budget. ` +
         `Every player re-downloads this chunk on every release because ngsw-config.json prefetches /*.js. ` +
-        `Do not raise the ceiling: move all but the newest few entries into a new archive file under ${ARCHIVE_DIR}, ` +
+        `Do not raise the ceiling: move all but the newest few entries into a new archive file under ${WHATS_NEW_ARCHIVE_DIR}, ` +
         `load it first in whats-new-archive.ts and pin its SHA-256 in whats-new-archive.pins.json (1amndjnwh9t).`,
     );
   }
@@ -212,7 +211,7 @@ function main() {
   const entries = (source.match(ENTRY_PATTERN) ?? []).length;
   // The rate counts every release, archived ones too: the recent file alone may
   // hold only a few days of them.
-  const archiveDir = path.join(projectRoot, ARCHIVE_DIR);
+  const archiveDir = path.join(projectRoot, WHATS_NEW_ARCHIVE_DIR);
   const pins = readArchivePins();
   const archiveSources = Object.keys(pins)
     .map((name) => path.join(archiveDir, name))

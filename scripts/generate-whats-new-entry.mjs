@@ -24,8 +24,9 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 
+import { WHATS_NEW_ARCHIVE_DIR } from './lib/whats-new-archive.mjs';
+
 export const WHATS_NEW_DATA_PATH = 'src/app/core/data/whats-new.data.ts';
-export const WHATS_NEW_ARCHIVE_PREFIX = 'src/app/core/data/whats-new-archive/';
 /**
  * The roster lives in the seed, not in `optc-preview.json` - that file is a
  * 24-character sample for the landing page, and using it here reported "no new
@@ -323,7 +324,7 @@ export function isNonAppPath(filePath) {
     filePath.endsWith('.md') ||
     filePath.endsWith('.spec.ts') ||
     filePath === WHATS_NEW_DATA_PATH ||
-    filePath.startsWith(WHATS_NEW_ARCHIVE_PREFIX)
+    filePath.startsWith(`${WHATS_NEW_ARCHIVE_DIR}/`)
   );
 }
 

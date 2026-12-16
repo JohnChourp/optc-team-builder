@@ -266,7 +266,8 @@
     "sinceLastOpened": "New since you last opened this - {{count}} version(s)",
     "earlier": "Earlier versions",
     "showOlder": "Show older versions ({{count}})",
-    "loadingOlder": "Loading older versions…"
+    "loadingOlder": "Loading older versions…",
+    "olderMissing": "Only the most recent versions are listed here."
   },
   "offline": {
     "title": "You are offline",

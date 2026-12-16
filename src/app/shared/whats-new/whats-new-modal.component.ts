@@ -1,4 +1,15 @@
-import { Component, EventEmitter, InjectionToken, Input, Output, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  InjectionToken,
+  Input,
+  type OnChanges,
+  Output,
+  type SimpleChanges,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { IonIcon, IonModal } from '@ionic/angular';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonButtons } from '@ionic/angular/ion-buttons';
@@ -10,6 +21,7 @@ import { APP_VERSION } from '../../core/data/app-version.data';
 import { WHATS_NEW_ENTRIES, type WhatsNewEntry } from '../../core/data/whats-new.data';
 import { loadWhatsNewArchive } from '../../core/data/whats-new-archive/whats-new-archive';
 import { AppI18nService } from '../../core/services/app-i18n.service';
+import { buildFailureLines, resolveFailureFamily } from '../../core/services/failure-message.utils';
 import { PreferencesAdapterService } from '../../core/services/preferences-adapter.service';
 import { partitionWhatsNewEntries } from './whats-new-partition.utils';
 import { WhatsNewTextComponent } from './whats-new-text.component';
@@ -277,6 +289,14 @@ export const WHATS_NEW_ARCHIVE_LOADER = new InjectionToken<() => Promise<readonl
             >
               {{ 'whatsNew.loadingOlder' | transloco }}
             </p>
+          } @else if (archiveFailure()) {
+            <p
+              class="whats-new__divider whats-new__divider--quiet"
+              data-test="whats-new-archive-failed"
+              role="status"
+            >
+              {{ archiveFailure() }}
+            </p>
           }
         </ion-content>
       </ng-template>
@@ -284,7 +304,7 @@ export const WHATS_NEW_ARCHIVE_LOADER = new InjectionToken<() => Promise<readonl
   `,
   styleUrl: './whats-new-modal.component.scss',
 })
-export class WhatsNewModalComponent {
+export class WhatsNewModalComponent implements OnChanges {
   @Input() public isOpen = false;
   @Output() public readonly dismiss = new EventEmitter<void>();
 
@@ -303,6 +323,9 @@ export class WhatsNewModalComponent {
   /** True until the archive has loaded or failed; the pop-up says so meanwhile. */
   public readonly archiveLoading = signal(true);
 
+  /** What to tell the reader when the archive did not load; null otherwise. */
+  public readonly archiveFailure = signal<string | null>(null);
+
   /**
    * Whether the "since you last looked" divider can already be placed. The recent
    * entries are enough for a reader who never opened this, or whose last version is
@@ -314,6 +337,7 @@ export class WhatsNewModalComponent {
     return (
       this.lastSeenRestored() &&
       (!this.archiveLoading() ||
+        this.archiveFailure() !== null ||
         !lastSeen ||
         WHATS_NEW_ENTRIES.some((entry) => entry.version === lastSeen))
     );
@@ -334,8 +358,19 @@ export class WhatsNewModalComponent {
     void this.loadArchive();
   }
 
+  /** A failed archive load gets another try each time the pop-up is opened again. */
+  public ngOnChanges(changes: SimpleChanges): void {
+    if (changes['isOpen'] && this.isOpen && this.archiveFailure() !== null && !this.archiveLoading()) {
+      void this.loadArchive();
+    }
+  }
+
   public onDismiss(): void {
-    void this.markSeen();
+    // Closed while only the loading line was showing: nothing was read yet.
+    if (this.historyReady()) {
+      void this.markSeen();
+    }
+
     this.dismiss.emit();
   }
 
@@ -346,15 +381,26 @@ export class WhatsNewModalComponent {
   /*
    * 1amndjnwh9t. The archive is its own frozen chunk, which the service worker has
    * usually prefetched already, so this resolves from its cache. If it fails (an
-   * offline first visit), the recent entries are still shown rather than nothing.
+   * offline first visit), the recent entries are still shown, with a line saying the
+   * older ones are missing. During a retry the failure stays set, so the recent
+   * entries keep showing, while the loading line takes its place on screen.
    */
   private async loadArchive(): Promise<void> {
+    this.archiveLoading.set(true);
+
     try {
       const archive = await this.loadOlderEntries();
 
       this.entries.set([...WHATS_NEW_ENTRIES, ...archive]);
-    } catch {
-      /* Recent entries only: a shorter list is better than an empty pop-up. */
+      this.archiveFailure.set(null);
+    } catch (error) {
+      this.archiveFailure.set(
+        buildFailureLines(
+          resolveFailureFamily(error, 'loadFailed'),
+          (key, params, scope) => this.i18n.translate(key, params, scope),
+          this.i18n.translate('whatsNew.olderMissing'),
+        ).join(' '),
+      );
     } finally {
       this.archiveLoading.set(false);
     }
