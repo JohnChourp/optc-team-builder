@@ -5,7 +5,9 @@ import {
   CHANGELOG_BYTE_BUDGET,
   CHANGELOG_FILE,
   MEASURED,
+  RATE_WINDOW_DAYS,
   checkChangelogGrowth,
+  releasesPerDayFromDates,
 } from './check-changelog-growth.mjs';
 
 /**
@@ -52,6 +54,26 @@ describe('changelog growth budget', () => {
     expect(Math.round(bytesPerEntry)).toBe(3156);
     expect(daysOfRunway).toBeGreaterThan(0);
     expect(daysOfRunway).toBeLessThan(60);
+  });
+
+  /*
+   * 1amndjnu1af. The fixed 4.7/day turned a ~120-day runway into "16 days" once
+   * the release cadence slowed, so the rate is read from the entries' own dates.
+   */
+  it('counts releases a day over the window that ends at the newest date', () => {
+    const dates = ['2026-12-16', '2026-12-14', '2026-11-17', '2026-11-16', '2026-09-22'];
+
+    // 2026-11-17 is the 30th day of the window; 2026-11-16 falls just outside.
+    expect(releasesPerDayFromDates(dates)).toBeCloseTo(3 / RATE_WINDOW_DAYS);
+    expect(releasesPerDayFromDates([])).toBe(0);
+  });
+
+  it('forecasts the runway from the rate it is given', () => {
+    const slow = checkChangelogGrowth({ sourceBytes: 738_246, entries: 224, releasesPerDay: 19 / 30 });
+    const fast = checkChangelogGrowth({ sourceBytes: 738_246, entries: 224, releasesPerDay: 4.7 });
+
+    expect(slow.daysOfRunway).toBe(125);
+    expect(fast.daysOfRunway).toBe(16);
   });
 
   /*
