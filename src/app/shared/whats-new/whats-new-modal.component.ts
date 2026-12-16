@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, computed, inject, signal } from '@angular/core';
+import { Component, EventEmitter, InjectionToken, Input, Output, computed, inject, signal } from '@angular/core';
 import { IonIcon, IonModal } from '@ionic/angular';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonButtons } from '@ionic/angular/ion-buttons';
@@ -8,7 +8,9 @@ import { closeOutline, sparklesOutline } from 'ionicons/icons';
 
 import { APP_VERSION } from '../../core/data/app-version.data';
 import { WHATS_NEW_ENTRIES, type WhatsNewEntry } from '../../core/data/whats-new.data';
+import { loadWhatsNewArchive } from '../../core/data/whats-new-archive/whats-new-archive';
 import { AppI18nService } from '../../core/services/app-i18n.service';
+import { buildFailureLines, resolveFailureFamily } from '../../core/services/failure-message.utils';
 import { PreferencesAdapterService } from '../../core/services/preferences-adapter.service';
 import { partitionWhatsNewEntries } from './whats-new-partition.utils';
 import { WhatsNewTextComponent } from './whats-new-text.component';
@@ -20,6 +22,12 @@ import { WhatsNewTextComponent } from './whats-new-text.component';
  * device rather than their work, so it is deliberately not in the export payload.
  */
 const WHATS_NEW_LAST_SEEN_VERSION_KEY = 'whatsNewLastSeenVersion';
+
+/** Loads the frozen older entries. A token so a spec can hold, fail or finish the load. */
+export const WHATS_NEW_ARCHIVE_LOADER = new InjectionToken<() => Promise<readonly WhatsNewEntry[]>>(
+  'WHATS_NEW_ARCHIVE_LOADER',
+  { providedIn: 'root', factory: () => loadWhatsNewArchive },
+);
 
 /**
  * Every release, newest first, in the words a player understands.
@@ -75,6 +83,7 @@ const WHATS_NEW_LAST_SEEN_VERSION_KEY = 'whatsNewLastSeenVersion';
             </ion-buttons>
           </header>
 
+          @if (historyReady()) {
           @if (unseen().length) {
             <p class="whats-new__divider" data-test="whats-new-unseen-divider">
               {{ 'whatsNew.sinceLastOpened' | transloco: { count: unseen().length } }}
@@ -259,6 +268,25 @@ const WHATS_NEW_LAST_SEEN_VERSION_KEY = 'whatsNewLastSeenVersion';
               </ol>
             }
           }
+          }
+
+          @if (archiveLoading()) {
+            <p
+              class="whats-new__note"
+              data-test="whats-new-archive-loading"
+              role="status"
+            >
+              {{ 'whatsNew.loadingOlder' | transloco }}
+            </p>
+          } @else if (archiveFailure()) {
+            <p
+              class="whats-new__note"
+              data-test="whats-new-archive-failed"
+              role="status"
+            >
+              {{ archiveFailure() }}
+            </p>
+          }
         </ion-content>
       </ng-template>
     </ion-modal>
@@ -273,10 +301,36 @@ export class WhatsNewModalComponent {
   public readonly closeIcon = closeOutline;
 
   private readonly preferences = inject(PreferencesAdapterService);
+  private readonly loadOlderEntries = inject(WHATS_NEW_ARCHIVE_LOADER);
 
-  public readonly entries = computed<readonly WhatsNewEntry[]>(() => WHATS_NEW_ENTRIES);
+  /** The recent entries at once; the frozen archive is appended once it has loaded. */
+  public readonly entries = signal<readonly WhatsNewEntry[]>(WHATS_NEW_ENTRIES);
 
   private readonly lastSeenVersion = signal<string | null>(null);
+  private readonly lastSeenRestored = signal(false);
+
+  /** True until the archive has loaded or failed; the pop-up says so meanwhile. */
+  public readonly archiveLoading = signal(true);
+
+  /** What to tell the reader when the archive did not load; null otherwise. */
+  public readonly archiveFailure = signal<string | null>(null);
+
+  /**
+   * Whether the "since you last looked" divider can already be placed. The recent
+   * entries are enough for a reader who never opened this, or whose last version is
+   * among them; only an older last version has to wait for the archive.
+   */
+  public readonly historyReady = computed(() => {
+    const lastSeen = this.lastSeenVersion();
+
+    return (
+      this.lastSeenRestored() &&
+      (!this.archiveLoading() ||
+        !lastSeen ||
+        WHATS_NEW_ENTRIES.some((entry) => entry.version === lastSeen))
+    );
+  });
+
   public readonly showOlder = signal(false);
 
   private readonly partition = computed(() =>
@@ -289,15 +343,46 @@ export class WhatsNewModalComponent {
 
   public constructor(private readonly i18n: AppI18nService) {
     void this.restoreLastSeenVersion();
+    void this.loadArchive();
   }
 
   public onDismiss(): void {
-    void this.markSeen();
+    // Closed while only the loading line was showing: nothing was read yet.
+    if (this.historyReady()) {
+      void this.markSeen();
+    }
+
     this.dismiss.emit();
   }
 
   public revealOlder(): void {
     this.showOlder.set(true);
+  }
+
+  /*
+   * 1amndjnwh9t. The archive is its own frozen chunk, which the service worker has
+   * usually prefetched already, so this resolves from its cache. If it fails (an
+   * offline first visit), the recent entries are still shown, with a line saying the
+   * older ones are missing and to reload. There is no retry on reopening: Chromium
+   * remembers a failed `import()` and never requests the file again, so only a
+   * reload can work (measured 2026-12-16).
+   */
+  private async loadArchive(): Promise<void> {
+    try {
+      const archive = await this.loadOlderEntries();
+
+      this.entries.set([...WHATS_NEW_ENTRIES, ...archive]);
+    } catch (error) {
+      this.archiveFailure.set(
+        buildFailureLines(
+          resolveFailureFamily(error, 'loadFailed'),
+          (key, params, scope) => this.i18n.translate(key, params, scope),
+          this.i18n.translate('whatsNew.olderMissing'),
+        ).join(' '),
+      );
+    } finally {
+      this.archiveLoading.set(false);
+    }
   }
 
   /*
@@ -317,6 +402,8 @@ export class WhatsNewModalComponent {
        * opened", which shows the normal recent/older split with no divider - the
        * safe direction, because it hides nothing.
        */
+    } finally {
+      this.lastSeenRestored.set(true);
     }
   }
 

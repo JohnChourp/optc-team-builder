@@ -340,6 +340,14 @@ describe('generate-whats-new-entry', () => {
         ['README.md', 'docs/feature-coverage-map.md'],
         ['.github/workflows/release-android.yml'],
         ['src/app/core/data/whats-new.data.ts'],
+        // Older entries moved into a new frozen archive (1amndjnwh9t).
+        [
+          'src/app/core/data/whats-new.data.ts',
+          'src/app/core/data/whats-new-archive/whats-new-archive-2.data.ts',
+          'src/app/core/data/whats-new-archive/whats-new-archive.pins.json',
+          'src/app/core/data/whats-new-archive/whats-new-archive.ts',
+          'docs/dataset-consumers.json',
+        ],
         ['scripts/lib/thing.spec.ts'],
         'empty',
       ]);

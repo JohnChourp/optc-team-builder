@@ -1,8 +1,11 @@
 #!/usr/bin/env node
-import { readFileSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+
+import { WHATS_NEW_ARCHIVE_DIR, WHATS_NEW_ARCHIVE_FILE_PATTERN } from './lib/whats-new-archive.mjs';
 
 /**
  * The changelog grows forever, and every player pays for it on every release.
@@ -59,6 +62,30 @@ import { fileURLToPath } from 'node:url';
  * tags and a shallow clone gets the same answer. The budget and the hard failure
  * are unchanged: only the forecast moved.
  *
+ * THE SPLIT IS DONE (1amndjnwh9t, 2026-12-16). Live, v0.12.2: the chunk was
+ * 704,170 bytes, served gzip at 189,631, and every player downloaded it again on
+ * every release. Now `whats-new.data.ts` keeps only the recent entries, and the
+ * rest live in frozen archive files under `whats-new-archive/`, each behind its
+ * own `import()`. Angular's service worker reuses a file whose hash did not
+ * change (`ngsw-worker.js`, `maybeUpdate` -> `lookupResourceWithHash`), so an
+ * archive is downloaded once. Three things keep that true. This lane checks the
+ * first two; nothing checks the third:
+ *
+ *   - The budget is now for the RECENT file, the only part a release changes.
+ *     When it fires, its entries below the newest few move into a NEW archive
+ *     file (`whats-new-archive-<n+1>.data.ts`, loaded first in
+ *     `whats-new-archive.ts`). Never grow an existing archive.
+ *   - Every archive file's SHA-256 is pinned in `whats-new-archive.pins.json`. One
+ *     changed byte, even a typo fix, gives its chunk a new hash and every player
+ *     downloads all of it again.
+ *   - The chunk's FILE NAME must not move either. Angular 22.1.8 ships rolldown
+ *     1.2.0, whose name deduplication lowercased hash placeholders and appended
+ *     a "2" to some chunks depending on the chunk count (fixed in rolldown 1.2.5,
+ *     rolldown#10590): the same archive was `chunk--KEYBBlp2.js` in one build and
+ *     `chunk--KEYBBlp.js` in the next. `package.json` therefore replaces a
+ *     request for exactly rolldown 1.2.0 with 1.2.9. The override stops matching
+ *     once `@angular/build` asks for another version, and can then be deleted.
+ *
  * Run: npm run whats-new:growth
  */
 
@@ -67,14 +94,57 @@ const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const CHANGELOG_FILE = 'src/app/core/data/whats-new.data.ts';
 
 /**
- * Deliberately a runway rather than a round number.
+ * The recent file's ceiling: what one release costs every player, at most.
  *
- * 1,000,000 bytes is roughly 24 days past the 2026-09-22 measurement at the
- * measured 4.7 releases a day. Short on purpose: 5.3 MB a year is fast enough that
- * a ceiling a year out would be a ceiling nobody ever meets, and the whole point of
- * option 3 was to make the growth visible BEFORE it matters rather than after.
+ * It was 1,000,000 bytes for the whole history until 1amndjnwh9t. Now only the
+ * recent file changes per release, so the budget is for it: 100,000 bytes is
+ * about 30 entries, roughly 26 KB gzip a release at worst, against 190 KB for
+ * the whole history before the split. Small on purpose: every byte here is paid
+ * by every player on every release.
  */
-export const CHANGELOG_BYTE_BUDGET = 1_000_000;
+export const CHANGELOG_BYTE_BUDGET = 100_000;
+
+/**
+ * SHA-256 of every frozen archive file. A new archive adds its line in the same
+ * commit that creates it; an existing line never changes. It sits beside the
+ * archives, not in this script, so that commit touches only What's New files and
+ * does not stop the nightly data release (`isNonAppPath`).
+ */
+export const ARCHIVE_PINS_FILE = `${WHATS_NEW_ARCHIVE_DIR}/whats-new-archive.pins.json`;
+
+export function readArchivePins(appRoot = projectRoot) {
+  return JSON.parse(readFileSync(path.join(appRoot, ARCHIVE_PINS_FILE), 'utf8'));
+}
+
+/**
+ * An archive that changed, or one with no pin, would be downloaded again by every
+ * player; a pin with no file means history was dropped from the pop-up.
+ */
+export function checkArchivePins({ appRoot = projectRoot, pins = readArchivePins(appRoot) } = {}) {
+  const errors = [];
+  const dir = path.join(appRoot, WHATS_NEW_ARCHIVE_DIR);
+  const files = existsSync(dir) ? readdirSync(dir).filter((name) => WHATS_NEW_ARCHIVE_FILE_PATTERN.test(name)) : [];
+
+  for (const name of files) {
+    const sha = createHash('sha256').update(readFileSync(path.join(dir, name))).digest('hex');
+
+    if (!pins[name]) {
+      errors.push(`${WHATS_NEW_ARCHIVE_DIR}/${name} has no pinned SHA-256. Add it to ${ARCHIVE_PINS_FILE} in the commit that creates it.`);
+    } else if (pins[name] !== sha) {
+      errors.push(
+        `${WHATS_NEW_ARCHIVE_DIR}/${name} changed (SHA-256 ${sha}). Archive files are frozen: one changed byte makes every player download it all again. Undo the change.`,
+      );
+    }
+  }
+
+  for (const name of Object.keys(pins)) {
+    if (!files.includes(name)) {
+      errors.push(`${WHATS_NEW_ARCHIVE_DIR}/${name} is pinned but missing: its releases are gone from What's new.`);
+    }
+  }
+
+  return errors;
+}
 
 /** Measured 2026-09-22, v0.6.2. Both halves, because the ratio is the useful part. */
 export const MEASURED = {
@@ -126,7 +196,8 @@ export function checkChangelogGrowth({
     errors.push(
       `${CHANGELOG_FILE} is ${sourceBytes.toLocaleString('en-US')} bytes, over its ${budget.toLocaleString('en-US')}-byte budget. ` +
         `Every player re-downloads this chunk on every release because ngsw-config.json prefetches /*.js. ` +
-        `Do not raise the ceiling: split the entries by era so only the recent ones are compiled in (869f13gb7).`,
+        `Do not raise the ceiling: move all but the newest few entries into a new archive file under ${WHATS_NEW_ARCHIVE_DIR}, ` +
+        `load it first in whats-new-archive.ts and pin its SHA-256 in whats-new-archive.pins.json (1amndjnwh9t).`,
     );
   }
 
@@ -138,13 +209,25 @@ function main() {
   const sourceBytes = statSync(file).size;
   const source = readFileSync(file, 'utf8');
   const entries = (source.match(ENTRY_PATTERN) ?? []).length;
-  const dates = [...source.matchAll(DATE_PATTERN)].map((match) => match[1]);
+  // The rate counts every release, archived ones too: the recent file alone may
+  // hold only a few days of them.
+  const archiveDir = path.join(projectRoot, WHATS_NEW_ARCHIVE_DIR);
+  const pins = readArchivePins();
+  const archiveSources = Object.keys(pins)
+    .map((name) => path.join(archiveDir, name))
+    .filter((file) => existsSync(file))
+    .map((file) => readFileSync(file, 'utf8'));
+  const dates = [source, ...archiveSources].flatMap((text) =>
+    [...text.matchAll(DATE_PATTERN)].map((match) => match[1]),
+  );
   const releasesPerDay = releasesPerDayFromDates(dates);
   const { errors, bytesPerEntry, bytesPerDay, daysOfRunway } = checkChangelogGrowth({
     sourceBytes,
     entries,
     releasesPerDay,
   });
+
+  errors.push(...checkArchivePins({ pins }));
 
   if (errors.length) {
     console.error('changelog growth check failed:\n');
@@ -155,10 +238,10 @@ function main() {
   }
 
   console.log(
-    `[whats-new] ${entries} entries, ${sourceBytes.toLocaleString('en-US')} bytes ` +
+    `[whats-new] recent file: ${entries} entries, ${sourceBytes.toLocaleString('en-US')} bytes ` +
       `(${Math.round(bytesPerEntry).toLocaleString('en-US')}/entry, ~${(bytesPerDay / 1024).toFixed(1)} KB/day at ${releasesPerDay.toFixed(2)} releases/day over the last ${RATE_WINDOW_DAYS} days). ` +
       `Budget ${CHANGELOG_BYTE_BUDGET.toLocaleString('en-US')}; about ${daysOfRunway} day(s) of runway. ` +
-      `Lazy chunk, but service-worker prefetched - every player pays it on every release.`,
+      `${Object.keys(pins).length} frozen archive file(s) unchanged.`,
   );
 }
 

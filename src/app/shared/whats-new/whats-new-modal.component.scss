@@ -133,6 +133,14 @@
   font-weight: 500;
 }
 
+/* The state of the older entries' load, in line with the cards above it. */
+.whats-new__note {
+  margin: 0;
+  padding: 12px 20px 28px;
+  color: var(--app-muted);
+  line-height: 1.6;
+}
+
 /*
  * A native <button>, not an ion-button. Ionic copies aria-* into its shadow button
  * ONCE, at load, so a CHANGING aria-expanded is correct on the host forever after

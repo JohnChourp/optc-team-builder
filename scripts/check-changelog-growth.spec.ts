@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync, statSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 
 import {
   CHANGELOG_BYTE_BUDGET,
@@ -8,9 +10,12 @@ import {
   ENTRY_PATTERN,
   MEASURED,
   RATE_WINDOW_DAYS,
+  checkArchivePins,
   checkChangelogGrowth,
+  readArchivePins,
   releasesPerDayFromDates,
 } from './check-changelog-growth.mjs';
+import { WHATS_NEW_ARCHIVE_DIR } from './lib/whats-new-archive.mjs';
 
 /**
  * 869f13gb7. The guard exists because the changelog is the only thing in this
@@ -32,7 +37,7 @@ describe('changelog growth budget', () => {
     });
 
     expect(errors).toHaveLength(1);
-    expect(errors[0]).toContain('split the entries by era');
+    expect(errors[0]).toContain('new archive file');
   });
 
   it('stays green one byte under', () => {
@@ -52,6 +57,7 @@ describe('changelog growth budget', () => {
     const { bytesPerEntry, daysOfRunway } = checkChangelogGrowth({
       sourceBytes: MEASURED.sourceBytes,
       entries: MEASURED.entries,
+      budget: 1_000_000,
     });
 
     expect(Math.round(bytesPerEntry)).toBe(3156);
@@ -72,8 +78,18 @@ describe('changelog growth budget', () => {
   });
 
   it('forecasts the runway from the rate it is given', () => {
-    const slow = checkChangelogGrowth({ sourceBytes: 738_246, entries: 224, releasesPerDay: 19 / 30 });
-    const fast = checkChangelogGrowth({ sourceBytes: 738_246, entries: 224, releasesPerDay: 4.7 });
+    const slow = checkChangelogGrowth({
+      sourceBytes: 738_246,
+      entries: 224,
+      releasesPerDay: 19 / 30,
+      budget: 1_000_000,
+    });
+    const fast = checkChangelogGrowth({
+      sourceBytes: 738_246,
+      entries: 224,
+      releasesPerDay: 4.7,
+      budget: 1_000_000,
+    });
 
     expect(slow.daysOfRunway).toBe(125);
     expect(fast.daysOfRunway).toBe(16);
@@ -91,8 +107,63 @@ describe('changelog growth budget', () => {
     const entries = (source.match(ENTRY_PATTERN) ?? []).length;
     const dates = [...source.matchAll(DATE_PATTERN)].length;
 
-    expect(bytes).toBeGreaterThan(100_000);
-    expect(entries).toBeGreaterThanOrEqual(MEASURED.entries);
+    expect(bytes).toBeGreaterThan(0);
+    expect(entries).toBeGreaterThan(0);
     expect(dates).toBe(entries);
+  });
+});
+
+/*
+ * 1amndjnwh9t. An archive is downloaded once only while its bytes never change,
+ * so the pins are the guard. Each case runs on a copy of the real archive folder.
+ */
+describe('frozen archive pins', () => {
+  function copyArchive(): string {
+    const root = mkdtempSync(path.join(tmpdir(), 'whats-new-archive-'));
+
+    cpSync(WHATS_NEW_ARCHIVE_DIR, path.join(root, WHATS_NEW_ARCHIVE_DIR), { recursive: true });
+
+    return root;
+  }
+
+  it('match the archive files as committed', () => {
+    expect(Object.keys(readArchivePins()).length).toBeGreaterThan(0);
+    expect(checkArchivePins()).toEqual([]);
+  });
+
+  it('fail when one byte of an archive changes', () => {
+    const root = copyArchive();
+    const [name] = Object.keys(readArchivePins());
+    const file = path.join(root, WHATS_NEW_ARCHIVE_DIR, name);
+
+    writeFileSync(file, `${readFileSync(file, 'utf8')} `);
+
+    try {
+      const errors = checkArchivePins({ appRoot: root });
+
+      expect(errors).toHaveLength(1);
+      expect(errors[0]).toContain('frozen');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('fail for an archive with no pin, and for a pin with no archive', () => {
+    const root = copyArchive();
+
+    writeFileSync(path.join(root, WHATS_NEW_ARCHIVE_DIR, 'whats-new-archive-99.data.ts'), 'export {};\n');
+
+    try {
+      const errors = checkArchivePins({
+        appRoot: root,
+        pins: { ...readArchivePins(), 'whats-new-archive-98.data.ts': '0'.repeat(64) },
+      });
+
+      expect(errors).toHaveLength(2);
+      expect(errors[0]).toContain('no pinned SHA-256');
+      expect(errors[1]).toContain('missing');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
