@@ -41,7 +41,7 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
     summaryEn:
       'On **Auto Team Builder**, the settings next to **Allow any Friend Captain** have a **Full Captain ability coverage** switch again. It starts on, so your builds stay the same. Turn it off and a character counts when a Captain boosts it; for a dual Captain that boosts only ATK, either side is enough. You no longer need **Import preset JSON** for that.',
     summaryEl:
-      'Στο **Auto Team Builder**, οι ρυθμίσεις δίπλα στο **Επίτρεψε οποιονδήποτε Friend Captain** έχουν ξανά διακόπτη **Πλήρης κάλυψη Captain ability**. Ξεκινά ανοιχτός, οπότε οι ομάδες σου χτίζονται όπως πριν. Αν τον κλείσεις, ένας χαρακτήρας μετράει όταν τον ενισχύει ένας Captain· σε dual Captain που ενισχύει μόνο ATK, αρκεί η μία πλευρά. Δεν χρειάζεσαι πια το **Import preset JSON** γι\' αυτό.',
+      'Στο **Auto Team Builder**, οι ρυθμίσεις δίπλα στο **Επίτρεψε οποιονδήποτε Friend Captain** έχουν ξανά διακόπτη **Πλήρης κάλυψη Captain ability**. Ξεκινά ανοιχτός, οπότε οι ομάδες σου χτίζονται όπως πριν. Αν τον κλείσεις, ένας χαρακτήρας μετράει όταν τον ενισχύει ένας Captain· σε dual Captain που ενισχύει μόνο ATK, αρκεί η μία πλευρά. Δεν χρειάζεσαι πια την **Εισαγωγή preset JSON** γι\' αυτό.',
     added: [
       {
         en: 'On **Auto Team Builder**, a **Full Captain ability coverage** switch in the builder settings turns the strict coverage rule on or off.',
