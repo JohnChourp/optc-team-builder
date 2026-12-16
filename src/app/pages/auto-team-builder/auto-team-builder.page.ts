@@ -2544,6 +2544,10 @@ export class AutoTeamBuilderPage implements OnInit, OnDestroy, ViewWillEnter {
       strictModes.push(this.t('hero.strictModes.leaderSuperEffectScope'));
     }
 
+    if (this.fullCaptainAbilityCoverage()) {
+      strictModes.push(this.t('hero.strictModes.captainAbilityCoverage'));
+    }
+
     return strictModes.length > 0
       ? this.t('hero.strictMode.strict', { modes: strictModes.join(' + ') })
       : this.t('hero.strictMode.flexible');

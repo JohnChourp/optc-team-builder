@@ -4152,6 +4152,16 @@ describe('AutoTeamBuilderPage builder interactions', () => {
 
       expect(page.fullCaptainAbilityCoverage()).toBe(true);
     });
+
+    it('names the coverage in the builder label while it is on, and drops it when off', async () => {
+      const { page } = await createPage();
+
+      await page.ngOnInit();
+      expect(page.strictModeLabel()).toContain('Captain Ability tier coverage');
+
+      page.onFullCaptainAbilityCoverageToggle(toggle(false));
+      expect(page.strictModeLabel()).not.toContain('Captain Ability tier coverage');
+    });
   });
 
   describe('869f63h04 obtainable-only filter', () => {
