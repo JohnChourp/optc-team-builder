@@ -50,6 +50,15 @@ import { fileURLToPath } from 'node:url';
  * a mid-deploy window where `ngsw.json` is new while an asset body is old is what
  * breaks a service-worker install - so "just fetch it" is not the answer.
  *
+ * THE RATE IS READ FROM THE DATA, NOT ASSUMED (1amndjnu1af). The runway used to
+ * multiply by the fixed 4.7 releases/day of 2026-09-22. That cadence did not last:
+ * 0 releases in October 2026, 4 in November, so on 2026-12-16 the report said "16
+ * days" while the file was growing ~2.1-2.6 KB/day and the real runway was ~100-120
+ * days. The rate is now the number of entries dated in the last RATE_WINDOW_DAYS
+ * days before the newest entry, read from the changelog itself, so it needs no git
+ * tags and a shallow clone gets the same answer. The budget and the hard failure
+ * are unchanged: only the forecast moved.
+ *
  * Run: npm run whats-new:growth
  */
 
@@ -77,10 +86,40 @@ export const MEASURED = {
   releasesPerDay: 4.7,
 };
 
-export function checkChangelogGrowth({ sourceBytes, entries, budget = CHANGELOG_BYTE_BUDGET }) {
+/** One per entry: the line that opens it. */
+export const ENTRY_PATTERN = /^ {2}\{\n {4}version: '/gmu;
+
+/** One per entry: its release date, as `generate-whats-new-entry.mjs` writes it. */
+export const DATE_PATTERN = /^ {4}date: '(\d{4}-\d{2}-\d{2})'/gmu;
+
+/** How far back the release rate is counted, ending at the newest entry's date. */
+export const RATE_WINDOW_DAYS = 30;
+
+const DAY_MS = 86_400_000;
+
+/**
+ * Releases a day over the RATE_WINDOW_DAYS days that end at the newest date, the
+ * newest day included. Dates are the entries' `YYYY-MM-DD` strings.
+ */
+export function releasesPerDayFromDates(dates, windowDays = RATE_WINDOW_DAYS) {
+  const days = dates.map((date) => Date.parse(`${date}T00:00:00Z`)).filter(Number.isFinite);
+  if (days.length === 0) {
+    return 0;
+  }
+  const newest = Math.max(...days);
+  const recent = days.filter((day) => newest - day < windowDays * DAY_MS).length;
+  return recent / windowDays;
+}
+
+export function checkChangelogGrowth({
+  sourceBytes,
+  entries,
+  budget = CHANGELOG_BYTE_BUDGET,
+  releasesPerDay = MEASURED.releasesPerDay,
+}) {
   const errors = [];
   const bytesPerEntry = entries > 0 ? sourceBytes / entries : 0;
-  const bytesPerDay = bytesPerEntry * MEASURED.releasesPerDay;
+  const bytesPerDay = bytesPerEntry * releasesPerDay;
   const daysOfRunway = bytesPerDay > 0 ? Math.floor((budget - sourceBytes) / bytesPerDay) : Infinity;
 
   if (sourceBytes > budget) {
@@ -97,10 +136,14 @@ export function checkChangelogGrowth({ sourceBytes, entries, budget = CHANGELOG_
 function main() {
   const file = path.join(projectRoot, CHANGELOG_FILE);
   const sourceBytes = statSync(file).size;
-  const entries = (readFileSync(file, 'utf8').match(/^ {2}\{\n {4}version: '/gmu) ?? []).length;
+  const source = readFileSync(file, 'utf8');
+  const entries = (source.match(ENTRY_PATTERN) ?? []).length;
+  const dates = [...source.matchAll(DATE_PATTERN)].map((match) => match[1]);
+  const releasesPerDay = releasesPerDayFromDates(dates);
   const { errors, bytesPerEntry, bytesPerDay, daysOfRunway } = checkChangelogGrowth({
     sourceBytes,
     entries,
+    releasesPerDay,
   });
 
   if (errors.length) {
@@ -113,7 +156,7 @@ function main() {
 
   console.log(
     `[whats-new] ${entries} entries, ${sourceBytes.toLocaleString('en-US')} bytes ` +
-      `(${Math.round(bytesPerEntry).toLocaleString('en-US')}/entry, ~${Math.round(bytesPerDay / 1024)} KB/day at ${MEASURED.releasesPerDay} releases/day). ` +
+      `(${Math.round(bytesPerEntry).toLocaleString('en-US')}/entry, ~${(bytesPerDay / 1024).toFixed(1)} KB/day at ${releasesPerDay.toFixed(2)} releases/day over the last ${RATE_WINDOW_DAYS} days). ` +
       `Budget ${CHANGELOG_BYTE_BUDGET.toLocaleString('en-US')}; about ${daysOfRunway} day(s) of runway. ` +
       `Lazy chunk, but service-worker prefetched - every player pays it on every release.`,
   );
