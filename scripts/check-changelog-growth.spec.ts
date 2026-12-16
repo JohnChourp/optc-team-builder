@@ -4,6 +4,8 @@ import { readFileSync, statSync } from 'node:fs';
 import {
   CHANGELOG_BYTE_BUDGET,
   CHANGELOG_FILE,
+  DATE_PATTERN,
+  ENTRY_PATTERN,
   MEASURED,
   RATE_WINDOW_DAYS,
   checkChangelogGrowth,
@@ -41,11 +43,12 @@ describe('changelog growth budget', () => {
 
   /*
    * The runway is the number the report quotes, so it is asserted rather than
-   * printed and trusted. At the measured 4.7 releases/day and ~3,156 bytes/entry,
-   * today's file has weeks, not months - which is the finding, not a rounding
-   * detail.
+   * printed and trusted. This case pins the arithmetic at the 2026-09-22 snapshot
+   * and its 4.7 releases/day, which gave weeks of runway then. It says nothing
+   * about today: since 1amndjnu1af the script reads the rate from the entries'
+   * dates, and that cadence gave ~125 days on 2026-12-16.
    */
-  it('reports a runway in days from the measured cadence', () => {
+  it('reports a runway in days at the 2026-09-22 cadence', () => {
     const { bytesPerEntry, daysOfRunway } = checkChangelogGrowth({
       sourceBytes: MEASURED.sourceBytes,
       entries: MEASURED.entries,
@@ -79,14 +82,17 @@ describe('changelog growth budget', () => {
   /*
    * A budget whose subject has moved is a lane that cannot discriminate. This is
    * the "prove the sample is non-empty" step: the path resolves, and the entry
-   * pattern the script counts with still matches the real file.
+   * and date patterns the script counts with still match the real file - one date
+   * per entry, or the release rate drops to 0 and the runway reads Infinity.
    */
   it('points at a file that exists and still parses', () => {
     const bytes = statSync(CHANGELOG_FILE).size;
-    const entries = (readFileSync(CHANGELOG_FILE, 'utf8').match(/^ {2}\{\n {4}version: '/gmu) ?? [])
-      .length;
+    const source = readFileSync(CHANGELOG_FILE, 'utf8');
+    const entries = (source.match(ENTRY_PATTERN) ?? []).length;
+    const dates = [...source.matchAll(DATE_PATTERN)].length;
 
     expect(bytes).toBeGreaterThan(100_000);
     expect(entries).toBeGreaterThanOrEqual(MEASURED.entries);
+    expect(dates).toBe(entries);
   });
 });

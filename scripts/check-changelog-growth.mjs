@@ -86,6 +86,12 @@ export const MEASURED = {
   releasesPerDay: 4.7,
 };
 
+/** One per entry: the line that opens it. */
+export const ENTRY_PATTERN = /^ {2}\{\n {4}version: '/gmu;
+
+/** One per entry: its release date, as `generate-whats-new-entry.mjs` writes it. */
+export const DATE_PATTERN = /^ {4}date: '(\d{4}-\d{2}-\d{2})'/gmu;
+
 /** How far back the release rate is counted, ending at the newest entry's date. */
 export const RATE_WINDOW_DAYS = 30;
 
@@ -131,8 +137,8 @@ function main() {
   const file = path.join(projectRoot, CHANGELOG_FILE);
   const sourceBytes = statSync(file).size;
   const source = readFileSync(file, 'utf8');
-  const entries = (source.match(/^ {2}\{\n {4}version: '/gmu) ?? []).length;
-  const dates = [...source.matchAll(/^ {4}date: '(\d{4}-\d{2}-\d{2})'/gmu)].map((match) => match[1]);
+  const entries = (source.match(ENTRY_PATTERN) ?? []).length;
+  const dates = [...source.matchAll(DATE_PATTERN)].map((match) => match[1]);
   const releasesPerDay = releasesPerDayFromDates(dates);
   const { errors, bytesPerEntry, bytesPerDay, daysOfRunway } = checkChangelogGrowth({
     sourceBytes,
