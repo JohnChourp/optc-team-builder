@@ -394,6 +394,21 @@
 
                                       <div class="strict-toggle-row">
                                         <div class="strict-toggle-copy">
+                                          <strong>{{ fullCaptainAbilityCoverageToggleLabel() }}</strong>
+                                          <small>{{ fullCaptainAbilityCoverageSupportLabel() }}</small>
+                                        </div>
+                                        <ion-toggle
+                                          data-testid="full-captain-ability-coverage-toggle"
+                                          [attr.aria-label]="fullCaptainAbilityCoverageToggleLabel()"
+                                          color="warning"
+                                          [checked]="fullCaptainAbilityCoverage()"
+                                          [disabled]="controlsDisabled()"
+                                          (ionChange)="onFullCaptainAbilityCoverageToggle($event)"
+                                        ></ion-toggle>
+                                      </div>
+
+                                      <div class="strict-toggle-row">
+                                        <div class="strict-toggle-copy">
                                           <strong>{{ guidedAutoBuildToggleLabel() }}</strong>
                                           <small>{{ guidedAutoBuildSupportLabel() }}</small>
                                           <a

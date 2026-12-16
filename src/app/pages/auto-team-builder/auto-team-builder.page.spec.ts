@@ -4094,6 +4094,66 @@ describe('AutoTeamBuilderPage builder interactions', () => {
     );
   });
 
+  describe('1amndjnw5nm full Captain ability coverage switch', () => {
+    const toggle = (checked: boolean) =>
+      ({ detail: { checked } }) as CustomEvent<{ checked: boolean }>;
+
+    it('starts on and sends both coverage settings as before', async () => {
+      const { page, autoTeamBuilder } = await createPage();
+
+      await page.ngOnInit();
+      page.selectedClasses.set(['Fighter']);
+      page.selectedTypes.set(['DEX']);
+      expect(page.fullCaptainAbilityCoverage()).toBe(true);
+      await page.buildTeam();
+
+      expect(autoTeamBuilder.buildTeam).toHaveBeenLastCalledWith(
+        ['Fighter'],
+        ['DEX'],
+        expect.objectContaining({
+          requireFullCaptainAbilityCoverage: true,
+          requireBothLeadersFullCaptainAbilityCoverage: true,
+        }),
+        expect.any(Object),
+      );
+    });
+
+    it('switched off, turns off both settings; switched on again, turns both back on', async () => {
+      const { page, autoTeamBuilder } = await createPage();
+
+      await page.ngOnInit();
+      page.selectedClasses.set(['Fighter']);
+      page.selectedTypes.set(['DEX']);
+
+      page.onFullCaptainAbilityCoverageToggle(toggle(false));
+      expect(page.fullCaptainAbilityCoverage()).toBe(false);
+      await page.buildTeam();
+      expect(autoTeamBuilder.buildTeam).toHaveBeenLastCalledWith(
+        ['Fighter'],
+        ['DEX'],
+        expect.objectContaining({
+          requireFullCaptainAbilityCoverage: false,
+          requireBothLeadersFullCaptainAbilityCoverage: false,
+        }),
+        expect.any(Object),
+      );
+
+      page.onFullCaptainAbilityCoverageToggle(toggle(true));
+      expect(page.requireFullCaptainAbilityCoverage()).toBe(true);
+      expect(page.requireBothLeadersFullCaptainAbilityCoverage()).toBe(true);
+    });
+
+    it('shows on when a preset turned on only one of the two settings', async () => {
+      const { page } = await createPage();
+
+      await page.ngOnInit();
+      page.requireFullCaptainAbilityCoverage.set(false);
+      page.requireBothLeadersFullCaptainAbilityCoverage.set(true);
+
+      expect(page.fullCaptainAbilityCoverage()).toBe(true);
+    });
+  });
+
   describe('869f63h04 obtainable-only filter', () => {
     it('is off by default and sends no flag; switched on, it sends the flag', async () => {
       const { page, autoTeamBuilder } = await createPage();

@@ -174,8 +174,10 @@
       }
     },
     "captainAbilityCoverage": {
+      "toggle": "Πλήρης κάλυψη Captain ability",
       "support": {
-        "full": "Κάθε final slot πρέπει να ταιριάζει σε ένα Captain Ability tier του leader και κάθε tier πρέπει να καλύπτεται από τουλάχιστον ένα slot της ομάδας."
+        "full": "Ανοιχτό: κάθε χαρακτήρας πρέπει να ενισχύεται και από τους δύο Captains, και κάθε tier του Captain ability πρέπει να καλύπτεται από τουλάχιστον έναν χαρακτήρα.",
+        "simple": "Κλειστό: ένας χαρακτήρας μετράει όταν τον ενισχύει ένας Captain. Σε dual Captain που ενισχύει μόνο ATK, αρκεί η μία πλευρά."
       }
     },
     "bothLeadersCaptainCoverage": {
