@@ -34,6 +34,31 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    version: '0.12.3',
+    date: '2026-12-17',
+    userVisible: true,
+    headline: {
+      en: "Updates on the website no longer download the whole What's new history again",
+      el: 'Οι ενημερώσεις στην ιστοσελίδα δεν ξανακατεβάζουν όλο το ιστορικό του What\'s new',
+    },
+    summaryEn:
+      "The **What's new** pop-up in the **side menu** still lists every version, but on the website an update no longer downloads all of them again. It brings only the newest notes, about 7 KB instead of 190 KB, starting with the update after this one. On a slow connection the pop-up also tells you when older versions are still loading, instead of staying empty.",
+    summaryEl:
+      "Το αναδυόμενο παράθυρο **What's new** στο **πλαϊνό μενού** δείχνει ακόμα κάθε έκδοση, αλλά στην ιστοσελίδα μια ενημέρωση δεν τις κατεβάζει πια όλες ξανά. Φέρνει μόνο τις πιο νέες σημειώσεις, περίπου 7 KB αντί για 190 KB, από την επόμενη ενημέρωση και μετά. Σε αργή σύνδεση, το παράθυρο σου λέει και πότε φορτώνουν ακόμα οι παλαιότερες εκδόσεις, αντί να μένει άδειο.",
+    added: [],
+    improved: [
+      {
+        en: "The **What's new** pop-up in the **side menu** keeps its older versions on your device, so on the website each update downloads about 180 KB less.",
+        el: "Το αναδυόμενο παράθυρο **What's new** στο **πλαϊνό μενού** κρατά τις παλαιότερες εκδόσεις στη συσκευή σου, οπότε στην ιστοσελίδα κάθε ενημέρωση κατεβάζει περίπου 180 KB λιγότερα.",
+      },
+      {
+        en: "The **What's new** pop-up in the **side menu** tells you when older versions are still loading, and what to try if they could not be loaded.",
+        el: "Το αναδυόμενο παράθυρο **What's new** στο **πλαϊνό μενού** σου λέει πότε φορτώνουν ακόμα οι παλαιότερες εκδόσεις, και τι να δοκιμάσεις αν δεν μπόρεσαν να φορτωθούν.",
+      },
+    ],
+    fixed: [],
+  },
+  {
     version: '0.12.2',
     date: '2026-12-16',
     userVisible: true,
