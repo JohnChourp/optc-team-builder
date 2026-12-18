@@ -169286,14 +169286,14 @@ DROP TABLE IF EXISTS meta;
         '{"exactLocal":false,"thumbnailGlobal":true,"thumbnailJapan":true}',
         '{"availableOnGlobal":true}',
         '{"exactLocal":null,"thumbnailLocal":null,"thumbnailGlobal":"3/000/3062.png","thumbnailJapan":"3/000/3062.png"}',
-        'conis - the girl who defies a god int free spirit shooter skypiea arc',
+        'conis - the girl who defies a god int free spirit shooter skypiea skypiea arc',
         '["Conis"]',
         'pf conis'
       );
 
 
       INSERT INTO character_details (character_id, detail_json)
-      VALUES (3062, '{"characterId":3062,"captainAbility":"Boosts ATK of Free Spirit and Shooter characters by 2x and their RCV by 1.5x.","captainAbilityVariants":[{"key":"captain","label":"Captain Ability","text":"Boosts ATK of Free Spirit and Shooter characters by 2x and their RCV by 1.5x."}],"captainAbilityCoverage":{"entries":[{"key":"captain","label":"Captain Ability","tiers":[{"tier":1,"kind":"baseline","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":[],"classes":["Free Spirit","Shooter"],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["Boosts ATK of Free Spirit and Shooter characters by 2x and their RCV by 1.5x"],"atkBoost":2}]}]},"captainNotes":null,"specialName":"Flame Bazooka","specialText":"Reduces ATK DOWN, Paralysis and Burn duration by 2 turns and changes [STR], [DEX], [QCK], [PSY] and [INT] orbs into [INT] orbs.","specialNotes":null,"superSpecialText":null,"superSpecialCriteriaText":null,"superSpecialNotes":null,"superSpecialCriteria":null,"partyConflictKeys":["conis"],"characterTags":["Skypiea Arc"],"builderAbilities":[{"key":"remove_atk_down","label":"Remove ATK Down","minTurns":2,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"remove_paralysis","label":"Remove Paralysis","minTurns":2,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"remove_burn","label":"Remove Burn","minTurns":2,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"change_slots","label":"Change Slots","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"crewmate_atk_boost_free_spirit","label":"ATK Boost: Free Spirit","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"crewmate_rcv_boost_free_spirit","label":"RCV Boost: Free Spirit","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"crewmate_hp_boost_free_spirit","label":"HP Boost: Free Spirit","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"potential_psy_damage_reduction","label":"PSY Damage Reduction","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_str_damage_reduction","label":"STR Damage Reduction","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_pinch_healing","label":"Pinch Healing","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"}],"sailorAbilities":["Boosts base ATK, HP and RCV of Free Spirit characters by 30"],"sailorNotes":null,"potentialAbilities":[{"Name":"[PSY] Damage Reduction","description":["Reduces damage taken from [PSY] characters by 5%"]},{"Name":"[STR] Damage Reduction","description":["Reduces damage taken from [STR] characters by 5%"]},{"Name":"Pinch Healing","description":["If HP is below 50% at the start of the turn, recovers 1.5x this character''s RCV at the end of the turn for each time you hit a PERFECT with this character"]}],"supportData":[],"swapData":null,"vsSpecial":null,"superType":null,"superTandemData":null,"finalTapData":null,"rushSugoSpecialData":null,"superClass":null,"rumbleData":{"id":3062,"ability":[{"effects":[{"attributes":["Special CT"],"effect":"debuff","level":6,"targeting":{"targets":["[PSY]"]},"condition":{"type":"time","comparator":"first","count":40}},{"attributes":["DEF"],"effect":"buff","level":2,"targeting":{"targets":["[INT]"]},"condition":{"type":"time","comparator":"first","count":40}}]}],"llbability":[{"effects":[{"attributes":["DEF"],"effect":"buff","level":5,"targeting":{"targets":["[INT]","[Skypiea Arc]"]}},{"attributes":["HP","ATK","SPD"],"effect":"buff","level":6,"targeting":{"targets":["[Skypiea Arc]"]}},{"attributes":["Special CT"],"effect":"debuff","level":6,"targeting":{"targets":["[PSY]"]},"condition":{"type":"time","comparator":"first","count":40}}]}],"special":[{"cooldown":28,"effects":[{"attributes":["DEF"],"effect":"debuff","level":2,"duration":24,"targeting":{"targets":["enemies"]}},{"attributes":["SPD","Guard"],"effect":"debuff","level":6,"duration":24,"targeting":{"targets":["enemies"]}},{"attributes":["Special Bind"],"effect":"hinderance","chance":100,"duration":20,"targeting":{"count":2,"targets":["[PSY]"]}},{"attributes":["Action Bind"],"effect":"hinderance","chance":100,"duration":10,"targeting":{"count":1,"targets":["[PSY]"]}}]}],"llbspecial":[{"cooldown":28,"effects":[{"attributes":["DEF"],"effect":"debuff","level":5,"duration":24,"targeting":{"targets":["enemies"]}},{"attributes":["SPD","Guard"],"effect":"debuff","level":6,"duration":24,"targeting":{"targets":["enemies"]}},{"attributes":["Special Bind"],"effect":"hinderance","chance":100,"duration":20,"targeting":{"count":2,"targets":["[PSY]"]}},{"attributes":["Action Bind"],"effect":"hinderance","chance":100,"duration":10,"targeting":{"count":1,"targets":["[PSY]"]}},{"attributes":["Confusion"],"effect":"hinderance","chance":100,"duration":10,"targeting":{"count":2,"targets":["enemies"],"status":["Paralysis"]}}]}],"resilience":[{"attribute":"Special Bind","chance":100,"type":"debuff"}],"llbresilience":[{"attribute":"Special Bind","chance":100,"type":"debuff"},{"attribute":"[PSY]","percentage":35,"type":"damage"}],"pattern":[{"type":"Normal","action":"attack"},{"level":2,"area":"Medium","action":"heal"},{"type":"Power","action":"attack"},{"type":"Full","action":"attack"}],"target":{"criteria":"near"},"stats":{"rumbleType":"DBF","def":208,"spd":162},"cost":20}}');
+      VALUES (3062, '{"characterId":3062,"captainAbility":"Boosts ATK of Free Spirit and Shooter characters by 2x and their RCV by 1.5x.","captainAbilityVariants":[{"key":"captain","label":"Captain Ability","text":"Boosts ATK of Free Spirit and Shooter characters by 2x and their RCV by 1.5x."}],"captainAbilityCoverage":{"entries":[{"key":"captain","label":"Captain Ability","tiers":[{"tier":1,"kind":"baseline","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":[],"classes":["Free Spirit","Shooter"],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["Boosts ATK of Free Spirit and Shooter characters by 2x and their RCV by 1.5x"],"atkBoost":2}]}]},"captainNotes":null,"specialName":"Flame Bazooka","specialText":"Reduces ATK DOWN, Paralysis and Burn duration by 2 turns and changes [STR], [DEX], [QCK], [PSY] and [INT] orbs into [INT] orbs.","specialNotes":null,"superSpecialText":null,"superSpecialCriteriaText":null,"superSpecialNotes":null,"superSpecialCriteria":null,"partyConflictKeys":["conis"],"characterTags":["Skypiea","Skypiea Arc"],"builderAbilities":[{"key":"remove_atk_down","label":"Remove ATK Down","minTurns":2,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"remove_paralysis","label":"Remove Paralysis","minTurns":2,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"remove_burn","label":"Remove Burn","minTurns":2,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"change_slots","label":"Change Slots","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"crewmate_atk_boost_free_spirit","label":"ATK Boost: Free Spirit","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"crewmate_rcv_boost_free_spirit","label":"RCV Boost: Free Spirit","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"crewmate_hp_boost_free_spirit","label":"HP Boost: Free Spirit","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"potential_psy_damage_reduction","label":"PSY Damage Reduction","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_str_damage_reduction","label":"STR Damage Reduction","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_pinch_healing","label":"Pinch Healing","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"}],"sailorAbilities":["Boosts base ATK, HP and RCV of Free Spirit characters by 30"],"sailorNotes":null,"potentialAbilities":[{"Name":"[PSY] Damage Reduction","description":["Reduces damage taken from [PSY] characters by 5%"]},{"Name":"[STR] Damage Reduction","description":["Reduces damage taken from [STR] characters by 5%"]},{"Name":"Pinch Healing","description":["If HP is below 50% at the start of the turn, recovers 1.5x this character''s RCV at the end of the turn for each time you hit a PERFECT with this character"]}],"supportData":[],"swapData":null,"vsSpecial":null,"superType":null,"superTandemData":null,"finalTapData":null,"rushSugoSpecialData":null,"superClass":null,"rumbleData":{"id":3062,"ability":[{"effects":[{"attributes":["Special CT"],"effect":"debuff","level":6,"targeting":{"targets":["[PSY]"]},"condition":{"type":"time","comparator":"first","count":40}},{"attributes":["DEF"],"effect":"buff","level":2,"targeting":{"targets":["[INT]"]},"condition":{"type":"time","comparator":"first","count":40}}]}],"llbability":[{"effects":[{"attributes":["DEF"],"effect":"buff","level":5,"targeting":{"targets":["[INT]","[Skypiea Arc]"]}},{"attributes":["HP","ATK","SPD"],"effect":"buff","level":6,"targeting":{"targets":["[Skypiea Arc]"]}},{"attributes":["Special CT"],"effect":"debuff","level":6,"targeting":{"targets":["[PSY]"]},"condition":{"type":"time","comparator":"first","count":40}}]}],"special":[{"cooldown":28,"effects":[{"attributes":["DEF"],"effect":"debuff","level":2,"duration":24,"targeting":{"targets":["enemies"]}},{"attributes":["SPD","Guard"],"effect":"debuff","level":6,"duration":24,"targeting":{"targets":["enemies"]}},{"attributes":["Special Bind"],"effect":"hinderance","chance":100,"duration":20,"targeting":{"count":2,"targets":["[PSY]"]}},{"attributes":["Action Bind"],"effect":"hinderance","chance":100,"duration":10,"targeting":{"count":1,"targets":["[PSY]"]}}]}],"llbspecial":[{"cooldown":28,"effects":[{"attributes":["DEF"],"effect":"debuff","level":5,"duration":24,"targeting":{"targets":["enemies"]}},{"attributes":["SPD","Guard"],"effect":"debuff","level":6,"duration":24,"targeting":{"targets":["enemies"]}},{"attributes":["Special Bind"],"effect":"hinderance","chance":100,"duration":20,"targeting":{"count":2,"targets":["[PSY]"]}},{"attributes":["Action Bind"],"effect":"hinderance","chance":100,"duration":10,"targeting":{"count":1,"targets":["[PSY]"]}},{"attributes":["Confusion"],"effect":"hinderance","chance":100,"duration":10,"targeting":{"count":2,"targets":["enemies"],"status":["Paralysis"]}}]}],"resilience":[{"attribute":"Special Bind","chance":100,"type":"debuff"}],"llbresilience":[{"attribute":"Special Bind","chance":100,"type":"debuff"},{"attribute":"[PSY]","percentage":35,"type":"damage"}],"pattern":[{"type":"Normal","action":"attack"},{"level":2,"area":"Medium","action":"heal"},{"type":"Power","action":"attack"},{"type":"Full","action":"attack"}],"target":{"criteria":"near"},"stats":{"rumbleType":"DBF","def":208,"spd":162},"cost":20}}');
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
@@ -257329,6 +257329,150 @@ DROP TABLE IF EXISTS meta;
         max_sockets, special_cooldown_max, special_cooldown_min, region_json, region_release_json,
         assets_json, search_text, families_json, search_aliases
       ) VALUES (
+        4695,
+        'Wyper - Inherited Ancestral Will',
+        0,
+        'PSY',
+        'Striker',
+        'Shooter',
+        '["Striker","Shooter"]',
+        6,
+        '6',
+        55,
+        4,
+        2100,
+        900,
+        125,
+        4200,
+        1800,
+        250,
+        0,
+        0,
+        0,
+        0,
+        5,
+        23,
+        18,
+        '{"exactLocal":false,"thumbnailGlobal":false,"thumbnailJapan":false}',
+        '{"availableOnGlobal":false}',
+        '{"exactLocal":null,"thumbnailLocal":null,"thumbnailGlobal":null,"thumbnailJapan":null}',
+        'wyper - inherited ancestral will psy striker shooter shandian warrior skypiea arc',
+        '["Wyper"]',
+        ''
+      );
+
+
+      INSERT INTO character_details (character_id, detail_json)
+      VALUES (4695, '{"characterId":4695,"captainAbility":"Reduces [PSY], Striker, and Shooter characters'' Special charge time by 1 turn at start of quest, boosts their ATK by approximately 6.25x when slots match (6x otherwise), HP by 1.3x, further increases type effect boosts that are launched by crew Specials by +0.25 (stackable with other further raising effects), and heals crew by 1x character''s RCV for every PERFECT at end of turn","captainAbilityVariants":[{"key":"captain","label":"Captain Ability","text":"Reduces [PSY], Striker, and Shooter characters'' Special charge time by 1 turn at start of quest, boosts their ATK by approximately 6.25x when slots match (6x otherwise), HP by 1.3x, further increases type effect boosts that are launched by crew Specials by +0.25 (stackable with other further raising effects), and heals crew by 1x character''s RCV for every PERFECT at end of turn"}],"captainAbilityCoverage":{"entries":[{"key":"captain","label":"Captain Ability","tiers":[]}]},"captainNotes":null,"specialName":"Reject That Topples Giant Jack","specialText":"Cuts crew''s HP by 90%, but deals 300x character''s ATK in non-type damage to one enemy, reduces all enemies'' DEF Up and Percent Damage Reduction duration by 6 turns, and boosts the type effects of normal attacks for [PSY] and Striker characters by 3x for 3 turns [If 6 Striker characters are on the crew] Further increases crew''s type effect boosts by 1.2x (effect applies to type effect boost from this Special; up to a maximum 6x), and applies \"Territory: Striker class\" to the field for 1 turn","specialNotes":null,"superSpecialText":null,"superSpecialCriteriaText":null,"superSpecialNotes":null,"superSpecialCriteria":null,"partyConflictKeys":["wyper"],"characterTags":["Shandian Warrior","Skypiea Arc"],"builderAbilities":[{"key":"remove_enemy_increased_defense","label":"Remove Increased Defense","minTurns":6,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"remove_damage_reduction","label":"Remove Damage Reduction","minTurns":6,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"special_damage","label":"Damage","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"boost_type_effects","label":"Boost Type Effects (Color Affinity)","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"effect_boost","label":"Effect Boost","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"territory","label":"Territory","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"tap_timing_requirement","label":"Tap-Timing Requirement (PERFECT)","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"captainAbility","coverageMode":"explicit"},{"key":"crewmate_make_slots_favorable","label":"Make Slots Favorable","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"potential_int_damage_reduction","label":"INT Damage Reduction","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_pinch_healing","label":"Pinch Healing","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_barrier_pierce","label":"Barrier Pierce","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"support_damage_reduction_permanent","label":"Damage Reduction: Permanent","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"supportData","coverageMode":"explicit"}],"sailorAbilities":["Boosts [PSY] characters'' base stats by 70, and makes crew''s [PSY] slots have matching slot effects. Boosts character''s base ATK by 300 when remaining HP is 30% or below"],"sailorNotes":null,"potentialAbilities":[{"Name":"[INT] Damage Reduction","description":["Reduces damage taken from [INT] characters by 7%"]},{"Name":"Pinch Healing","description":["If HP is below 50% at the start of the turn, recovers 1.5x this character''s RCV at the end of the turn for each time you hit a PERFECT with this character"]},{"Name":"Barrier Penetration","description":["This character''s normal attack will ignore barriers"]}],"supportData":[{"supportedCharactersText":"[PSY] characters","levelDescriptions":["Reduces damage taken from [INT] characters by 5% and adds 10% of character''s base RCV to supported character''s base RCV"]}],"swapData":null,"vsSpecial":null,"superType":null,"superTandemData":null,"finalTapData":null,"rushSugoSpecialData":null,"superClass":null,"rumbleData":null}');
+
+
+        INSERT INTO character_acquisition (character_id, sources_json)
+        VALUES (4695, '{"flags":["rr","lrr","pflrr"],"shops":[],"banners":[]}');
+
+
+      INSERT INTO characters (
+        id, name, is_incomplete, type, primary_class, secondary_class, classes_json, stars, stars_label, cost, combo,
+        min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv, growth,
+        captain_hp_boost, captain_atk_boost, captain_average_boost,
+        max_sockets, special_cooldown_max, special_cooldown_min, region_json, region_release_json,
+        assets_json, search_text, families_json, search_aliases
+      ) VALUES (
+        4696,
+        'Ganfor - Fury Towards the False Kami',
+        0,
+        'PSY',
+        'Slasher',
+        'Striker',
+        '["Slasher","Striker"]',
+        5,
+        '5',
+        30,
+        4,
+        1800,
+        840,
+        120,
+        3600,
+        1680,
+        240,
+        0,
+        0,
+        0,
+        0,
+        4,
+        16,
+        16,
+        '{"exactLocal":false,"thumbnailGlobal":false,"thumbnailJapan":false}',
+        '{"availableOnGlobal":false}',
+        '{"exactLocal":null,"thumbnailLocal":null,"thumbnailGlobal":null,"thumbnailJapan":null}',
+        'ganfor - fury towards the false kami psy slasher striker skypiea skypiea arc',
+        '["Ganfor","Gan Fall"]',
+        ''
+      );
+
+
+      INSERT INTO character_details (character_id, detail_json)
+      VALUES (4696, '{"characterId":4696,"captainAbility":null,"captainAbilityVariants":[],"captainAbilityCoverage":{"entries":[]},"captainNotes":null,"specialName":"Spear Aimed at the Lord of Evil","specialText":"Heals crew by 4,000 HP and reduces crew''s Special Bind duration by 3 turns","specialNotes":null,"superSpecialText":null,"superSpecialCriteriaText":null,"superSpecialNotes":null,"superSpecialCriteria":null,"partyConflictKeys":["ganfor"],"characterTags":["Skypiea","Skypiea Arc"],"builderAbilities":[{"key":"remove_special_bind","label":"Remove Special Bind","minTurns":3,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"heal_hp","label":"Heal HP","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"crewmate_atk_boost_psy","label":"ATK Boost: PSY","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"potential_int_damage_reduction","label":"INT Damage Reduction","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_psy_damage_reduction","label":"PSY Damage Reduction","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"}],"sailorAbilities":["Boosts [PSY] characters'' base ATK by 100"],"sailorNotes":null,"potentialAbilities":[{"Name":"[INT] Damage Reduction","description":["Reduces damage taken from [INT] characters by 5%"]},{"Name":"[PSY] Damage Reduction","description":["Reduces damage taken from [PSY] characters by 5%"]}],"supportData":[],"swapData":null,"vsSpecial":null,"superType":null,"superTandemData":null,"finalTapData":null,"rushSugoSpecialData":null,"superClass":null,"rumbleData":null}');
+
+
+        INSERT INTO character_acquisition (character_id, sources_json)
+        VALUES (4696, '{"flags":["rr","lrr","pflrr"],"shops":[],"banners":[]}');
+
+
+      INSERT INTO characters (
+        id, name, is_incomplete, type, primary_class, secondary_class, classes_json, stars, stars_label, cost, combo,
+        min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv, growth,
+        captain_hp_boost, captain_atk_boost, captain_average_boost,
+        max_sockets, special_cooldown_max, special_cooldown_min, region_json, region_release_json,
+        assets_json, search_text, families_json, search_aliases
+      ) VALUES (
+        4697,
+        'Gedatsu - Impeding Swamp Challenge',
+        0,
+        'PSY',
+        'Fighter',
+        'Striker',
+        '["Fighter","Striker"]',
+        5,
+        '5',
+        30,
+        4,
+        1860,
+        720,
+        150,
+        3720,
+        1440,
+        300,
+        0,
+        0,
+        0,
+        0,
+        4,
+        16,
+        16,
+        '{"exactLocal":false,"thumbnailGlobal":false,"thumbnailJapan":false}',
+        '{"availableOnGlobal":false}',
+        '{"exactLocal":null,"thumbnailLocal":null,"thumbnailGlobal":null,"thumbnailJapan":null}',
+        'gedatsu - impeding swamp challenge psy fighter striker kami''s army skypiea arc',
+        '["Gedatsu"]',
+        ''
+      );
+
+
+      INSERT INTO character_details (character_id, detail_json)
+      VALUES (4697, '{"characterId":4697,"captainAbility":null,"captainAbilityVariants":[],"captainAbilityCoverage":{"entries":[]},"captainNotes":null,"specialName":"Raccoon-Capturing Swamp Cloud Burger","specialText":"Reduces crew''s Bind duration by 3 turns and boosts Fighter and Striker characters'' slot effects by 1.5x for 1 turn","specialNotes":null,"superSpecialText":null,"superSpecialCriteriaText":null,"superSpecialNotes":null,"superSpecialCriteria":null,"partyConflictKeys":["gedatsu"],"characterTags":["Kami''s Army","Skypiea Arc"],"builderAbilities":[{"key":"remove_bind","label":"Remove Bind","minTurns":3,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"boost_slot_effects","label":"Boost Slot Effects","minTurns":1,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"crewmate_hp_boost_fighter","label":"HP Boost: Fighter","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"crewmate_hp_boost_striker","label":"HP Boost: Striker","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"potential_int_damage_reduction","label":"INT Damage Reduction","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_psy_damage_reduction","label":"PSY Damage Reduction","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"}],"sailorAbilities":["Boosts Fighter and Striker characters'' base HP by 100"],"sailorNotes":null,"potentialAbilities":[{"Name":"[INT] Damage Reduction","description":["Reduces damage taken from [INT] characters by 5%"]},{"Name":"[PSY] Damage Reduction","description":["Reduces damage taken from [PSY] characters by 5%"]}],"supportData":[],"swapData":null,"vsSpecial":null,"superType":null,"superTandemData":null,"finalTapData":null,"rushSugoSpecialData":null,"superClass":null,"rumbleData":null}');
+
+
+        INSERT INTO character_acquisition (character_id, sources_json)
+        VALUES (4697, '{"flags":["rr","lrr","pflrr"],"shops":[],"banners":[]}');
+
+
+      INSERT INTO characters (
+        id, name, is_incomplete, type, primary_class, secondary_class, classes_json, stars, stars_label, cost, combo,
+        min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv, growth,
+        captain_hp_boost, captain_atk_boost, captain_average_boost,
+        max_sockets, special_cooldown_max, special_cooldown_min, region_json, region_release_json,
+        assets_json, search_text, families_json, search_aliases
+      ) VALUES (
         5013,
         'Monkey D. Luffy - Kung Fu Training',
         0,
@@ -258533,4 +258677,4 @@ DROP TABLE IF EXISTS meta;
 
 
     INSERT INTO meta (key, value)
-    VALUES ('manifest', '{"schemaVersion":2,"generatedAt":"2026-12-14T12:56:00.370Z","sourceVersion":"36","sourceRepository":"2Shankz/optc-db.github.io","sourceCommit":"792480298ce9e7b87bdd7ae0e9114340f5327873","characterCount":4669,"detailCount":4571,"shipCount":66,"rumbleCount":4651,"availableTypes":["DEX","INT","PSY","QCK","STR"],"availableClasses":["Booster","Cerebral","Driven","Evolver","Fighter","Free Spirit","Powerhouse","Shooter","Slasher","Striker"],"packs":[{"key":"thumbnailsGlo","id":"thumbnails-glo","label":"Global thumbnails","localBasePath":"assets/offline-packs/thumbnails-glo","fileCount":5457,"totalBytes":55580107,"installed":true,"checksum":"df94f79786955eedd082930b70946c4aa0d71e27"},{"key":"thumbnailsJapan","id":"thumbnails-jap","label":"Japan thumbnails","localBasePath":"assets/offline-packs/thumbnails-jap","fileCount":5649,"totalBytes":114825027,"installed":true,"checksum":"dd8283e86a3614e7105a6c59d6d153c189ecab65"},{"key":"shipThumbnails","id":"ship-thumbnails","label":"Ship thumbnails","localBasePath":"assets/offline-packs/ship-thumbnails","fileCount":63,"totalBytes":502890,"installed":true,"checksum":"5f01f0889be3aa7a901634609253bf50146595b1"}]}');
+    VALUES ('manifest', '{"schemaVersion":2,"generatedAt":"2026-12-18T14:24:16.552Z","sourceVersion":"36","sourceRepository":"2Shankz/optc-db.github.io","sourceCommit":"7073a42722d554e75df65862ec74294bb87c6b57","characterCount":4672,"detailCount":4574,"shipCount":66,"rumbleCount":4651,"availableTypes":["DEX","INT","PSY","QCK","STR"],"availableClasses":["Booster","Cerebral","Driven","Evolver","Fighter","Free Spirit","Powerhouse","Shooter","Slasher","Striker"],"packs":[{"key":"thumbnailsGlo","id":"thumbnails-glo","label":"Global thumbnails","localBasePath":"assets/offline-packs/thumbnails-glo","fileCount":5457,"totalBytes":55580107,"installed":true,"checksum":"df94f79786955eedd082930b70946c4aa0d71e27"},{"key":"thumbnailsJapan","id":"thumbnails-jap","label":"Japan thumbnails","localBasePath":"assets/offline-packs/thumbnails-jap","fileCount":5649,"totalBytes":114825027,"installed":true,"checksum":"dd8283e86a3614e7105a6c59d6d153c189ecab65"},{"key":"shipThumbnails","id":"ship-thumbnails","label":"Ship thumbnails","localBasePath":"assets/offline-packs/ship-thumbnails","fileCount":63,"totalBytes":502890,"installed":true,"checksum":"5f01f0889be3aa7a901634609253bf50146595b1"}]}');

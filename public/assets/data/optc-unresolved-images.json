@@ -1,6 +1,88 @@
 {
-  "generatedAt": "2026-12-14T12:56:00.370Z",
+  "generatedAt": "2026-12-18T14:24:16.552Z",
   "sourceVersion": "36",
-  "total": 0,
-  "items": []
+  "total": 3,
+  "items": [
+    {
+      "id": 4695,
+      "name": "Wyper - Inherited Ancestral Will",
+      "stars": 6,
+      "starsLabel": "6",
+      "type": "PSY",
+      "classes": [
+        "Striker",
+        "Shooter"
+      ],
+      "primaryClass": "Striker",
+      "secondaryClass": "Shooter",
+      "regionArtwork": {
+        "exactLocal": false,
+        "thumbnailGlobal": false,
+        "thumbnailJapan": false
+      },
+      "regionRelease": {
+        "availableOnGlobal": false
+      },
+      "assets": {
+        "exactLocal": null,
+        "thumbnailLocal": null,
+        "thumbnailGlobal": null,
+        "thumbnailJapan": null
+      }
+    },
+    {
+      "id": 4697,
+      "name": "Gedatsu - Impeding Swamp Challenge",
+      "stars": 5,
+      "starsLabel": "5",
+      "type": "PSY",
+      "classes": [
+        "Fighter",
+        "Striker"
+      ],
+      "primaryClass": "Fighter",
+      "secondaryClass": "Striker",
+      "regionArtwork": {
+        "exactLocal": false,
+        "thumbnailGlobal": false,
+        "thumbnailJapan": false
+      },
+      "regionRelease": {
+        "availableOnGlobal": false
+      },
+      "assets": {
+        "exactLocal": null,
+        "thumbnailLocal": null,
+        "thumbnailGlobal": null,
+        "thumbnailJapan": null
+      }
+    },
+    {
+      "id": 4696,
+      "name": "Ganfor - Fury Towards the False Kami",
+      "stars": 5,
+      "starsLabel": "5",
+      "type": "PSY",
+      "classes": [
+        "Slasher",
+        "Striker"
+      ],
+      "primaryClass": "Slasher",
+      "secondaryClass": "Striker",
+      "regionArtwork": {
+        "exactLocal": false,
+        "thumbnailGlobal": false,
+        "thumbnailJapan": false
+      },
+      "regionRelease": {
+        "availableOnGlobal": false
+      },
+      "assets": {
+        "exactLocal": null,
+        "thumbnailLocal": null,
+        "thumbnailGlobal": null,
+        "thumbnailJapan": null
+      }
+    }
+  ]
 }

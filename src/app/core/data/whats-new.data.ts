@@ -34,6 +34,33 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    version: '0.12.4',
+    date: '2026-12-18',
+    userVisible: true,
+    headline: {
+      en: '3 new characters join the roster',
+      el: '3 νέοι χαρακτήρες μπαίνουν στη λίστα',
+    },
+    summaryEn: 'The nightly check of the game\'s data brought in 3 new characters: Wyper - Inherited Ancestral Will, Ganfor - Fury Towards the False Kami and Gedatsu - Impeding Swamp Challenge. They are already everywhere the app lists characters - search, Characters, Captain Coverage, both team builders and the ability filters - with their Captain Ability, special and potentials read and sorted like every other card. Nothing else in the app changed in this release.',
+    summaryEl: 'Ο νυχτερινός έλεγχος των δεδομένων του παιχνιδιού έφερε 3 νέους χαρακτήρες: Wyper - Inherited Ancestral Will, Ganfor - Fury Towards the False Kami και Gedatsu - Impeding Swamp Challenge. Βρίσκονται ήδη παντού όπου η εφαρμογή δείχνει χαρακτήρες - στην αναζήτηση, στα Characters, στο Captain Coverage, και στους δύο team builders και στα φίλτρα ικανοτήτων - με το Captain Ability, το special και τα potentials τους διαβασμένα και ταξινομημένα όπως κάθε άλλης κάρτας. Τίποτε άλλο δεν άλλαξε σε αυτή την έκδοση.',
+    added: [
+      {
+        en: 'Wyper - Inherited Ancestral Will (6-star PSY Striker/Shooter), with its Captain Ability, special, sailor ability and potentials read in - so it turns up in the **ability filters** and on **Captain Coverage** the same way every other character does.',
+        el: 'Wyper - Inherited Ancestral Will (6 αστέρων PSY Striker/Shooter), με το Captain Ability, το special, το sailor ability και τα potentials του διαβασμένα - οπότε εμφανίζεται στα **φίλτρα ικανοτήτων** και στο **Captain Coverage** όπως κάθε άλλος χαρακτήρας.',
+      },
+      {
+        en: 'Ganfor - Fury Towards the False Kami (5-star PSY Slasher/Striker), with its Captain Ability, special, sailor ability and potentials read in - so it turns up in the **ability filters** and on **Captain Coverage** the same way every other character does.',
+        el: 'Ganfor - Fury Towards the False Kami (5 αστέρων PSY Slasher/Striker), με το Captain Ability, το special, το sailor ability και τα potentials του διαβασμένα - οπότε εμφανίζεται στα **φίλτρα ικανοτήτων** και στο **Captain Coverage** όπως κάθε άλλος χαρακτήρας.',
+      },
+      {
+        en: 'Gedatsu - Impeding Swamp Challenge (5-star PSY Fighter/Striker), with its Captain Ability, special, sailor ability and potentials read in - so it turns up in the **ability filters** and on **Captain Coverage** the same way every other character does.',
+        el: 'Gedatsu - Impeding Swamp Challenge (5 αστέρων PSY Fighter/Striker), με το Captain Ability, το special, το sailor ability και τα potentials του διαβασμένα - οπότε εμφανίζεται στα **φίλτρα ικανοτήτων** και στο **Captain Coverage** όπως κάθε άλλος χαρακτήρας.',
+      },
+    ],
+    improved: [],
+    fixed: [],
+  },
+  {
     version: '0.12.3',
     date: '2026-12-17',
     userVisible: true,
