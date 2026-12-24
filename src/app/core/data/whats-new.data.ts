@@ -52,8 +52,8 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
         el: 'Στη σύγκριση ομάδων του **Auto Team Builder**, το **Captain tiers** λέγεται πλέον **Tiers των leaders**. Μετρά όσα καλύπτει ο Captain και όσα καλύπτει ο Friend Captain, χωρίς τα tiers του Boosted Ability.',
       },
       {
-        en: 'The **Android app** now installs on Android 8 or newer. On Android 7, keep the version you have or use the website.',
-        el: 'Το **Android app** εγκαθίσταται πλέον σε Android 8 ή νεότερο. Σε Android 7, κράτα την έκδοση που έχεις ή χρησιμοποίησε το site.',
+        en: 'The **Android app** now installs on Android 8 or newer. On Android 7, keep the version you have, skip any update the app offers, or use the website.',
+        el: 'Το **Android app** εγκαθίσταται πλέον σε Android 8 ή νεότερο. Σε Android 7, κράτα την έκδοση που έχεις και αγνόησε τις ενημερώσεις που προτείνει το app, ή χρησιμοποίησε το site.',
       },
     ],
     fixed: [
