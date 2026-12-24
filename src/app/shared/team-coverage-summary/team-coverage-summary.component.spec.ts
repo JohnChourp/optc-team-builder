@@ -192,6 +192,11 @@ describe('TeamCoverageSummaryComponent', () => {
     }
   });
 
+  it('colours a tier by its own answer, covered or not', () => {
+    expect(template).toContain('[class.team-coverage-summary__tier--covered]="tier.covered"');
+    expect(template).toContain('[class.team-coverage-summary__tier--none]="!tier.covered"');
+  });
+
   it('has copy in both languages for every key its template builds, every tier kind included', () => {
     const kinds = ['baseline', 'unconditional-top', 'conditional', 'baseline-and-conditional'] as const;
     // A kind added to the model and not here fails to compile, and ng test type-checks this file.
