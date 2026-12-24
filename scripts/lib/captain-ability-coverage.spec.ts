@@ -1197,6 +1197,30 @@ describe('extractCoverageTiers', () => {
         hpBoost: 1.3,
       },
       {
+        name: 'HP written before the ATK of the first tier',
+        text: 'Boosts HP of [STR] characters by 1.2x and their ATK by 3x. If HP is below 50% at the start of the turn, boosts ATK of [STR] characters by 4x instead.',
+        hpClause: 'boosts HP of [STR] characters by 1.2x',
+        hpBoost: 1.2,
+      },
+      {
+        name: 'one multiplier for ATK and HP',
+        text: 'Boosts ATK and HP of [STR] characters by 1.5x. If HP is below 50% at the start of the turn, boosts ATK of [STR] characters by 4x instead.',
+        hpClause: 'boosts HP of [STR] characters by 1.5x',
+        hpBoost: 1.5,
+      },
+      {
+        name: 'HP written after “characters’ ATK”',
+        text: "Boosts [STR] characters' ATK by 2x and their HP by 1.2x. If HP is below 50% at the start of the turn, boosts ATK of [STR] characters by 4x instead.",
+        hpClause: 'boosts HP of [STR] characters by 1.2x',
+        hpBoost: 1.2,
+      },
+      {
+        name: 'HP for "all other characters", as the tier',
+        text: 'Boosts ATK of all other characters by 3x, by 4x instead if they have a beneficial orb, boosts HP of all other characters by 1.2x.',
+        hpClause: 'boosts HP of all other characters by 1.2x',
+        hpBoost: 1.2,
+      },
+      {
         name: "an HP boost that mentions a character's ATK later (#3983)",
         text: "Boosts ATK of [STR] and Powerhouse characters by 5.5x, by 6x instead if they have a beneficial orb, boosts HP of [STR] and Powerhouse characters by 1.5x, deals 500x character's ATK in [STR] damage to all enemies at the end of each turn.",
         hpClause:
@@ -1237,6 +1261,36 @@ describe('extractCoverageTiers', () => {
       });
     });
 
+    it('reads the HP after an ATK boost with no comma between them (#3247)', () => {
+      const tiers = extractCoverageTiers(
+        'Boosts ATK of [STR] characters by 3.25x, boosts ATK of [DEX] and [QCK] characters by 2.75x boosts HP of [STR], [DEX] and [QCK] characters by 1.2x.',
+      );
+
+      expect(tiers.map((tier) => [tier.atkBoost, tier.hpBoost])).toEqual([
+        [3.25, 1.2],
+        [2.75, 1.2],
+      ]);
+    });
+
+    it('keeps the HP a tier states itself', () => {
+      const tiers = extractCoverageTiers(
+        'Boosts ATK of [STR] characters by 3x and their HP by 1.2x. If HP is below 50% at the start of the turn, boosts ATK of [STR] characters by 4x and their HP by 1.5x instead.',
+      );
+
+      expect(tiers[1]).toMatchObject({ kind: 'conditional', atkBoost: 4, hpBoost: 1.5 });
+      expect(tiers[1]?.clauses.join(' ')).not.toContain('1.2x');
+    });
+
+    it('gives nothing to a tier without an ATK multiplier', () => {
+      const tiers = extractCoverageTiers(
+        'Boosts ATK of [STR] characters by 3x, boosts HP of all characters by 1.2x. If your crew has 6 [DEX] characters, boosts base ATK of [DEX] characters by 500.',
+      );
+
+      expect(tiers).toHaveLength(2);
+      expect(tiers[1]?.atkBoost).toBeUndefined();
+      expect(tiers[1]?.hpBoost).toBeUndefined();
+    });
+
     it.each([
       {
         name: 'the HP is for other characters (#2447)',
@@ -1254,6 +1308,56 @@ describe('extractCoverageTiers', () => {
         atkBoost: 4,
       },
       {
+        name: 'the HP has a rarity limit the tier does not',
+        text: 'Boosts ATK of [STR] characters by 3x, by 4x instead if they have a beneficial orb, boosts HP of [STR] Rarity 5 or less characters by 1.2x.',
+        atkBoost: 4,
+      },
+      {
+        name: 'the HP is for "all [STR] characters" and the tier is not',
+        text: 'Boosts HP of all [STR] characters by 1.2x, boosts ATK of [DEX] characters by 2x. If HP is below 50% at the start of the turn, boosts ATK of [DEX] characters by 4x instead.',
+        atkBoost: 4,
+      },
+      {
+        name: 'the HP leaves some characters out',
+        text: 'Boosts HP of all characters except [DEX] characters by 1.2x, boosts ATK of [DEX] characters by 2x. If HP is below 50% at the start of the turn, boosts ATK of [DEX] characters by 4x instead.',
+        atkBoost: 4,
+      },
+      {
+        name: 'the HP is for "all other characters" and the tier is not',
+        text: 'Boosts ATK of [PSY] characters by 3x, by 4x instead if they have a beneficial orb, boosts ATK of all other characters by 2x, boosts HP of all other characters by 1.2x.',
+        atkBoost: 4,
+      },
+      {
+        name: 'the HP is for the Dominant Type and the tier is not',
+        text: 'Boosts ATK of [STR] characters by 3x, by 4x instead if they have a beneficial orb, boosts HP of the Dominant Type characters by 1.2x.',
+        atkBoost: 4,
+      },
+      {
+        name: 'the tier boosts all characters too, not only those the HP is for',
+        text: 'Boosts ATK of [STR] characters by 2x, boosts HP of [STR] characters by 1.2x. If HP is below 50% at the start of the turn, boosts ATK of [STR] characters by 4x and boosts ATK of all characters by 1.5x.',
+        atkBoost: 4,
+      },
+      {
+        name: 'the tier boosts the Dominant Type too, not only those the HP is for',
+        text: 'Boosts ATK of [STR] characters by 2x, boosts HP of [STR] characters by 1.2x. If HP is below 50% at the start of the turn, boosts ATK of [STR] characters by 4x and boosts ATK of the Dominant Type characters by 1.5x.',
+        atkBoost: 4,
+      },
+      {
+        name: 'the tier boosts "all other characters" too (#4057)',
+        text: 'Boosts ATK of [STR] characters by 2x, boosts HP of [STR] characters by 1.2x. If HP is below 50% at the start of the turn, boosts ATK of [STR] characters by 4x and boosts ATK of all other characters by 1.5x.',
+        atkBoost: 4,
+      },
+      {
+        name: 'the tier boosts "all other characters" too, and the HP is only for them',
+        text: 'Boosts ATK of [STR] characters by 3x, boosts ATK of all other characters by 2x, boosts HP of all other characters by 1.2x. If HP is below 50% at the start of the turn, boosts ATK of [STR] characters by 4x and boosts ATK of all other characters by 2.5x.',
+        atkBoost: 4,
+      },
+      {
+        name: 'the HP follows two ATK multipliers and cannot be told apart',
+        text: 'Boosts ATK of [STR] characters by 2x or by 3x and their HP by 1.2x. If HP is below 50% at the start of the turn, boosts ATK of [STR] characters by 4x instead.',
+        atkBoost: 4,
+      },
+      {
         name: 'the tier is for "all other characters" and the HP is not (#4365)',
         text: 'Boosts ATK of [PSY] characters by 6x, boosts ATK of all other characters by 4.5x, by 4.95x instead if they have the applicable tag, boosts HP of [PSY] characters by 1.35x.',
         atkBoost: 4.95,
@@ -1262,6 +1366,11 @@ describe('extractCoverageTiers', () => {
         name: 'the HP has a condition of its own (#1793)',
         text: 'If there is a [STR], [DEX] and [QCK] character in your crew, boosts ATK of [STR] characters by 2.75x and their HP by 1.3x. If there are no [PSY] or [INT] characters on your crew, boosts ATK of [STR] characters by 3.7125x instead.',
         atkBoost: 3.7125,
+      },
+      {
+        name: 'another state has only a boost with a condition',
+        text: 'Standard Captain: Boosts ATK of [STR] characters by 3x, boosts HP of [STR] characters by 1.2x. Powered Up Captain: If HP is below 50% at the start of the turn, boosts ATK of [STR] characters by 5x.',
+        atkBoost: 5,
       },
       {
         name: 'the text has other states, and the HP is the first state’s',

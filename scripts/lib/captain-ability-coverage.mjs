@@ -65,9 +65,12 @@ const START_OF_FIGHT_EFFECT_PATTERN =
 const BRACKETED_LABEL_PATTERN = /\[([^\]]+)\]/g;
 const ATK_CLAUSE_PATTERN = /\batk\b/i;
 const HP_CLAUSE_PATTERN = /\bhp\b/i;
-const HP_ONLY_BOOST_PATTERN = /^(?:and\s+)?boosts?\s+HP\s+of\b/i;
-const ATK_WITH_THEIR_HP_PATTERN =
-  /\bboosts?\s+ATK\s+of\s+(.+?)\s+by\s+\d+(?:\.\d+)?x(?:-\d+(?:\.\d+)?x)?(?:\s+otherwise)?,?\s+(?:and\s+)?their\s+HP(?:\s+and\s+RCV)?\s+by\s+(\d+(?:\.\d+)?x(?:-\d+(?:\.\d+)?x)?)/i;
+const ATK_MULTIPLIER_PATTERN = /\bATK\b[^.;]*?\bby\s+\d/i;
+// Group 1 is the target, which never runs past a multiplier; group 2 the HP multiplier.
+const OWN_HP_BOOST_PATTERN =
+  /\bboosts?\s+(?:(?:ATK|RCV)(?:,|,?\s+and)\s+)*HP(?:(?:,|,?\s+and)\s+(?:ATK|RCV))*\s+of\s+((?:(?!\bby\s+\d).)+?)\s+by\s+(\d+(?:\.\d+)?x(?:-\d+(?:\.\d+)?x)?)/i;
+const THEIR_HP_BOOST_PATTERN =
+  /\bboosts?\s+(?:ATK\s+of\s+)?((?:(?!\bby\s+\d).)+?)(?:['’]\s+ATK)?\s+by\s+\d+(?:\.\d+)?x(?:-\d+(?:\.\d+)?x)?(?:\s+otherwise)?,?\s+(?:and\s+)?their\s+HP(?:\s+and\s+RCV)?\s+by\s+(\d+(?:\.\d+)?x(?:-\d+(?:\.\d+)?x)?)/i;
 const ATK_HP_BOOSTED_STAT_PATTERN =
   /\b(?:boosts?|adds?)\s+(?:(?:base\s+)?(?:atk|hp)|atk\s+and\s+hp)\b|\bboosts?\s+[^.;]{0,180}?\b(?:characters|units|crew)(?:'|’)?s?\s+(?:atk|hp)\b/i;
 const BOOST_TARGET_FRAGMENT_PATTERNS = [
@@ -690,7 +693,10 @@ function extractAbilityCoverageTiers(captainText) {
   // 4. An ATK-only tier also shows the HP that applies without a condition. A text with other states
   // ("Powered Up Captain:") is left out: its conditional tiers do not say which state they belong
   // to, and the HP read here is the default state's.
-  const sharedHpClauses = branchStateTiers.length > 0 ? [] : hpClauses.flatMap(extractHpOnlyClause);
+  const hasOtherStates = extractCaptainBranches(normalizedCaptainText).some(
+    (branch) => !DEFAULT_CAPTAIN_BRANCH_LABELS.has(branch.label),
+  );
+  const sharedHpClauses = hasOtherStates ? [] : hpClauses.flatMap(extractHpOnlyClause);
 
   // 5. Renumber tiers sequentially after filtering.
   return tiers.map((tier, index) => ({
@@ -724,32 +730,41 @@ function addSharedHpToAtkOnlyTier(tier, sharedHpClauses) {
       };
 }
 
-// "boosts ATK of X by 2x and their HP by 1.5x" gives "boosts HP of X by 1.5x": the ATK of that
-// clause is the baseline's. An HP boost that only mentions ATK later
-// ("... and deals 500x character's ATK in damage", #3983) stays whole.
+// The HP of a clause that also boosts ATK, without that ATK, which is the baseline's: "boosts ATK of
+// X by 2x and their HP by 1.5x" gives "boosts HP of X by 1.5x". A clause that boosts no ATK stays
+// whole, also when it mentions ATK later ("... and deals 500x character's ATK in damage", #3983).
 function extractHpOnlyClause(clause) {
-  if (!ATK_CLAUSE_PATTERN.test(clause) || HP_ONLY_BOOST_PATTERN.test(clause)) {
+  if (!ATK_MULTIPLIER_PATTERN.test(clause)) {
     return [clause];
   }
 
-  const match = ATK_WITH_THEIR_HP_PATTERN.exec(clause);
+  const match = OWN_HP_BOOST_PATTERN.exec(clause) ?? THEIR_HP_BOOST_PATTERN.exec(clause);
   return match ? [`boosts HP of ${match[1]} by ${match[2]}`] : [];
 }
 
 // True when the HP reaches every character the tier boosts: #4365's HP is for [PSY], Free Spirit
-// and Slasher, so its "all other characters" tiers do not get it.
+// and Slasher, so its "all other characters" tiers do not get it. When in doubt, false.
 function hpClauseCoversTierTargets(hpClause, target) {
   const hp = resolveTierCharacterConditions([hpClause]);
-
-  if (hp.universal) {
-    return true;
-  }
-  if ([hp, target].some((scope) => scope.universal || scope.fallbackOther || scope.dominantType)) {
-    return false;
-  }
-
   const hpLabels = [...hp.types, ...hp.classes, ...hp.characterTags];
   const targetLabels = [...target.types, ...target.classes, ...target.characterTags];
+
+  if (hp.universal) {
+    // "all [STR] characters" and "all characters except ..." read as universal too.
+    return (
+      hpLabels.length === 0 &&
+      hp.costRange === undefined &&
+      hp.rarityRange === undefined &&
+      !/\bexcept\b/i.test(hpClause)
+    );
+  }
+  if (target.universal || hp.dominantType || target.dominantType) {
+    return false;
+  }
+  if (hp.fallbackOther || target.fallbackOther) {
+    return hp.fallbackOther && target.fallbackOther && targetLabels.length === 0;
+  }
+
   const coversRange = (hpRange, targetRange) =>
     hpRange === undefined || JSON.stringify(hpRange) === JSON.stringify(targetRange);
 
