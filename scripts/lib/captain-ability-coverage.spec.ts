@@ -1175,7 +1175,8 @@ describe('extractCoverageTiers', () => {
   });
 
   // 1amndjnudcc. The HP of a Captain ability has no condition of its own, so an ATK-only tier shows
-  // it too, however its condition is written. Texts from shipped Captains, some shortened.
+  // it too, however its condition is written. A text with a number is a shipped Captain's, some
+  // shortened; the others are made up, one per rule.
   describe('HP on a tier that boosts only ATK', () => {
     it.each([
       {
@@ -1199,6 +1200,12 @@ describe('extractCoverageTiers', () => {
       {
         name: 'HP written before the ATK of the first tier',
         text: 'Boosts HP of [STR] characters by 1.2x and their ATK by 3x. If HP is below 50% at the start of the turn, boosts ATK of [STR] characters by 4x instead.',
+        hpClause: 'boosts HP of [STR] characters by 1.2x',
+        hpBoost: 1.2,
+      },
+      {
+        name: 'HP written before an ATK "by a further" multiplier',
+        text: 'Boosts HP of [STR] characters by 1.2x and their ATK by a further 1.5x. If HP is below 50% at the start of the turn, boosts ATK of [STR] characters by 4x instead.',
         hpClause: 'boosts HP of [STR] characters by 1.2x',
         hpBoost: 1.2,
       },
@@ -1380,6 +1387,21 @@ describe('extractCoverageTiers', () => {
         name: 'the tier boosts "all other characters" too, and the HP is only for them',
         text: 'Boosts ATK of [STR] characters by 3x, boosts ATK of all other characters by 2x, boosts HP of all other characters by 1.2x. If HP is below 50% at the start of the turn, boosts ATK of [STR] characters by 4x and boosts ATK of all other characters by 2.5x.',
         atkBoost: 4,
+      },
+      {
+        name: 'the tier boosts a cost group too, and the HP is only for "all other characters"',
+        text: 'Boosts ATK of Cost 40 or less characters by 3x, boosts ATK of all other characters by 2x, boosts HP of all other characters by 1.2x. If HP is below 50% at the start of the turn, boosts ATK of Cost 40 or less characters by 4x and boosts ATK of all other characters by 2.5x.',
+        atkBoost: 4,
+      },
+      {
+        name: 'the tier boosts a type too, and the HP is only for a cost group',
+        text: 'Boosts HP of Cost 40 or less characters by 1.2x. If HP is below 50% at the start of the turn, boosts ATK of Cost 40 or less characters by 2x and boosts ATK of [DEX] characters by 4x.',
+        atkBoost: 4,
+      },
+      {
+        name: 'the tier boosts all characters "by a further" multiplier (#4498)',
+        text: 'Boosts ATK of Driven and Cerebral characters by 4.25x-6.12x, boosts HP of Driven and Cerebral characters by 1.3x. If your crew has 2+ [Scientist] or [Seraphim] characters, boosts ATK of all characters by a further 1.2x.',
+        atkBoost: 1.2,
       },
       {
         name: 'the HP follows two ATK multipliers and cannot be told apart',

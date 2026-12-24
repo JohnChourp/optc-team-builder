@@ -65,7 +65,8 @@ const START_OF_FIGHT_EFFECT_PATTERN =
 const BRACKETED_LABEL_PATTERN = /\[([^\]]+)\]/g;
 const ATK_CLAUSE_PATTERN = /\batk\b/i;
 const HP_CLAUSE_PATTERN = /\bhp\b/i;
-const ATK_MULTIPLIER_PATTERN = /\bATK\b[^.;]*?\bby\s+\d/i;
+const ATK_MULTIPLIER_PATTERN =
+  /\bATK\b[^.;]*?\bby\s+(?:a\s+further\s+|an?\s+additional\s+|another\s+)?\d/i;
 // 1amndjnudcc. The HP of a clause that boosts ATK too. Group 1 is whom it is for, which never runs
 // past a multiplier; group 2 how much, with the "depending on ..." that explains a range.
 const BOOST_MULTIPLIER = String.raw`\d+(?:\.\d+)?x(?:-\d+(?:\.\d+)?x)?`;
@@ -728,8 +729,13 @@ function addSharedHpToAtkOnlyTier(tier, sharedHpClauses) {
     return tier;
   }
 
+  // Clause by clause: `characterConditions` joins two groups of one tier into a single target. The
+  // clauses are the ones `atkBoost` was read from, so there is at least one.
+  const atkTargets = tier.clauses
+    .filter((clause) => resolveTierBoost([clause], 'atk') !== undefined)
+    .map((clause) => resolveTierCharacterConditions([clause]));
   const hpClauses = sharedHpClauses.filter((clause) =>
-    hpClauseCoversTierTargets(clause, tier.characterConditions),
+    atkTargets.every((target) => hpClauseCoversTarget(clause, target)),
   );
 
   return hpClauses.length === 0
@@ -757,9 +763,9 @@ function extractHpOnlyClause(clause) {
     : [];
 }
 
-// True when the HP reaches every character the tier boosts: #4365's HP is for [PSY], Free Spirit
-// and Slasher, so its "all other characters" tiers do not get it. When in doubt, false.
-function hpClauseCoversTierTargets(hpClause, target) {
+// True when the HP reaches every character of the target: #4365's HP is for [PSY], Free Spirit and
+// Slasher, so its "all other characters" tiers do not get it. When in doubt, false.
+function hpClauseCoversTarget(hpClause, target) {
   const hp = resolveTierCharacterConditions([hpClause]);
   const hpLabels = [...hp.types, ...hp.classes, ...hp.characterTags];
   const targetLabels = [...target.types, ...target.classes, ...target.characterTags];
@@ -771,9 +777,9 @@ function hpClauseCoversTierTargets(hpClause, target) {
     return hpNamesNobody && !/\bexcept\b/i.test(hpClause);
   }
   if (target.fallbackOther) {
-    return hp.fallbackOther && targetLabels.length === 0;
+    return hp.fallbackOther;
   }
-  if (target.universal || target.dominantType || hpNamesNobody) {
+  if (hpNamesNobody) {
     return false;
   }
 
