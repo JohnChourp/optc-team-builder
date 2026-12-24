@@ -1215,6 +1215,25 @@ describe('extractCoverageTiers', () => {
         hpBoost: 1.2,
       },
       {
+        name: 'HP written after ATK and RCV',
+        text: 'Boosts ATK and RCV of [STR] characters by 2x and their HP by 1.3x. If HP is below 50% at the start of the turn, boosts ATK of [STR] characters by 4x instead.',
+        hpClause: 'boosts HP of [STR] characters by 1.3x',
+        hpBoost: 1.3,
+      },
+      {
+        name: 'other words between the ATK and "their HP"',
+        text: 'Boosts ATK of [STR] characters by 2x at the start of the chain and their HP by 1.2x. If HP is below 50% at the start of the turn, boosts ATK of [STR] characters by 4x instead.',
+        hpClause: 'boosts HP of [STR] characters by 1.2x',
+        hpBoost: 1.2,
+      },
+      {
+        name: 'a range with what it depends on',
+        text: 'Boosts ATK and HP of [STR] characters by 1.1x-2x depending on how many [STR] characters are in your crew. If HP is below 50% at the start of the turn, boosts ATK of [STR] characters by 4x instead.',
+        hpClause:
+          'boosts HP of [STR] characters by 1.1x-2x depending on how many [STR] characters are in your crew',
+        hpBoost: 1.1,
+      },
+      {
         name: 'HP for "all other characters", as the tier',
         text: 'Boosts ATK of all other characters by 3x, by 4x instead if they have a beneficial orb, boosts HP of all other characters by 1.2x.',
         hpClause: 'boosts HP of all other characters by 1.2x',
@@ -1320,6 +1339,16 @@ describe('extractCoverageTiers', () => {
       {
         name: 'the HP leaves some characters out',
         text: 'Boosts HP of all characters except [DEX] characters by 1.2x, boosts ATK of [DEX] characters by 2x. If HP is below 50% at the start of the turn, boosts ATK of [DEX] characters by 4x instead.',
+        atkBoost: 4,
+      },
+      {
+        name: 'the HP is for characters the parser cannot name',
+        text: 'Boosts ATK of [STR] characters by 2x boosts HP of top row characters by 1.2x. If HP is below 50% at the start of the turn, boosts ATK of [DEX] characters by 4x.',
+        atkBoost: 4,
+      },
+      {
+        name: 'a stat name is left in whom the HP is for',
+        text: 'Boosts ATK, base RCV of [STR] characters by 2x and their HP by 1.3x. If HP is below 50% at the start of the turn, boosts ATK of [STR] characters by 4x instead.',
         atkBoost: 4,
       },
       {

@@ -66,11 +66,22 @@ const BRACKETED_LABEL_PATTERN = /\[([^\]]+)\]/g;
 const ATK_CLAUSE_PATTERN = /\batk\b/i;
 const HP_CLAUSE_PATTERN = /\bhp\b/i;
 const ATK_MULTIPLIER_PATTERN = /\bATK\b[^.;]*?\bby\s+\d/i;
-// Group 1 is the target, which never runs past a multiplier; group 2 the HP multiplier.
-const OWN_HP_BOOST_PATTERN =
-  /\bboosts?\s+(?:(?:ATK|RCV)(?:,|,?\s+and)\s+)*HP(?:(?:,|,?\s+and)\s+(?:ATK|RCV))*\s+of\s+((?:(?!\bby\s+\d).)+?)\s+by\s+(\d+(?:\.\d+)?x(?:-\d+(?:\.\d+)?x)?)/i;
-const THEIR_HP_BOOST_PATTERN =
-  /\bboosts?\s+(?:ATK\s+of\s+)?((?:(?!\bby\s+\d).)+?)(?:['’]\s+ATK)?\s+by\s+\d+(?:\.\d+)?x(?:-\d+(?:\.\d+)?x)?(?:\s+otherwise)?,?\s+(?:and\s+)?their\s+HP(?:\s+and\s+RCV)?\s+by\s+(\d+(?:\.\d+)?x(?:-\d+(?:\.\d+)?x)?)/i;
+// 1amndjnudcc. The HP of a clause that boosts ATK too. Group 1 is whom it is for, which never runs
+// past a multiplier; group 2 how much, with the "depending on ..." that explains a range.
+const BOOST_MULTIPLIER = String.raw`\d+(?:\.\d+)?x(?:-\d+(?:\.\d+)?x)?`;
+const OTHER_STATS = String.raw`(?:ATK|RCV)(?:(?:,|,?\s+and)\s+(?:ATK|RCV))*`;
+const HP_TARGET = String.raw`((?:(?!\bby\s+\d).)+?)`;
+const HP_MULTIPLIER = String.raw`by\s+(${BOOST_MULTIPLIER}(?:\s+depending\b[^,.;]*)?)`;
+// "boosts HP of X by 1.2x", "boosts ATK, HP and RCV of X by 1.5x"
+const OWN_HP_BOOST_PATTERN = new RegExp(
+  String.raw`\bboosts?\s+(?:${OTHER_STATS}(?:,|,?\s+and)\s+)?HP(?:(?:,|,?\s+and)\s+${OTHER_STATS})?\s+of\s+${HP_TARGET}\s+${HP_MULTIPLIER}`,
+  'i',
+);
+// "boosts ATK of X by 2x and their HP by 1.2x", "boosts X' ATK by 2x, their HP and RCV by 1.2x"
+const THEIR_HP_BOOST_PATTERN = new RegExp(
+  String.raw`\bboosts?\s+(?:${OTHER_STATS}\s+of\s+)?${HP_TARGET}(?:['’]\s+${OTHER_STATS})?\s+by\s+${BOOST_MULTIPLIER}(?:(?!\bby\s+\d)[^.;])*?\btheir\s+HP(?:\s+and\s+RCV)?\s+${HP_MULTIPLIER}`,
+  'i',
+);
 const ATK_HP_BOOSTED_STAT_PATTERN =
   /\b(?:boosts?|adds?)\s+(?:(?:base\s+)?(?:atk|hp)|atk\s+and\s+hp)\b|\bboosts?\s+[^.;]{0,180}?\b(?:characters|units|crew)(?:'|’)?s?\s+(?:atk|hp)\b/i;
 const BOOST_TARGET_FRAGMENT_PATTERNS = [
@@ -690,9 +701,9 @@ function extractAbilityCoverageTiers(captainText) {
     }
   }
 
-  // 4. An ATK-only tier also shows the HP that applies without a condition. A text with other states
-  // ("Powered Up Captain:") is left out: its conditional tiers do not say which state they belong
-  // to, and the HP read here is the default state's.
+  // 4. An ATK-only tier also shows the HP that applies without a condition. A text with other
+  // states ("Powered Up Captain:") is left out: its conditional tiers do not say which state they
+  // belong to, and the HP read here is the default state's.
   const hasOtherStates = extractCaptainBranches(normalizedCaptainText).some(
     (branch) => !DEFAULT_CAPTAIN_BRANCH_LABELS.has(branch.label),
   );
@@ -730,16 +741,20 @@ function addSharedHpToAtkOnlyTier(tier, sharedHpClauses) {
       };
 }
 
-// The HP of a clause that also boosts ATK, without that ATK, which is the baseline's: "boosts ATK of
-// X by 2x and their HP by 1.5x" gives "boosts HP of X by 1.5x". A clause that boosts no ATK stays
-// whole, also when it mentions ATK later ("... and deals 500x character's ATK in damage", #3983).
+// The HP of a clause that also boosts ATK, without that ATK, which is the baseline's: "boosts ATK
+// of X by 2x and their HP by 1.5x" gives "boosts HP of X by 1.5x". A clause that boosts no ATK
+// stays whole, also when it mentions ATK later ("... and deals 500x character's ATK in damage",
+// #3983).
 function extractHpOnlyClause(clause) {
   if (!ATK_MULTIPLIER_PATTERN.test(clause)) {
     return [clause];
   }
 
   const match = OWN_HP_BOOST_PATTERN.exec(clause) ?? THEIR_HP_BOOST_PATTERN.exec(clause);
-  return match ? [`boosts HP of ${match[1]} by ${match[2]}`] : [];
+  // A stat name left in the target means the clause was not understood.
+  return match && !/\b(?:ATK|HP|RCV)\b/i.test(match[1])
+    ? [`boosts HP of ${match[1]} by ${match[2]}`]
+    : [];
 }
 
 // True when the HP reaches every character the tier boosts: #4365's HP is for [PSY], Free Spirit
@@ -748,21 +763,18 @@ function hpClauseCoversTierTargets(hpClause, target) {
   const hp = resolveTierCharacterConditions([hpClause]);
   const hpLabels = [...hp.types, ...hp.classes, ...hp.characterTags];
   const targetLabels = [...target.types, ...target.classes, ...target.characterTags];
+  const hpNamesNobody =
+    hpLabels.length === 0 && hp.costRange === undefined && hp.rarityRange === undefined;
 
   if (hp.universal) {
     // "all [STR] characters" and "all characters except ..." read as universal too.
-    return (
-      hpLabels.length === 0 &&
-      hp.costRange === undefined &&
-      hp.rarityRange === undefined &&
-      !/\bexcept\b/i.test(hpClause)
-    );
+    return hpNamesNobody && !/\bexcept\b/i.test(hpClause);
   }
-  if (target.universal || hp.dominantType || target.dominantType) {
+  if (target.fallbackOther) {
+    return hp.fallbackOther && targetLabels.length === 0;
+  }
+  if (target.universal || target.dominantType || hpNamesNobody) {
     return false;
-  }
-  if (hp.fallbackOther || target.fallbackOther) {
-    return hp.fallbackOther && target.fallbackOther && targetLabels.length === 0;
   }
 
   const coversRange = (hpRange, targetRange) =>
