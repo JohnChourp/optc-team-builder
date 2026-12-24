@@ -369,12 +369,12 @@ describe('Boosted Ability over the shipped dataset (1amndjnucfk)', () => {
       { tier: 3, hp: 0, atk: 3, boosted: false },
     ]);
     // "by approximately 5.25x" in the Boosted Ability. Tiers 3 and 4 come from "by 5x instead if
-    // ...", which holds only the ATK; the Captain Coverage card takes their HP from Tiers 1 and 2.
+    // ...": each also holds the HP of its own state, which has no condition (1amndjnudcc).
     expect(tiersOf(4034)).toEqual([
       { tier: 1, hp: 1.25, atk: 4.5, boosted: false },
       { tier: 2, hp: 1.25, atk: 5.25, boosted: true },
-      { tier: 3, hp: 0, atk: 5, boosted: false },
-      { tier: 4, hp: 0, atk: 5.75, boosted: true },
+      { tier: 3, hp: 1.25, atk: 5, boosted: false },
+      { tier: 4, hp: 1.25, atk: 5.75, boosted: true },
     ]);
   });
 });

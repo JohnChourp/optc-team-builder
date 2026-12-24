@@ -31,7 +31,7 @@ answering.
 | `teamConditions` | conditions about the rest of the crew |
 | `fieldConditions` | conditions about the state of the fight |
 | `triggerConditions` | what has to happen for it to fire |
-| `clauses` | the effect text, as clauses |
+| `clauses` | the effect text, as clauses. A tier that boosts only ATK also holds the HP clause that has no condition, when every character it boosts gets that HP (1amndjnudcc) |
 | `atkBoost` / `hpBoost` | the multipliers, when the ability states them |
 
 The four `kind` values are the part that carries the most meaning and the least attention:
