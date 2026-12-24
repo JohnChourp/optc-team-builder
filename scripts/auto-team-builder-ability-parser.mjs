@@ -1,4 +1,5 @@
 import { normalizeHtmlToText } from './lib/html-text.mjs';
+import { splitBoostedCaptainAbility } from '../src/app/core/grammar/captain-boost-grammar.ts';
 import SPECIAL_ABILITY_DEFINITIONS from './data/special-ability-definitions.json' with { type: 'json' };
 import CREWMATE_ABILITY_DEFINITIONS from './data/crewmate-ability-definitions.json' with { type: 'json' };
 import POTENTIAL_ABILITY_DEFINITIONS from './data/potential-ability-definitions.json' with { type: 'json' };
@@ -4154,6 +4155,8 @@ function addSupportApplyStatusEffectKeys(keys, text) {
   });
 }
 
+// 1amndjnudce. The tags read the normal ability only, like the boost columns, the coverage and
+// the Auto Team Builder: #2996 cures Paralysis in its "Boosted Ability:" part and nowhere else.
 function resolveCaptainAbilityTexts(character) {
   const captainAbilityVariants = Array.isArray(character.detail?.captainAbilityVariants)
     ? character.detail.captainAbilityVariants
@@ -4161,13 +4164,15 @@ function resolveCaptainAbilityTexts(character) {
 
   if (captainAbilityVariants.length > 0) {
     return captainAbilityVariants
-      .map((entry) => (typeof entry?.text === 'string' ? entry.text.trim() : ''))
+      .map((entry) =>
+        typeof entry?.text === 'string' ? splitBoostedCaptainAbility(entry.text).normal.trim() : '',
+      )
       .filter(Boolean);
   }
 
   return typeof character.detail?.captainAbility === 'string' &&
     character.detail.captainAbility.length
-    ? [character.detail.captainAbility]
+    ? [splitBoostedCaptainAbility(character.detail.captainAbility).normal]
     : [];
 }
 

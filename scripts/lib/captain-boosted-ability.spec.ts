@@ -10,6 +10,7 @@ import {
 } from '../../src/app/core/models/optc.models';
 import { splitBoostedCaptainAbility } from '../../src/app/core/grammar/captain-boost-grammar';
 import { resolveCaptainCoverage } from '../../src/app/core/services/captain-coverage.utils';
+import { enrichCharactersWithBuilderAbilities } from '../auto-team-builder-ability-parser.mjs';
 import { extractCoverageTiers } from './captain-ability-coverage.mjs';
 import { buildDatasetDatabaseBytes, loadSqlJs } from './dataset-binary.mjs';
 import { resolveCharacterCaptainBoosts } from './optc-dataset.mjs';
@@ -157,6 +158,54 @@ describe('splitBoostedCaptainAbility (1amndjnucfk)', () => {
   });
 });
 
+/** The Captain ability tags the parser derives from a detail's texts alone, no stored tag merged in. */
+async function captainTagsOf(detail: Partial<CharacterDetailRecord['detail']>) {
+  const character = { id: 1, detail: { ...structuredClone(detail), builderAbilities: [] } };
+  await enrichCharactersWithBuilderAbilities([character], { logger: null });
+  return captainTags(character.detail.builderAbilities);
+}
+
+function captainTags(abilities: CharacterDetailRecord['detail']['builderAbilities']) {
+  return abilities.filter((ability) => ability.source === 'captainAbility');
+}
+
+// 1amndjnudce. The tags feed the ability filters, and the Auto Team Builder's Captain requirements.
+describe('ability tags with a Boosted Ability (1amndjnudce)', () => {
+  // #2996, whose normal ability only boosts ATK.
+  const text =
+    'Boosts ATK of [STR], [DEX] and [INT] characters by 2.5x. Boosted Ability: Boosts ATK of all characters by 5x, ' +
+    'reduces damage received by 20% and reduces Paralysis and Special Bind duration by 1 turn.';
+
+  it('gives no tag that only the Boosted Ability has', async () => {
+    expect(await captainTagsOf({ captainAbility: text })).toEqual([]);
+    expect(
+      await captainTagsOf({ captainAbility: text, captainAbilityVariants: [{ key: 'base', label: 'Base', text }] }),
+    ).toEqual([]);
+  });
+
+  it('keeps the normal value when both parts have the effect', async () => {
+    const tags = await captainTagsOf({
+      captainAbility:
+        'Boosts ATK of Striker characters by 3.5x and reduces damage received by 20%. ' +
+        'Boosted Ability: Boosts ATK of Striker characters by 5.25x and reduces damage received by 30%.',
+    });
+
+    expect(tags.map(({ key, minEffectValue }) => ({ key, minEffectValue }))).toEqual([
+      { key: 'reduce_damage', minEffectValue: 20 },
+    ]);
+  });
+
+  it('still reads every other state of a Captain', async () => {
+    const tags = await captainTagsOf({
+      captainAbility:
+        'Standard Captain: Boosts ATK of all characters by 2.5x. ' +
+        'Powered Up Captain: Boosts ATK of all characters by 3x and reduces damage received by 20%.',
+    });
+
+    expect(tags.map(({ key }) => key)).toEqual(['reduce_damage']);
+  });
+});
+
 describe('extractCoverageTiers with a Boosted Ability (1amndjnucfk)', () => {
   const normal =
     'Boosts ATK of [STR] characters by 3x. If your crew has 5 [STR] characters, boosts ATK of [STR] characters by 3.5x instead.';
@@ -292,6 +341,20 @@ describe('Boosted Ability over the shipped dataset (1amndjnucfk)', () => {
         ? []
         : [`#${record.id} shipped ${shipped.hp}/${shipped.atk} normal ${normal.captainHpBoost}/${normal.captainAtkBoost}`];
     });
+
+    expect(drifted).toEqual([]);
+  });
+
+  it('keeps the Boosted Ability out of the ability tags (1amndjnudce)', async () => {
+    const drifted: string[] = [];
+    for (const { record } of boostedCaptains) {
+      const normal = await captainTagsOf(withNormalTexts(record).detail);
+      const shipped = captainTags(record.detail.builderAbilities);
+      if (JSON.stringify(shipped) !== JSON.stringify(normal)) {
+        const keys = (tags: typeof normal) => tags.map(({ key }) => key).join(', ') || 'none';
+        drifted.push(`#${record.id} shipped ${keys(shipped)} | normal ${keys(normal)}`);
+      }
+    }
 
     expect(drifted).toEqual([]);
   });

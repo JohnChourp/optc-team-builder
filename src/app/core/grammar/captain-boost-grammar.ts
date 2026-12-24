@@ -28,9 +28,10 @@
  *    and rarity scope of every generated tier (captain-ability-coverage.mjs), and who a cost- or
  *    rarity-scoped Captain actually boosts at runtime (captain-coverage.utils.ts and
  *    captain-coverage-filter.utils.ts).
- *  - `splitBoostedCaptainAbility` - the normal part for the boost columns above, the runtime
- *    coverage (captain-coverage.utils.ts) and the Auto Team Builder; the build turns the Boosted
- *    part into tiers of its own (captain-ability-coverage.mjs).
+ *  - `splitBoostedCaptainAbility` - the normal part for the boost columns above, the ability tags
+ *    (auto-team-builder-ability-parser.mjs), the runtime coverage (captain-coverage.utils.ts) and
+ *    the Auto Team Builder; the build turns the Boosted part into tiers of its own
+ *    (captain-ability-coverage.mjs).
  *
  * Three constraints keep it importable from both sides. Do not relax them:
  *
