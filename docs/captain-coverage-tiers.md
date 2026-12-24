@@ -64,7 +64,8 @@ can translate the structural parts and leave the dataset's words alone.
 
 - Not that the unit is strong. There is no damage model and no notion of level or investment.
 - Not that a lower-numbered tier is worse. `tier` is position in the ability, not quality.
-- Not that two captains' tiers are comparable. Each is an index into its own ability.
+- Not that two captains' tiers are comparable. Each is an index into its own ability. That is why
+  the Team Coverage panel gives the Captain and the Friend Captain a list each (1amndjnudcd).
 - Not a ranking of any kind. See the brain's *No tier list, and the refusal to grade* rule
   (`../optc-team-builder-brain/CLAUDE.md`) for why that stays true.
 

@@ -2,10 +2,13 @@
   "eyebrow": "Ανάλυση tiers Captain Ability",
   "title": "Κάλυψη ομάδας",
   "tierLabel": "Tier {{tier}}",
+  "leaders": {
+    "captain": "Captain: {{name}}",
+    "friend": "Friend Captain: {{name}}"
+  },
   "tierStatus": {
     "both": "Και οι δύο",
-    "captainOnly": "Captain",
-    "friendOnly": "Friend",
+    "covered": "Καλύπτεται",
     "none": "Δεν καλύπτεται"
   },
   "tierKinds": {
