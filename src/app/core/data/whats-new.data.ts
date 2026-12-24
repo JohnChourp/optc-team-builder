@@ -42,19 +42,19 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
       el: 'Τα φίλτρα Captain Ability μετρούν πλέον μόνο την κανονική ικανότητα',
     },
     summaryEn:
-      'Some Captains have a second, stronger form, the Boosted Ability. The **Captain Ability** filters on **Characters**, **Character Boxes**, **Captain Coverage**, **Manual Team Builder** and **Auto Team Builder** counted it as if it always worked, so 10 characters came up for effects or values they normally do not have. Now they count only the normal ability.',
+      'Some Captains have a second, stronger form, the Boosted Ability. The **Captain Ability** filters on **Characters**, **Character Boxes**, **Captain Coverage** and **Manual Team Builder**, and the **Captain ability requirements** on **Auto Team Builder**, counted it as if it always worked, so 10 characters came up for effects or values they normally do not have. Now they count only the normal ability.',
     summaryEl:
-      'Κάποιοι Captains έχουν και μια δεύτερη, πιο δυνατή μορφή, το Boosted Ability. Τα φίλτρα **Captain Ability** στους **Χαρακτήρες** και στα **Character Boxes**, **Captain Coverage**, **Manual Team Builder** και **Auto Team Builder** τη μετρούσαν σαν να ισχύει πάντα, οπότε 10 χαρακτήρες έβγαιναν για ικανότητες ή τιμές που κανονικά δεν έχουν. Τώρα μετρούν μόνο την κανονική ικανότητα.',
+      'Κάποιοι Captains έχουν και μια δεύτερη, πιο δυνατή μορφή, το Boosted Ability. Τα φίλτρα **Captain Ability** στους **Χαρακτήρες** και στα **Character Boxes**, **Captain Coverage** και **Manual Team Builder**, και τα **Captain ability requirements** στο **Auto Team Builder**, τη μετρούσαν σαν να ισχύει πάντα, οπότε 10 χαρακτήρες έβγαιναν για ικανότητες ή τιμές που κανονικά δεν έχουν. Τώρα μετρούν μόνο την κανονική ικανότητα.',
     added: [],
     improved: [],
     fixed: [
       {
-        en: 'The **Captain Ability** filters on **Characters**, **Character Boxes**, **Captain Coverage**, **Manual Team Builder** and **Auto Team Builder** no longer list a character for something only its Boosted Ability does. For example, Sandersonia & Marigold - The Snake-Snake Fruit Sisters no longer come up for Paralysis: normally they only boost ATK.',
-        el: 'Τα φίλτρα **Captain Ability** στους **Χαρακτήρες** και στα **Character Boxes**, **Captain Coverage**, **Manual Team Builder** και **Auto Team Builder** δεν δείχνουν πια έναν χαρακτήρα για κάτι που κάνει μόνο το Boosted Ability του. Για παράδειγμα, οι Sandersonia & Marigold - The Snake-Snake Fruit Sisters δεν βγαίνουν πια στο Paralysis: κανονικά δίνουν μόνο ATK.',
+        en: 'The **Captain Ability** filters on **Characters**, **Character Boxes**, **Captain Coverage** and **Manual Team Builder**, and the **Captain ability requirements** on **Auto Team Builder**, no longer count what a character does only with its Boosted Ability. For example, Sandersonia & Marigold - The Snake-Snake Fruit Sisters no longer come up for Paralysis: normally they only boost ATK.',
+        el: 'Τα φίλτρα **Captain Ability** στους **Χαρακτήρες** και στα **Character Boxes**, **Captain Coverage** και **Manual Team Builder**, και τα **Captain ability requirements** στο **Auto Team Builder**, δεν μετρούν πια όσα κάνει ένας χαρακτήρας μόνο με το Boosted Ability του. Για παράδειγμα, οι Sandersonia & Marigold - The Snake-Snake Fruit Sisters δεν βγαίνουν πια στο Paralysis: κανονικά δίνουν μόνο ATK.',
       },
       {
-        en: 'On the **character page**, the **Captain Ability Effects** list of these 10 characters now names only their normal effects. The full ability text, with the Boosted Ability, is still there.',
-        el: 'Στη **σελίδα χαρακτήρα**, η λίστα **Captain Ability Effects** αυτών των 10 χαρακτήρων δείχνει πλέον μόνο τις κανονικές τους ικανότητες. Ολόκληρο το κείμενο, μαζί με το Boosted Ability, είναι ακόμα εκεί.',
+        en: 'On the **character page**, the **Captain Ability Effects** list of these 10 characters now names only their normal effects, and is gone for the two that have none. The full ability text, with the Boosted Ability, is still there.',
+        el: 'Στη **σελίδα χαρακτήρα**, η λίστα **Captain Ability Effects** αυτών των 10 χαρακτήρων δείχνει πλέον μόνο τις κανονικές τους ικανότητες, και λείπει στους δύο που δεν έχουν καμία. Ολόκληρο το κείμενο, μαζί με το Boosted Ability, είναι ακόμα εκεί.',
       },
     ],
   },
