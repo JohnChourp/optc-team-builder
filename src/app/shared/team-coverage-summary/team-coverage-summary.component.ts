@@ -3,7 +3,9 @@ import { TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 
 import { type CharacterDetailRecord, type CharacterListItem } from '../../core/models/optc.models';
 import {
+  type TeamCoverageLeaderSeat,
   type TeamCoverageSummary,
+  type TeamTierCoverageStatus,
   resolveTeamCoverageSummary,
 } from '../../core/services/team-coverage-summary.utils';
 
@@ -39,18 +41,18 @@ export class TeamCoverageSummaryComponent {
     }),
   );
 
-  public readonly hasAnyTiers = computed(() => this.summary().tiers.length > 0);
+  public readonly hasAnyTiers = computed(() => this.summary().leaders.length > 0);
 
-  public statusKey(captureSource: string): string {
-    switch (captureSource) {
-      case 'both':
-        return 'tierStatus.both';
-      case 'captain-only':
-        return 'tierStatus.captainOnly';
-      case 'friend-only':
-        return 'tierStatus.friendOnly';
-      default:
-        return 'tierStatus.none';
+  public statusKey(
+    tier: Pick<TeamTierCoverageStatus, 'covered' | 'captainSeatOnly'>,
+    seat: TeamCoverageLeaderSeat,
+  ): string {
+    if (!tier.covered) {
+      return 'tierStatus.none';
     }
+    if (seat !== 'both') {
+      return 'tierStatus.covered';
+    }
+    return tier.captainSeatOnly ? 'tierStatus.captainOnly' : 'tierStatus.both';
   }
 }

@@ -10,6 +10,7 @@ import {
 } from '../models/auto-team-builder.models';
 import {
   getCaptainCoverageTiers,
+  isBoostedAbilityCoverageTier,
   matchesCaptainCoverageTier,
   teamSatisfiesCaptainCoverageTeamConditions,
 } from './captain-coverage-filter.utils';
@@ -18,28 +19,48 @@ import {
   type CaptainCoverageTierScopeToken,
 } from './captain-coverage-tier-view.utils';
 
-type TeamCoverageCaptureSource = 'both' | 'captain-only' | 'friend-only' | 'none';
+/** Whose tiers a list holds. `both`: the same character sits in the two leader seats. */
+export type TeamCoverageLeaderSeat = 'captain' | 'friend' | 'both';
 
-interface TeamTierCoverageStatus {
+export interface TeamTierCoverageStatus {
   tier: number;
-  kind: CaptainCoverageTierKind | null;
+  kind: CaptainCoverageTierKind;
   scopeLabel: string;
   scopeLabelTokens: CaptainCoverageTierScopeToken[];
   conditionLines: string[];
   /** The same lines, in pieces, so a template can translate the structural parts. */
   conditionLineTokens: CaptainCoverageTierScopeToken[][];
   effectsSummary: string[];
-  capturedByCaptain: boolean;
-  capturedByFriendCaptain: boolean;
-  captureSource: TeamCoverageCaptureSource;
+  /** The complete team meets this tier's conditions, with the leader in the seat of its list. */
+  covered: boolean;
+  /**
+   * The tier asks "this character is your Captain", so the Friend Captain never gives it
+   * (1amndjnxp63; owner, 2026-12-24). The game writes "your Captain or Friend Captain" otherwise.
+   */
+  captainSeatOnly: boolean;
+  /** A tier of the leader's "Boosted Ability:". */
+  boosted: boolean;
   pendingFieldConditions: string[];
   pendingTriggerConditions: string[];
   pendingTeamConditions: string[];
 }
 
+interface TeamLeaderCoverage {
+  seat: TeamCoverageLeaderSeat;
+  name: string;
+  tiers: TeamTierCoverageStatus[];
+}
+
+/**
+ * 1amndjnudcd. One list per leader, never one list for the two (owner, 2026-12-24). A tier number is
+ * a position inside one Captain Ability, so Tier 2 of the Captain and Tier 2 of the Friend Captain
+ * are different conditions with different boosts. Joining them by number put the Captain's text
+ * beside a mark that was about the Friend Captain's tier.
+ */
 export interface TeamCoverageSummary {
   isComplete: boolean;
-  tiers: TeamTierCoverageStatus[];
+  /** The leaders that have tiers, the Captain first. */
+  leaders: TeamLeaderCoverage[];
 }
 
 export interface TeamCoverageInput {
@@ -70,86 +91,81 @@ export function resolveTeamCoverageSummary(input: TeamCoverageInput): TeamCovera
         (member !== null && member !== undefined) || seatIndex === FRIEND_CAPTAIN_SEAT_INDEX,
     );
 
-  const captainTiers = getCaptainCoverageTiers(input.captain);
-  const friendTiers = getCaptainCoverageTiers(input.friendCaptain);
-
-  // We use whichever captain has more tiers as the canonical tier list — typically the same
-  // structure when both are the same character, but a different captain might surface a tier the
-  // friend doesn't cover (or vice versa).
-  const canonicalTiers = mergeTiersByNumber(captainTiers, friendTiers);
-
-  const statuses: TeamTierCoverageStatus[] = canonicalTiers.map((tierNumber) => {
-    const captainTier = captainTiers.find((tier) => tier.tier === tierNumber);
-    const friendTier = friendTiers.find((tier) => tier.tier === tierNumber);
-    const referenceTier = captainTier ?? friendTier ?? null;
-    const referenceTierView = referenceTier ? buildCaptainCoverageTierView(referenceTier) : null;
-
-    const capturedByCaptain =
-      captainTier !== undefined &&
-      teamCoversTier(captainTier, captainTiers, nonNullMembers, isComplete);
-    const capturedByFriendCaptain =
-      friendTier !== undefined &&
-      teamCoversTier(friendTier, friendTiers, nonNullMembers, isComplete);
-
-    return {
-      tier: tierNumber,
-      kind: referenceTierView?.kind ?? null,
-      scopeLabel: referenceTierView?.scopeLabel ?? `Tier ${tierNumber}`,
-      // Same fallback as the label above, in the shape a template can translate.
-      scopeLabelTokens: referenceTierView?.scopeLabelTokens ?? [
-        { key: 'captainTiers.scope.tierFallback', params: { tier: tierNumber } },
-      ],
-      conditionLines: referenceTierView?.conditionLines ?? [],
-      conditionLineTokens: referenceTierView?.conditionLineTokens ?? [],
-      effectsSummary: referenceTierView?.effectClauses ?? [],
-      capturedByCaptain,
-      capturedByFriendCaptain,
-      captureSource: resolveCaptureSource(capturedByCaptain, capturedByFriendCaptain),
-      pendingFieldConditions:
-        referenceTier?.fieldConditions.map((condition) => condition.rawClause).filter(Boolean) ??
-        [],
-      pendingTriggerConditions:
-        referenceTier?.triggerConditions.map((condition) => condition.rawClause).filter(Boolean) ??
-        [],
-      pendingTeamConditions:
-        referenceTier?.teamConditions.map((condition) => condition.rawClause).filter(Boolean) ?? [],
-    };
-  });
+  const { captain, friendCaptain } = input;
+  const leaders: Array<[TeamCoverageLeaderSeat, CharacterDetailRecord | null | undefined]> =
+    captain && captain.id === friendCaptain?.id
+      ? [['both', captain]]
+      : [
+          ['captain', captain],
+          ['friend', friendCaptain],
+        ];
 
   return {
     isComplete,
-    tiers: statuses,
+    leaders: leaders
+      .map(([seat, leader]) => ({
+        seat,
+        name: leader?.name ?? '',
+        tiers: resolveLeaderTierStatuses(leader, seat, nonNullMembers, isComplete),
+      }))
+      .filter((leader) => leader.tiers.length > 0),
   };
 }
 
-function mergeTiersByNumber(
-  captainTiers: readonly CharacterCaptainAbilityCoverageTier[],
-  friendTiers: readonly CharacterCaptainAbilityCoverageTier[],
-): number[] {
-  const numbers = new Set<number>();
-  for (const tier of captainTiers) {
-    numbers.add(tier.tier);
-  }
-  for (const tier of friendTiers) {
-    numbers.add(tier.tier);
-  }
-  return [...numbers].sort((a, b) => a - b);
+/**
+ * Compare's "Leader tiers": what each leader seat covers, so the same character in both seats
+ * counts twice, as its boost does, except for a tier only the Captain seat gives. The Boosted Ability
+ * tiers stay out, because the Auto Team Builder reads the normal ability only (owner, 2026-12-07 and
+ * 2026-12-24).
+ */
+export function countCoveredLeaderTiers(summary: TeamCoverageSummary): number {
+  return summary.leaders
+    .flatMap(({ seat, tiers }) =>
+      tiers
+        .filter((tier) => tier.covered && !tier.boosted)
+        .map((tier) => (seat === 'both' && !tier.captainSeatOnly ? 2 : 1)),
+    )
+    .reduce<number>((total, seats) => total + seats, 0);
 }
 
-function resolveCaptureSource(
-  capturedByCaptain: boolean,
-  capturedByFriendCaptain: boolean,
-): TeamCoverageCaptureSource {
-  if (capturedByCaptain && capturedByFriendCaptain) {
-    return 'both';
-  }
-  if (capturedByCaptain) {
-    return 'captain-only';
-  }
-  if (capturedByFriendCaptain) {
-    return 'friend-only';
-  }
-  return 'none';
+function resolveLeaderTierStatuses(
+  leader: CharacterDetailRecord | null | undefined,
+  seat: TeamCoverageLeaderSeat,
+  members: readonly CharacterListItem[],
+  isComplete: boolean,
+): TeamTierCoverageStatus[] {
+  const tiers = getCaptainCoverageTiers(leader);
+
+  return tiers.map((tier) => {
+    const view = buildCaptainCoverageTierView(tier);
+    const captainSeatOnly = tier.teamConditions.some(
+      (condition) => condition.kind === 'requires-captain',
+    );
+
+    return {
+      tier: tier.tier,
+      kind: view.kind,
+      scopeLabel: view.scopeLabel,
+      scopeLabelTokens: view.scopeLabelTokens,
+      conditionLines: view.conditionLines,
+      conditionLineTokens: view.conditionLineTokens,
+      effectsSummary: view.effectClauses,
+      covered:
+        !(captainSeatOnly && seat === 'friend') &&
+        teamCoversTier(tier, tiers, members, isComplete),
+      captainSeatOnly,
+      boosted: isBoostedAbilityCoverageTier(tier),
+      pendingFieldConditions: tier.fieldConditions
+        .map((condition) => condition.rawClause)
+        .filter(Boolean),
+      pendingTriggerConditions: tier.triggerConditions
+        .map((condition) => condition.rawClause)
+        .filter(Boolean),
+      pendingTeamConditions: tier.teamConditions
+        .map((condition) => condition.rawClause)
+        .filter(Boolean),
+    };
+  });
 }
 
 function teamCoversTier(

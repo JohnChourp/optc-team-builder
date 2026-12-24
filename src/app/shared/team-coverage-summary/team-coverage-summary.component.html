@@ -5,60 +5,63 @@
         <span class="team-coverage-summary__eyebrow">{{ t('eyebrow') }}</span>
         <h3 class="team-coverage-summary__title">{{ t('title') }}</h3>
       </header>
-      <ul class="team-coverage-summary__tiers">
-        @for (tier of summary().tiers; track tier.tier) {
-          <li
-            class="team-coverage-summary__tier"
-            [class.team-coverage-summary__tier--both]="tier.captureSource === 'both'"
-            [class.team-coverage-summary__tier--captain]="tier.captureSource === 'captain-only'"
-            [class.team-coverage-summary__tier--friend]="tier.captureSource === 'friend-only'"
-            [class.team-coverage-summary__tier--none]="tier.captureSource === 'none'"
-            [attr.data-test]="'team-coverage-tier-' + tier.tier"
-          >
-            <div class="team-coverage-summary__tier-header">
-              <span class="team-coverage-summary__tier-label"
-                >{{ t('tierLabel', { tier: tier.tier }) }}</span
-              >
-              <span class="team-coverage-summary__tier-scope">@for (token of tier.scopeLabelTokens; track $index) {@if (!$first) {<span aria-hidden="true"> · </span>}@if (token.key) {{{ token.key | transloco: token.params }}} @else {{{ token.text }}}}</span>
-              @if (tier.kind; as kind) {
-                <span class="team-coverage-summary__tier-kind">
-                  {{ t('tierKinds.' + kind) }}
-                </span>
-              }
-              <span class="team-coverage-summary__tier-status"
-                >{{ t(statusKey(tier.captureSource)) }}</span
-              >
-            </div>
-            @if (tier.conditionLines.length > 0) {
-              <ul class="team-coverage-summary__conditions">
-                @for (tokens of tier.conditionLineTokens; track $index) {
-                  <li>@for (token of tokens; track $index) {@if (token.key) {{{ token.key | transloco: token.params }}} @else {{{ token.text }}}}</li>
-                }
-              </ul>
-            }
-            @if (tier.effectsSummary.length > 0) {
-              <ul class="team-coverage-summary__effects">
-                @for (effect of tier.effectsSummary; track effect) {
-                  <li>{{ effect }}</li>
-                }
-              </ul>
-            }
-            @if (tier.pendingTriggerConditions.length > 0 || tier.pendingFieldConditions.length > 0) {
-              <p class="team-coverage-summary__note">
-                {{
-                  t('pendingConditions', {
-                    conditions:
-                      [
-                        ...tier.pendingTriggerConditions,
-                        ...tier.pendingFieldConditions,
-                      ].join(' · '),
-                  })
-                }}
-              </p>
-            }
-          </li>
+      @for (leader of summary().leaders; track leader.seat) {
+        @if (leader.seat !== 'both') {
+          <h4 class="team-coverage-summary__leader">
+            {{ t('leaders.' + leader.seat, { name: leader.name }) }}
+          </h4>
         }
-      </ul>
+        <ul class="team-coverage-summary__tiers">
+          @for (tier of leader.tiers; track tier.tier) {
+            <li
+              class="team-coverage-summary__tier"
+              [class.team-coverage-summary__tier--covered]="tier.covered"
+              [class.team-coverage-summary__tier--none]="!tier.covered"
+              [attr.data-test]="'team-coverage-tier-' + leader.seat + '-' + tier.tier"
+            >
+              <div class="team-coverage-summary__tier-header">
+                <span class="team-coverage-summary__tier-label"
+                  >{{ t('tierLabel', { tier: tier.tier }) }}</span
+                >
+                <span class="team-coverage-summary__tier-scope">@for (token of tier.scopeLabelTokens; track $index) {@if (!$first) {<span aria-hidden="true"> · </span>}@if (token.key) {{{ token.key | transloco: token.params }}} @else {{{ token.text }}}}</span>
+                <span class="team-coverage-summary__tier-kind">
+                  {{ t('tierKinds.' + tier.kind) }}
+                </span>
+                <span class="team-coverage-summary__tier-status"
+                  >{{ t(statusKey(tier, leader.seat)) }}</span
+                >
+              </div>
+              @if (tier.conditionLines.length > 0) {
+                <ul class="team-coverage-summary__conditions">
+                  @for (tokens of tier.conditionLineTokens; track $index) {
+                    <li>@for (token of tokens; track $index) {@if (token.key) {{{ token.key | transloco: token.params }}} @else {{{ token.text }}}}</li>
+                  }
+                </ul>
+              }
+              @if (tier.effectsSummary.length > 0) {
+                <ul class="team-coverage-summary__effects">
+                  @for (effect of tier.effectsSummary; track effect) {
+                    <li>{{ effect }}</li>
+                  }
+                </ul>
+              }
+              @if (tier.pendingTriggerConditions.length > 0 || tier.pendingFieldConditions.length > 0) {
+                <p class="team-coverage-summary__note">
+                  {{
+                    t('pendingConditions', {
+                      conditions:
+                        [
+                          ...tier.pendingTriggerConditions,
+                          ...tier.pendingFieldConditions,
+                        ].join(' · '),
+                    })
+                  }}
+                </p>
+              }
+            </li>
+          }
+        </ul>
+      }
     </section>
   }
 </ng-container>

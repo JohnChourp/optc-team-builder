@@ -28,6 +28,14 @@
   letter-spacing: 0.01em;
 }
 
+.team-coverage-summary__leader {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: rgba(245, 200, 76, 0.95);
+  overflow-wrap: anywhere;
+}
+
 .team-coverage-summary__tiers {
   list-style: none;
   margin: 0;
@@ -45,15 +53,9 @@
   background: rgba(255, 255, 255, 0.04);
 }
 
-.team-coverage-summary__tier--both {
+.team-coverage-summary__tier--covered {
   border-color: rgba(102, 220, 130, 0.55);
   background: rgba(102, 220, 130, 0.12);
-}
-
-.team-coverage-summary__tier--captain,
-.team-coverage-summary__tier--friend {
-  border-color: rgba(245, 200, 76, 0.55);
-  background: rgba(245, 200, 76, 0.1);
 }
 
 .team-coverage-summary__tier--none {

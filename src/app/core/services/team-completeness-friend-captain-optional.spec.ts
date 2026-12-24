@@ -46,16 +46,14 @@ describe('a team with no Friend Captain is complete everywhere', () => {
     const summary = resolveTeamCoverageSummary({ captain, friendCaptain: null, members: friendless });
 
     expect(summary.isComplete).toBe(true);
-    expect(summary.tiers.map((tier) => tier.captureSource)).toEqual(['captain-only']);
+    expect(summary.leaders).toMatchObject([{ seat: 'captain', tiers: [{ covered: true }] }]);
 
     expect(
-      resolveTeamCoverageSummary({ captain, friendCaptain: captain, members: withFriendCaptain }).tiers.map(
-        (tier) => tier.captureSource,
-      ),
-    ).toEqual(['both']);
+      resolveTeamCoverageSummary({ captain, friendCaptain: captain, members: withFriendCaptain }).leaders,
+    ).toMatchObject([{ seat: 'both', tiers: [{ covered: true }] }]);
     expect(
       resolveTeamCoverageSummary({ captain, friendCaptain: null, members: missingASub }),
-    ).toMatchObject({ isComplete: false, tiers: [{ captureSource: 'none' }] });
+    ).toMatchObject({ isComplete: false, leaders: [{ seat: 'captain', tiers: [{ covered: false }] }] });
   });
 
   it('shows the team coverage panel, fed the way the four screens feed it', () => {
@@ -87,7 +85,8 @@ describe('a team with no Friend Captain is complete everywhere', () => {
       )?.value;
 
     expect(tierCoverage([1001, null, 2001, 2002, 2003, 2004])).toBe(1);
-    expect(tierCoverage([1001, 1001, 2001, 2002, 2003, 2004])).toBe(1);
+    // 1amndjnudcd: each leader seat counts its own tiers, as each seat gives its own boost.
+    expect(tierCoverage([1001, 1001, 2001, 2002, 2003, 2004])).toBe(2);
     expect(tierCoverage([1001, null, 2001, 2002, 2003, null])).toBe(0);
   });
 });

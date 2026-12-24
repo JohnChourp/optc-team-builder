@@ -520,6 +520,7 @@ const ACTION_SPECIAL_PERFECT_PATTERN = /\bperforms?\s+PERFECT\s+with\s+their\s+A
 const HP_THRESHOLD_PATTERN = /\bHP\s+is\s+(below|above)\s+(\d+)\s*%/i;
 const DEFEATED_ENEMY_PATTERN = /\bdefeated\s+an?\s+enemy\s+last\s+turn\b/i;
 const REQUIRES_CAPTAIN_PATTERN = /\b(?:this character is your Captain|if you have this character as your Captain)\b/i;
+const REQUIRES_EITHER_CAPTAIN_PATTERN = /\bthis character is your Captain or (?:your )?Friend Captain\b/i;
 const FOR_N_TURNS_PATTERN = /\bfor\s+(\d+)\s+turns?\b/i;
 // Produces an ordered list of tiers (1-indexed) describing distinct (conditions → effects) bundles
 // in the captain ability. Tier 1 is the baseline — clauses that apply with the broadest scope (or
@@ -1347,9 +1348,10 @@ function resolveConditionalSentenceMetadata(sentence) {
     REQUIRES_CAPTAIN_PATTERN.test(sentence) &&
     !teamConditions.some((condition) => condition.kind === 'requires-captain')
   ) {
+    const eitherCaptain = REQUIRES_EITHER_CAPTAIN_PATTERN.exec(sentence);
     teamConditions.push({
-      kind: 'requires-captain',
-      rawClause: REQUIRES_CAPTAIN_PATTERN.exec(sentence)?.[0] ?? '',
+      kind: eitherCaptain ? 'requires-friend-captain' : 'requires-captain',
+      rawClause: (eitherCaptain ?? REQUIRES_CAPTAIN_PATTERN.exec(sentence))?.[0] ?? '',
     });
   }
 

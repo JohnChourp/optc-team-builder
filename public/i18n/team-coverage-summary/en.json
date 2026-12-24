@@ -2,10 +2,14 @@
   "eyebrow": "Captain Ability tier analysis",
   "title": "Team Coverage",
   "tierLabel": "Tier {{tier}}",
+  "leaders": {
+    "captain": "Captain: {{name}}",
+    "friend": "Friend Captain: {{name}}"
+  },
   "tierStatus": {
     "both": "Both",
     "captainOnly": "Captain",
-    "friendOnly": "Friend",
+    "covered": "Covered",
     "none": "Not covered"
   },
   "tierKinds": {

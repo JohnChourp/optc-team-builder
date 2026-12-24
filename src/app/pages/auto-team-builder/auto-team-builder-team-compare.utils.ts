@@ -14,7 +14,10 @@ import {
   type ShipRecord,
 } from '../../core/models/optc.models';
 import { resolveCrewSeatAbilities } from '../../core/services/captain-condition-abilities.utils';
-import { resolveTeamCoverageSummary } from '../../core/services/team-coverage-summary.utils';
+import {
+  countCoveredLeaderTiers,
+  resolveTeamCoverageSummary,
+} from '../../core/services/team-coverage-summary.utils';
 import {
   SAVED_TEAM_SHARE_SOURCE,
   buildSavedTeamsTransferPayloadFromSharePayload,
@@ -553,10 +556,7 @@ function buildMetrics(
     metric('crewmateAbilities', categoryCounts.get('crewmate')?.size ?? 0),
     metric('potentialAbilities', categoryCounts.get('potential')?.size ?? 0),
     metric('supportAbilities', categoryCounts.get('support')?.size ?? 0),
-    metric(
-      'captainTierCoverage',
-      summary.tiers.filter((tier) => tier.captureSource !== 'none').length,
-    ),
+    metric('captainTierCoverage', countCoveredLeaderTiers(summary)),
     metric('ship', shipId ? 1 : 0),
   ];
 }

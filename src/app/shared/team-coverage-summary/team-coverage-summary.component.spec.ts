@@ -125,6 +125,7 @@ function createCharacter(id: number, cost: number, captainAbilityCoverage?: Char
 }
 
 const captain = createCharacter(4571, 70, costSeventyCoverage);
+const otherCaptain = createCharacter(4572, 70, costSeventyCoverage);
 const leaderWithoutTiers = createCharacter(1, 70);
 const team = (cost: number) => Array.from({ length: 6 }, (_, index) => createCharacter(9001 + index, cost));
 
@@ -154,32 +155,58 @@ describe('TeamCoverageSummaryComponent', () => {
   });
 
   it.each([
-    { when: 'both leaders cover it', captainInput: captain, friendInput: captain, cost: 70, source: 'both', label: 'Both' },
-    { when: 'only the Captain covers it', captainInput: captain, friendInput: leaderWithoutTiers, cost: 70, source: 'captain-only', label: 'Captain' },
-    { when: 'only the Friend Captain covers it', captainInput: leaderWithoutTiers, friendInput: captain, cost: 70, source: 'friend-only', label: 'Friend' },
-    { when: 'the team misses it', captainInput: captain, friendInput: captain, cost: 55, source: 'none', label: 'Not covered' },
-  ])('labels a tier by who covers it when $when', ({ captainInput, friendInput, cost, source, label }) => {
+    { when: 'the same character leads twice', captainInput: captain, friendInput: captain, cost: 70, seats: ['both'], label: 'Both' },
+    { when: 'only the Captain has tiers', captainInput: captain, friendInput: leaderWithoutTiers, cost: 70, seats: ['captain'], label: 'Covered' },
+    { when: 'only the Friend Captain has tiers', captainInput: leaderWithoutTiers, friendInput: captain, cost: 70, seats: ['friend'], label: 'Covered' },
+    { when: 'two different leaders have tiers', captainInput: captain, friendInput: otherCaptain, cost: 70, seats: ['captain', 'friend'], label: 'Covered' },
+    { when: 'the team misses it', captainInput: captain, friendInput: captain, cost: 55, seats: ['both'], label: 'Not covered' },
+  ])('labels each tier in the list of its own leader when $when', ({ captainInput, friendInput, cost, seats, label }) => {
     const component = render({ captain: captainInput, friendCaptain: friendInput, cost });
-    const [tier] = component.summary().tiers;
+    const { leaders } = component.summary();
 
-    expect(tier?.captureSource).toBe(source);
-    expect(shown('en', component.statusKey(source))).toBe(label);
-    expect(shown('el', component.statusKey(source))).toEqual(expect.any(String));
+    expect(leaders.map((leader) => leader.seat)).toEqual(seats);
+    for (const leader of leaders) {
+      const key = component.statusKey(leader.tiers[0]!, leader.seat);
+      expect(shown('en', key)).toBe(label);
+      expect(shown('el', key)).toEqual(expect.any(String));
+    }
   });
 
   it('recomputes when an input changes, rather than keeping the first team it saw', () => {
     const component = render({ captain, friendCaptain: null, cost: 70 });
-    expect(component.summary().tiers[0]?.captureSource).toBe('captain-only');
+    expect(component.summary().leaders).toMatchObject([{ seat: 'captain', tiers: [{ covered: true }] }]);
 
     component.friendCaptain = captain;
-    expect(component.summary().tiers[0]?.captureSource).toBe('both');
+    expect(component.summary().leaders).toMatchObject([{ seat: 'both', tiers: [{ covered: true }] }]);
 
     component.members = team(55);
-    expect(component.summary().tiers[0]?.captureSource).toBe('none');
+    expect(component.summary().leaders).toMatchObject([{ seat: 'both', tiers: [{ covered: false }] }]);
   });
 
-  it('labels a source it does not know as not covered, never as covered', () => {
-    expect(new TeamCoverageSummaryComponent().statusKey('unexpected')).toBe('tierStatus.none');
+  it('names the leader above each list, and leaves the one list of a doubled leader without a name', () => {
+    expect(template).toMatch(/@if \(leader\.seat !== 'both'\) \{\s*<h4/u);
+    expect(template).toContain("t('leaders.' + leader.seat, { name: leader.name })");
+    for (const seat of ['captain', 'friend']) {
+      expect(shown('en', `leaders.${seat}`)).toContain('{{name}}');
+      expect(shown('el', `leaders.${seat}`)).toContain('{{name}}');
+    }
+  });
+
+  it('says Captain, not Both, for a tier only the Captain seat gets', () => {
+    const component = new TeamCoverageSummaryComponent();
+    const status = (covered: boolean, captainSeatOnly: boolean, seat: 'captain' | 'friend' | 'both') =>
+      shown('en', component.statusKey({ covered, captainSeatOnly }, seat));
+
+    expect(status(true, true, 'both')).toBe('Captain');
+    expect(status(true, false, 'both')).toBe('Both');
+    expect(status(true, true, 'captain')).toBe('Covered');
+    expect(status(false, true, 'both')).toBe('Not covered');
+    expect(shown('el', 'tierStatus.captainOnly')).toBe('Captain');
+  });
+
+  it('colours a tier by its own answer, covered or not', () => {
+    expect(template).toContain('[class.team-coverage-summary__tier--covered]="tier.covered"');
+    expect(template).toContain('[class.team-coverage-summary__tier--none]="!tier.covered"');
   });
 
   it('has copy in both languages for every key its template builds, every tier kind included', () => {
@@ -188,8 +215,8 @@ describe('TeamCoverageSummaryComponent', () => {
     const everyKind: [Exclude<CaptainCoverageTierKind, (typeof kinds)[number]>] extends [never] ? true : false = true;
     expect(everyKind).toBe(true);
 
-    expect(template).toContain("t('tierKinds.' + kind)");
-    expect(template).toContain('t(statusKey(tier.captureSource))');
+    expect(template).toContain("t('tierKinds.' + tier.kind)");
+    expect(template).toContain('t(statusKey(tier, leader.seat))');
 
     for (const key of ['eyebrow', 'title', 'tierLabel', 'pendingConditions', ...kinds.map((kind) => `tierKinds.${kind}`)]) {
       expect(shown('en', key), `en: ${key}`).toEqual(expect.any(String));

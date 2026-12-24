@@ -350,6 +350,21 @@ describe('extractCoverageTiers', () => {
     });
   });
 
+  /*
+   * 1amndjnudcd. The Team Coverage panel counts a `requires-captain` tier from the Captain seat only,
+   * so a text that names both seats needs its own kind. Specials write it; no Captain Ability does yet.
+   */
+  it.each([
+    ['this character is your Captain', 'requires-captain'],
+    ['this character is your Captain or Friend Captain', 'requires-friend-captain'],
+  ])('reads which leader seats "%s" names', (rawClause, kind) => {
+    const tiers = extractCoverageTiers(
+      `Boosts ATK of all characters by 3x. If ${rawClause}, boosts ATK of all characters by 5x.`,
+    );
+
+    expect(tiers.flatMap((tier) => tier.teamConditions)).toEqual([{ kind, rawClause }]);
+  });
+
   it('drops HP-dependent variable damage reduction clauses from the tier (Coby #5055)', () => {
     const tiers = extractCoverageTiers(
       "Boosts ATK of Fighter characters by 2x, reduces damage received by 0%-30% depending on the crew's current HP",

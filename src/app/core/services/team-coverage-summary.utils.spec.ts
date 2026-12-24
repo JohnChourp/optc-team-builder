@@ -8,7 +8,8 @@ import {
   type CharacterCaptainAbilityCoverageTier,
   type CharacterDetailRecord,
 } from '../models/optc.models';
-import { resolveTeamCoverageSummary } from './team-coverage-summary.utils';
+import { BOOSTED_ABILITY_BRANCH_LABEL } from '../grammar/captain-boost-grammar';
+import { countCoveredLeaderTiers, resolveTeamCoverageSummary } from './team-coverage-summary.utils';
 
 describe('resolveTeamCoverageSummary', () => {
   it('returns isComplete=false when the team has fewer than 6 members', () => {
@@ -19,10 +20,12 @@ describe('resolveTeamCoverageSummary', () => {
       members: [createCharacter({ id: 9001, cost: 70 })],
     });
     expect(summary.isComplete).toBe(false);
-    expect(summary.tiers.every((tier) => tier.captureSource === 'none')).toBe(true);
+    expect(summary.leaders.map((leader) => leader.tiers.map((tier) => tier.covered))).toEqual([
+      [false, false, false],
+    ]);
   });
 
-  it('marks Tier 2 as covered by both captains when all 6 team members are Cost 70+', () => {
+  it('marks Tier 2 as covered in the list of each leader when all 6 team members are Cost 70+', () => {
     const captain = createCharacter({ id: 4571, captainAbilityCoverage: buildImuCoverage() });
     const friend = createCharacter({ id: 4572, captainAbilityCoverage: buildImuCoverage() });
     const team = Array.from({ length: 6 }, (_, index) =>
@@ -32,17 +35,14 @@ describe('resolveTeamCoverageSummary', () => {
     const summary = resolveTeamCoverageSummary({ captain, friendCaptain: friend, members: team });
 
     expect(summary.isComplete).toBe(true);
-    const tier1 = summary.tiers.find((tier) => tier.tier === 1);
-    const tier2 = summary.tiers.find((tier) => tier.tier === 2);
-    const tier3 = summary.tiers.find((tier) => tier.tier === 3);
-
     // Tier 1 is the "all other" fallback — when every member qualifies for Tier 2, no one matches
-    // the fallback, so Tier 1 is not covered.
-    expect(tier1?.captureSource).toBe('none');
-    expect(tier2?.captureSource).toBe('both');
-    // Tier 3 has the same character conditions as Tier 2 (Cost 70+); the trigger is in-fight only
-    // and not blocking from a team-composition perspective.
-    expect(tier3?.captureSource).toBe('both');
+    // the fallback, so Tier 1 is not covered. Tier 3 has the same character conditions as Tier 2
+    // (Cost 70+); the trigger is in-fight only and not blocking from a team-composition perspective.
+    // It also asks "this character is your Captain", which the Friend Captain never is.
+    expect(coveredBySeat(summary)).toEqual({
+      captain: { 1: false, 2: true, 3: true },
+      friend: { 1: false, 2: true, 3: false },
+    });
   });
 
   it('marks Tier 1 as covered when all 6 members fall in the fallback-other tier', () => {
@@ -56,14 +56,10 @@ describe('resolveTeamCoverageSummary', () => {
       members: team,
     });
 
-    const tier1 = summary.tiers.find((tier) => tier.tier === 1);
-    const tier2 = summary.tiers.find((tier) => tier.tier === 2);
-
-    expect(tier1?.captureSource).toBe('both');
-    expect(tier2?.captureSource).toBe('none');
+    expect(coveredBySeat(summary)).toEqual({ both: { 1: true, 2: false, 3: false } });
   });
 
-  it('returns captain-only when friend captain has no tier data', () => {
+  it('lists only the Captain when the Friend Captain has no tier data', () => {
     const captain = createCharacter({ id: 4571, captainAbilityCoverage: buildImuCoverage() });
     const friendWithoutCoverage = createCharacter({ id: 1 });
     const team = Array.from({ length: 6 }, (_, index) =>
@@ -74,7 +70,7 @@ describe('resolveTeamCoverageSummary', () => {
       friendCaptain: friendWithoutCoverage,
       members: team,
     });
-    expect(summary.tiers.find((tier) => tier.tier === 2)?.captureSource).toBe('captain-only');
+    expect(coveredBySeat(summary)).toEqual({ captain: { 1: false, 2: true, 3: true } });
   });
 
   it('respects crew-composition team conditions when checking a tier', () => {
@@ -148,8 +144,7 @@ describe('resolveTeamCoverageSummary', () => {
     });
     // Tier 2 character condition is "Free Spirit class" — only 4 of 6 members satisfy it.
     // Even though team composition (4+ FS) holds, not every member qualifies → tier 2 = none.
-    const tier2 = summary.tiers.find((tier) => tier.tier === 2);
-    expect(tier2?.captureSource).toBe('none');
+    expect(coveredBySeat(summary)).toEqual({ both: { 1: true, 2: false } });
 
     const team6FreeSpirit = Array.from({ length: 6 }, (_, i) =>
       createCharacter({ id: 8100 + i, classes: ['Free Spirit'] }),
@@ -159,8 +154,7 @@ describe('resolveTeamCoverageSummary', () => {
       friendCaptain: captain,
       members: team6FreeSpirit,
     });
-    const tier2Full = summary2.tiers.find((tier) => tier.tier === 2);
-    expect(tier2Full?.captureSource).toBe('both');
+    expect(coveredBySeat(summary2)).toEqual({ both: { 1: true, 2: true } });
   });
 
   it('covers team-only conditional tiers when their crew condition is satisfied', () => {
@@ -185,7 +179,7 @@ describe('resolveTeamCoverageSummary', () => {
       friendCaptain: captain,
       members: fullFreeSpiritTeam,
     });
-    const coveredTier = coveredSummary.tiers.find((tier) => tier.tier === 2);
+    const coveredTier = coveredSummary.leaders[0]?.tiers.find((tier) => tier.tier === 2);
 
     expect(coveredTier).toMatchObject({
       kind: 'conditional',
@@ -198,16 +192,16 @@ describe('resolveTeamCoverageSummary', () => {
        */
       conditionLines: ['Team: crew has 4+ Free Spirit'],
       effectsSummary: ['reduces Special Use Limit duration by 10 turns'],
-      captureSource: 'both',
+      covered: true,
     });
 
     const uncoveredTier = resolveTeamCoverageSummary({
       captain,
       friendCaptain: captain,
       members: partialFreeSpiritTeam,
-    }).tiers.find((tier) => tier.tier === 2);
+    }).leaders[0]?.tiers.find((tier) => tier.tier === 2);
 
-    expect(uncoveredTier?.captureSource).toBe('none');
+    expect(uncoveredTier?.covered).toBe(false);
   });
 
   it('requires all slots to share one type for Dominant Type target coverage', () => {
@@ -271,15 +265,134 @@ describe('resolveTeamCoverageSummary', () => {
         captain,
         friendCaptain: captain,
         members: mixedDominantTeam,
-      }).tiers[0]?.captureSource,
-    ).toBe('none');
+      }).leaders[0]?.tiers[0]?.covered,
+    ).toBe(false);
     expect(
       resolveTeamCoverageSummary({
         captain,
         friendCaptain: captain,
         members: fullDominantTeam,
-      }).tiers[0]?.captureSource,
-    ).toBe('both');
+      }).leaders[0]?.tiers[0]?.covered,
+    ).toBe(true);
+  });
+
+  /*
+   * 1amndjnudcd. A tier number is a position inside one Captain Ability, so the panel never lines two
+   * different leaders up by it. It used to: Imu as Captain with Kid as Friend Captain read
+   * "Tier 2 · Cost 70+ · ATK 6x: Friend", Imu's text beside a mark that was about Kid's Tier 2.
+   */
+  it('lists two different leaders apart, each tier with its own text and its own answer', () => {
+    const imu = createCharacter({
+      id: 4571,
+      name: 'Imu',
+      cost: 99,
+      classes: ['Driven'],
+      captainAbilityCoverage: buildImuCoverage(),
+    });
+    // Cost 65, so the team misses Imu's Cost 70+ tier while everyone is Driven for Kid's.
+    const kid = createCharacter({
+      id: 4549,
+      name: 'Kid',
+      cost: 65,
+      classes: ['Driven'],
+      captainAbilityCoverage: buildDrivenCoverage(),
+    });
+    const subs = Array.from({ length: 4 }, (_, index) =>
+      createCharacter({ id: 9001 + index, cost: 99, classes: ['Driven'] }),
+    );
+
+    const summary = resolveTeamCoverageSummary({
+      captain: imu,
+      friendCaptain: kid,
+      members: [imu, kid, ...subs],
+    });
+
+    expect(
+      summary.leaders.map(({ seat, name, tiers }) => ({
+        seat,
+        name,
+        tiers: tiers.map(({ tier, effectsSummary, covered }) => [tier, effectsSummary[0], covered]),
+      })),
+    ).toEqual([
+      {
+        seat: 'captain',
+        name: 'Imu',
+        tiers: [
+          [1, 'boosts ATK of all other characters by 4x', false],
+          [2, 'Boosts ATK of Cost 70 or more characters by 6x', false],
+          [3, 'boosts ATK of Cost 70 or more characters by 6.5x', false],
+        ],
+      },
+      {
+        seat: 'friend',
+        name: 'Kid',
+        tiers: [
+          [1, 'boosts ATK of Driven characters by 5x', true],
+          [2, 'boosts ATK of Driven characters by 6x', true],
+        ],
+      },
+    ]);
+  });
+
+  it('keeps one list when the same character holds both leader seats', () => {
+    const imu = createCharacter({ id: 4571, cost: 99, captainAbilityCoverage: buildImuCoverage() });
+    const summary = resolveTeamCoverageSummary({
+      captain: imu,
+      // The hosts can hold two copies of one record, so the id decides, not the object.
+      friendCaptain: { ...imu },
+      members: Array.from({ length: 6 }, (_, index) => createCharacter({ id: 9001 + index, cost: 70 })),
+    });
+
+    expect(coveredBySeat(summary)).toEqual({ both: { 1: false, 2: true, 3: true } });
+  });
+
+  /*
+   * 1amndjnxp63 (owner, 2026-12-24). The game writes "your Captain or Friend Captain" where the
+   * Friend Captain counts too, and specials already read "your Captain" as that one seat.
+   */
+  it('counts a tier for "your Captain" from the Captain seat only', () => {
+    const imu = createCharacter({ id: 4571, cost: 99, captainAbilityCoverage: buildImuCoverage() });
+    const members = Array.from({ length: 6 }, (_, index) => createCharacter({ id: 9001 + index, cost: 70 }));
+    const asCaptain = resolveTeamCoverageSummary({ captain: imu, friendCaptain: null, members });
+    const asFriend = resolveTeamCoverageSummary({ captain: null, friendCaptain: imu, members });
+    const twice = resolveTeamCoverageSummary({ captain: imu, friendCaptain: imu, members });
+
+    expect(coveredBySeat(asCaptain)).toEqual({ captain: { 1: false, 2: true, 3: true } });
+    expect(coveredBySeat(asFriend)).toEqual({ friend: { 1: false, 2: true, 3: false } });
+    expect(twice.leaders[0]?.tiers.map((tier) => tier.captainSeatOnly)).toEqual([false, false, true]);
+
+    expect(countCoveredLeaderTiers(asCaptain)).toBe(2);
+    expect(countCoveredLeaderTiers(asFriend)).toBe(1);
+    expect(countCoveredLeaderTiers(twice)).toBe(3);
+  });
+
+  it('keeps a Boosted Ability tier in the list, marked, and leaves it out of the count', () => {
+    const robin = createCharacter({ id: 3445, captainAbilityCoverage: buildBoostedCoverage() });
+    const kid = createCharacter({
+      id: 4549,
+      classes: ['Fighter', 'Driven'],
+      captainAbilityCoverage: buildDrivenCoverage(),
+    });
+    const members = Array.from({ length: 6 }, (_, index) =>
+      createCharacter({ id: 9001 + index, classes: ['Driven'] }),
+    );
+    const count = (captain: CharacterDetailRecord | null, friendCaptain: CharacterDetailRecord | null) =>
+      countCoveredLeaderTiers(resolveTeamCoverageSummary({ captain, friendCaptain, members }));
+
+    const [leader] = resolveTeamCoverageSummary({ captain: robin, friendCaptain: null, members }).leaders;
+    expect(leader?.tiers.map(({ tier, boosted, covered }) => ({ tier, boosted, covered }))).toEqual([
+      { tier: 1, boosted: false, covered: true },
+      { tier: 2, boosted: true, covered: true },
+    ]);
+
+    expect(count(robin, null)).toBe(1);
+    expect(count(kid, null)).toBe(2);
+    // Each leader counts its own tiers, not the numbers the two happen to share.
+    expect(count(robin, kid)).toBe(3);
+    // The same character in both seats boosts twice, so its tiers count twice.
+    expect(count(kid, kid)).toBe(4);
+    expect(count(robin, robin)).toBe(2);
+    expect(count(null, null)).toBe(0);
   });
 
   it('renders tier kind and tier condition lines in the shared summary panel', () => {
@@ -297,13 +410,113 @@ describe('resolveTeamCoverageSummary', () => {
       readFileSync(resolve(process.cwd(), 'public/i18n/team-coverage-summary/el.json'), 'utf8'),
     ) as { tierKinds?: Record<string, string> };
 
-    expect(template).toContain("t('tierKinds.' + kind)");
+    expect(template).toContain("t('tierKinds.' + tier.kind)");
     expect(template).toContain('tier.conditionLines');
     expect(template).toContain('team-coverage-summary__conditions');
     expect(englishTranslations.tierKinds?.['conditional']).toBe('Conditional');
     expect(greekTranslations.tierKinds?.['conditional']).toBe('Υπό συνθήκη');
   });
 });
+
+/** What the panel says, by leader seat and tier number. */
+function coveredBySeat(summary: ReturnType<typeof resolveTeamCoverageSummary>) {
+  return Object.fromEntries(
+    summary.leaders.map((leader) => [
+      leader.seat,
+      Object.fromEntries(leader.tiers.map((tier) => [tier.tier, tier.covered])),
+    ]),
+  );
+}
+
+/** Kid #4549's first two tiers: the same characters, the second only while HP is below 50%. */
+function buildDrivenCoverage(): CharacterCaptainAbilityCoverage {
+  const driven: CharacterCaptainAbilityCoverageTier = {
+    tier: 1,
+    kind: 'baseline',
+    scope: 'subset',
+    characterConditions: {
+      universal: false,
+      fallbackOther: false,
+      selfOnly: false,
+      types: [],
+      classes: ['Driven'],
+      characterTags: [],
+    },
+    teamConditions: [],
+    fieldConditions: [],
+    triggerConditions: [],
+    clauses: ['boosts ATK of Driven characters by 5x'],
+    atkBoost: 5,
+  };
+
+  return {
+    entries: [
+      {
+        key: 'captain',
+        label: 'Captain Ability',
+        tiers: [
+          driven,
+          {
+            ...driven,
+            tier: 2,
+            kind: 'conditional',
+            triggerConditions: [{ kind: 'hp-below', hpPercent: 50, rawClause: 'HP is below 50%' }],
+            clauses: ['boosts ATK of Driven characters by 6x'],
+            atkBoost: 6,
+          },
+        ],
+      },
+    ],
+  };
+}
+
+/** Robin #3445: ATK 3x for everyone, 5x in her Boosted Ability. */
+function buildBoostedCoverage(): CharacterCaptainAbilityCoverage {
+  const normal: CharacterCaptainAbilityCoverageTier = {
+    tier: 1,
+    kind: 'baseline',
+    scope: 'crew-wide',
+    characterConditions: {
+      universal: true,
+      fallbackOther: false,
+      selfOnly: false,
+      types: [],
+      classes: [],
+      characterTags: [],
+    },
+    teamConditions: [],
+    fieldConditions: [],
+    triggerConditions: [],
+    clauses: ['Boosts ATK of all characters by 3x'],
+    atkBoost: 3,
+  };
+
+  return {
+    entries: [
+      {
+        key: 'captain',
+        label: 'Captain Ability',
+        tiers: [
+          normal,
+          {
+            ...normal,
+            tier: 2,
+            kind: 'conditional',
+            triggerConditions: [
+              {
+                kind: 'captain-branch-state',
+                branchLabel: BOOSTED_ABILITY_BRANCH_LABEL,
+                rawClause: `${BOOSTED_ABILITY_BRANCH_LABEL}:`,
+              },
+            ],
+            clauses: ['Boosts ATK of all characters by 5x'],
+            atkBoost: 5,
+          },
+        ],
+      },
+    ],
+  };
+}
 
 function buildImuCoverage(): CharacterCaptainAbilityCoverage {
   const tiers: CharacterCaptainAbilityCoverageTier[] = [

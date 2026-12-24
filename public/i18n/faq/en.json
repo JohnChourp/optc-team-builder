@@ -109,7 +109,7 @@
       "answer": "Three things on the result answer that, and they answer different questions. Read them in this order and you will know what you are saving.",
       "bullets": {
         "conditions": "The Captain condition line says whether your leaders cover this team: \"Both leaders pass\", \"Only one leader passes\", or \"Captain condition not met\". A partial result names which checks failed, and those are the ones to look at.",
-        "coverage": "Team Coverage breaks the Captain Ability down by tier and marks each one Both, Captain, Friend or Not covered. A tier marked \"Pending in-fight\" depends on something that only happens during the battle, so it is not a miss.",
+        "coverage": "Team Coverage breaks the Captain Ability down by tier and marks each one Covered or Not covered. Your Captain and your Friend Captain each get their own list, because Tier 2 of one has nothing to do with Tier 2 of the other. If the same character leads twice, you see one list, marked Both, or Captain for a tier that only your Captain gives. A tier marked \"Pending in-fight\" depends on something that only happens during the battle, so it is not a miss.",
         "report": "The Final team report says which of your own rules the team kept and which it relaxed. A Relaxed row is the thing to accept or fix before you save.",
         "cost": "In the Manual Team Builder the status line under the header adds the practical check: filled slots, whether the Captain seat is taken, and the team cost against your budget.",
         "compare": "If you already have a team for this stage, \"Compare teams\" puts the two side by side and marks the slots that changed."
