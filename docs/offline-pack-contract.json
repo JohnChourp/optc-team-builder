@@ -42,10 +42,10 @@
       "manifestKey": "thumbnailsGlo",
       "label": "Global thumbnails",
       "localBasePath": "assets/offline-packs/thumbnails-glo",
-      "measuredFileCount": 5457,
-      "measuredBytes": 55581026,
-      "manifestFileCount": 5457,
-      "manifestBytes": 55580107,
+      "measuredFileCount": 5460,
+      "measuredBytes": 55609057,
+      "manifestFileCount": 5460,
+      "manifestBytes": 55608138,
       "byteDrift": 919,
       "markerFiles": [
         ".pack-ready"
@@ -57,10 +57,10 @@
       "manifestKey": "thumbnailsJapan",
       "label": "Japan thumbnails",
       "localBasePath": "assets/offline-packs/thumbnails-jap",
-      "measuredFileCount": 5649,
-      "measuredBytes": 114824464,
-      "manifestFileCount": 5649,
-      "manifestBytes": 114825027,
+      "measuredFileCount": 5652,
+      "measuredBytes": 114852592,
+      "manifestFileCount": 5652,
+      "manifestBytes": 114853155,
       "byteDrift": -563,
       "markerFiles": [
         ".pack-ready"

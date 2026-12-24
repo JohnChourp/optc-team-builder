@@ -1,17 +1,17 @@
 {
-  "generatedAt": "2026-12-18T14:24:18.832Z",
+  "generatedAt": "2026-12-24T15:10:57.453Z",
   "sourceVersion": "36",
   "total": 636,
   "distinctClauses": 110,
   "totals": {
-    "triggerClauses": 923,
+    "triggerClauses": 924,
     "teamConditions": 327,
-    "clauses": 1250
+    "clauses": 1251
   },
   "unresolvedShare": {
-    "triggerClause": 0.6154,
+    "triggerClause": 0.6147,
     "teamConditionRawOnly": 0.208,
-    "overall": 0.5088
+    "overall": 0.5084
   },
   "byKind": {
     "teamConditionRawOnly": 68,
