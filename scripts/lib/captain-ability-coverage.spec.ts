@@ -573,6 +573,7 @@ describe('extractCoverageTiers', () => {
     expect(tiers[1]).toMatchObject({
       kind: 'conditional',
       atkBoost: 5.5,
+      hpBoost: 1.3,
       triggerConditions: [
         {
           kind: 'other',
@@ -582,6 +583,7 @@ describe('extractCoverageTiers', () => {
     });
     expect(tiers[1]?.clauses).toEqual([
       'Boosts ATK of Free Spirit and Fighter characters by 5.5x',
+      'boosts HP of Fighter and Free Spirit characters by 1.3x',
     ]);
   });
 
@@ -701,7 +703,11 @@ describe('extractCoverageTiers', () => {
         },
       ],
     });
-    expect(tiers[1]?.clauses).toEqual(['Boosts ATK of Driven characters by 4.5x']);
+    expect(tiers[1]?.hpBoost).toBe(1.4);
+    expect(tiers[1]?.clauses).toEqual([
+      'Boosts ATK of Driven characters by 4.5x',
+      'boosts HP of Driven characters by 1.4x',
+    ]);
   });
 
   it('keeps ranged alternative multipliers intact', () => {
@@ -724,6 +730,7 @@ describe('extractCoverageTiers', () => {
     expect(tiers[1]).toMatchObject({
       kind: 'conditional',
       atkBoost: 5.25,
+      hpBoost: 1.25,
       triggerConditions: [
         {
           kind: 'other',
@@ -733,6 +740,7 @@ describe('extractCoverageTiers', () => {
     });
     expect(tiers[1]?.clauses).toEqual([
       'Boosts ATK of Cerebral characters by 5.25x-5.775x',
+      'boosts HP of Cerebral characters by 1.25x',
     ]);
   });
 
@@ -1164,6 +1172,109 @@ describe('extractCoverageTiers', () => {
 
   it('leaves a "boosts their HP" rider alone when no earlier boost names a target', () => {
     expect(extractCoverageTiers('Boosts their HP by 1.2x.')).toEqual([]);
+  });
+
+  // 1amndjnudcc. The HP of a Captain ability has no condition of its own, so an ATK-only tier shows
+  // it too, however its condition is written. Texts from shipped Captains, some shortened.
+  describe('HP on a tier that boosts only ATK', () => {
+    it.each([
+      {
+        name: 'a separate "If ..., boosts ATK" sentence',
+        text: 'Boosts ATK of Shooter characters by 5x, boosts HP of all characters by 1.3x. If your crew has 6 Shooter characters, boosts ATK of Shooter characters by 6.5x.',
+        hpClause: 'boosts HP of all characters by 1.3x',
+        hpBoost: 1.3,
+      },
+      {
+        name: 'HP written with the ATK of the first tier (#934)',
+        text: 'Boosts ATK of Fighter characters by 2x and their HP by 1.5x. If HP is below 30% at the start of the turn, boosts ATK of Fighter characters by 2.75x instead.',
+        hpClause: 'boosts HP of Fighter characters by 1.5x',
+        hpBoost: 1.5,
+      },
+      {
+        name: 'HP and RCV written with the ATK of the first tier (#3522)',
+        text: 'Boosts ATK of all characters by 4.5x and their HP and RCV by 1.3x. If HP is below 30% at the start of the turn, boosts ATK of all characters by 5x instead.',
+        hpClause: 'boosts HP of all characters by 1.3x',
+        hpBoost: 1.3,
+      },
+      {
+        name: "an HP boost that mentions a character's ATK later (#3983)",
+        text: "Boosts ATK of [STR] and Powerhouse characters by 5.5x, by 6x instead if they have a beneficial orb, boosts HP of [STR] and Powerhouse characters by 1.5x, deals 500x character's ATK in [STR] damage to all enemies at the end of each turn.",
+        hpClause:
+          "boosts HP of [STR] and Powerhouse characters by 1.5x, deals 500x character's ATK in [STR] damage to all enemies at the end of each turn",
+        hpBoost: 1.5,
+      },
+    ])('shows it after $name', ({ text, hpClause, hpBoost }) => {
+      const tiers = extractCoverageTiers(text);
+      const conditional = tiers.find((tier) => tier.kind === 'conditional');
+
+      expect(tiers).toHaveLength(2);
+      expect(conditional?.hpBoost).toBe(hpBoost);
+      expect(conditional?.clauses).toHaveLength(2);
+      expect(conditional?.clauses[1]).toBe(hpClause);
+    });
+
+    it('never widens whom the tier boosts', () => {
+      const tiers = extractCoverageTiers(
+        'Boosts ATK of [STR] characters by 4x, by 5x instead if they are a Cost 40 or less character, boosts HP of all characters by 1.2x.',
+      );
+
+      expect(tiers[1]).toMatchObject({
+        atkBoost: 5,
+        hpBoost: 1.2,
+        scope: 'subset',
+        characterConditions: { universal: false, types: ['STR'], costRange: { max: 40 } },
+      });
+    });
+
+    it('shows it on a tier for some of the characters the HP is for (#3670)', () => {
+      const tiers = extractCoverageTiers(
+        'Boosts ATK of [DEX] characters by 4.5x, boosts ATK of [PSY] characters by 5.4x, boosts HP of [DEX] and [PSY] characters by 1.25x.',
+      );
+
+      expect(tiers.find((tier) => tier.atkBoost === 5.4)).toMatchObject({
+        hpBoost: 1.25,
+        characterConditions: { types: ['PSY'] },
+      });
+    });
+
+    it.each([
+      {
+        name: 'the HP is for other characters (#2447)',
+        text: 'Boosts ATK of Powerhouse characters by 2.25x and boosts ATK of [STR] characters by 1.2x. Boosts HP of Powerhouse characters by 1.2x.',
+        atkBoost: 1.2,
+      },
+      {
+        name: 'the HP is for fewer characters than the tier',
+        text: 'Boosts ATK of [STR] and [DEX] characters by 3x, by 4x instead if they have a beneficial orb, boosts HP of [STR] characters by 1.2x.',
+        atkBoost: 4,
+      },
+      {
+        name: 'the HP has a cost limit the tier does not',
+        text: 'Boosts ATK of [STR] characters by 3x, by 4x instead if they have a beneficial orb, boosts HP of [STR] Cost 40 or less characters by 1.2x.',
+        atkBoost: 4,
+      },
+      {
+        name: 'the tier is for "all other characters" and the HP is not (#4365)',
+        text: 'Boosts ATK of [PSY] characters by 6x, boosts ATK of all other characters by 4.5x, by 4.95x instead if they have the applicable tag, boosts HP of [PSY] characters by 1.35x.',
+        atkBoost: 4.95,
+      },
+      {
+        name: 'the HP has a condition of its own (#1793)',
+        text: 'If there is a [STR], [DEX] and [QCK] character in your crew, boosts ATK of [STR] characters by 2.75x and their HP by 1.3x. If there are no [PSY] or [INT] characters on your crew, boosts ATK of [STR] characters by 3.7125x instead.',
+        atkBoost: 3.7125,
+      },
+      {
+        name: 'the text has other states, and the HP is the first state’s',
+        text: 'Standard Captain: Boosts ATK of [STR] characters by 3x, boosts HP of [STR] characters by 1.2x. Powered Up Captain: Boosts ATK of [STR] characters by 4x, by 5x instead if they have a beneficial orb.',
+        atkBoost: 5,
+      },
+    ])('leaves it out when $name', ({ text, atkBoost }) => {
+      const tier = extractCoverageTiers(text).find((entry) => entry.atkBoost === atkBoost);
+
+      expect(tier).toBeDefined();
+      expect(tier?.hpBoost).toBeUndefined();
+      expect(tier?.clauses.join(' ')).not.toMatch(/\bHP\b/);
+    });
   });
 
   it('returns empty tiers for empty captain text', () => {

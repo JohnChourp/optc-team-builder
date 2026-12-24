@@ -65,6 +65,9 @@ const START_OF_FIGHT_EFFECT_PATTERN =
 const BRACKETED_LABEL_PATTERN = /\[([^\]]+)\]/g;
 const ATK_CLAUSE_PATTERN = /\batk\b/i;
 const HP_CLAUSE_PATTERN = /\bhp\b/i;
+const HP_ONLY_BOOST_PATTERN = /^(?:and\s+)?boosts?\s+HP\s+of\b/i;
+const ATK_WITH_THEIR_HP_PATTERN =
+  /\bboosts?\s+ATK\s+of\s+(.+?)\s+by\s+\d+(?:\.\d+)?x(?:-\d+(?:\.\d+)?x)?(?:\s+otherwise)?,?\s+(?:and\s+)?their\s+HP(?:\s+and\s+RCV)?\s+by\s+(\d+(?:\.\d+)?x(?:-\d+(?:\.\d+)?x)?)/i;
 const ATK_HP_BOOSTED_STAT_PATTERN =
   /\b(?:boosts?|adds?)\s+(?:(?:base\s+)?(?:atk|hp)|atk\s+and\s+hp)\b|\bboosts?\s+[^.;]{0,180}?\b(?:characters|units|crew)(?:'|’)?s?\s+(?:atk|hp)\b/i;
 const BOOST_TARGET_FRAGMENT_PATTERNS = [
@@ -684,8 +687,78 @@ function extractAbilityCoverageTiers(captainText) {
     }
   }
 
-  // 4. Renumber tiers sequentially after filtering.
-  return tiers.map((tier, index) => ({ ...tier, tier: index + 1 }));
+  // 4. An ATK-only tier also shows the HP that applies without a condition. A text with other states
+  // ("Powered Up Captain:") is left out: its conditional tiers do not say which state they belong
+  // to, and the HP read here is the default state's.
+  const sharedHpClauses = branchStateTiers.length > 0 ? [] : hpClauses.flatMap(extractHpOnlyClause);
+
+  // 5. Renumber tiers sequentially after filtering.
+  return tiers.map((tier, index) => ({
+    ...addSharedHpToAtkOnlyTier(tier, sharedHpClauses),
+    tier: index + 1,
+  }));
+}
+
+/**
+ * 1amndjnudcc. "Boosts ATK of X by 4.5x, by 5x instead if they have a beneficial orb and boosts HP
+ * of X by 1.25x": the x5 tier held only its ATK, though the HP has no condition and applies there
+ * too (owner, 2026-12-24: every wording, "If your crew has ..., boosts ATK" sentences included).
+ * Only `clauses` and `hpBoost` change. Whom the tier boosts, its conditions and its number stay, so
+ * no reader matches a different character.
+ */
+function addSharedHpToAtkOnlyTier(tier, sharedHpClauses) {
+  if (tier.atkBoost === undefined || tier.hpBoost !== undefined) {
+    return tier;
+  }
+
+  const hpClauses = sharedHpClauses.filter((clause) =>
+    hpClauseCoversTierTargets(clause, tier.characterConditions),
+  );
+
+  return hpClauses.length === 0
+    ? tier
+    : {
+        ...tier,
+        clauses: dedupeClauses([...tier.clauses, ...hpClauses]),
+        hpBoost: resolveTierBoost(hpClauses, 'hp'),
+      };
+}
+
+// "boosts ATK of X by 2x and their HP by 1.5x" gives "boosts HP of X by 1.5x": the ATK of that
+// clause is the baseline's. An HP boost that only mentions ATK later
+// ("... and deals 500x character's ATK in damage", #3983) stays whole.
+function extractHpOnlyClause(clause) {
+  if (!ATK_CLAUSE_PATTERN.test(clause) || HP_ONLY_BOOST_PATTERN.test(clause)) {
+    return [clause];
+  }
+
+  const match = ATK_WITH_THEIR_HP_PATTERN.exec(clause);
+  return match ? [`boosts HP of ${match[1]} by ${match[2]}`] : [];
+}
+
+// True when the HP reaches every character the tier boosts: #4365's HP is for [PSY], Free Spirit
+// and Slasher, so its "all other characters" tiers do not get it.
+function hpClauseCoversTierTargets(hpClause, target) {
+  const hp = resolveTierCharacterConditions([hpClause]);
+
+  if (hp.universal) {
+    return true;
+  }
+  if ([hp, target].some((scope) => scope.universal || scope.fallbackOther || scope.dominantType)) {
+    return false;
+  }
+
+  const hpLabels = [...hp.types, ...hp.classes, ...hp.characterTags];
+  const targetLabels = [...target.types, ...target.classes, ...target.characterTags];
+  const coversRange = (hpRange, targetRange) =>
+    hpRange === undefined || JSON.stringify(hpRange) === JSON.stringify(targetRange);
+
+  return (
+    (hpLabels.length === 0 ||
+      (targetLabels.length > 0 && targetLabels.every((label) => hpLabels.includes(label)))) &&
+    coversRange(hp.costRange, target.costRange) &&
+    coversRange(hp.rarityRange, target.rarityRange)
+  );
 }
 
 function extractCaptainBranchStateTiers(captainText) {

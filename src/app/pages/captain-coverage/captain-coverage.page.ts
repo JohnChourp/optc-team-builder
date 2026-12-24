@@ -2496,10 +2496,11 @@ function tierCoversCard(
 }
 
 /**
- * The numbers a tier gives a card it covers. 1amndjnucfk (owner, 2026-12-08): a tier read from
- * "by 5x instead if ..." holds only its ATK (#4034 and #4075, Tiers 3 and 4), though the HP of its
- * part applies all the same. So a number the tier lacks comes from the tier of the same state
- * (normal or Boosted) without a condition of its own, when that tier covers the card.
+ * The numbers a tier gives a card it covers. 1amndjnucfk (owner, 2026-12-08): a number the tier
+ * lacks comes from the tier of the same state (normal or Boosted) without a condition of its own,
+ * when that tier covers the card. Since 1amndjnudcc the build writes the HP in the tier itself when
+ * it is for every character the tier boosts (#4034 and #4075, Tiers 3 and 4); this is for a card
+ * among the only ones that get it.
  */
 function readTierBoosts(
   leader: CharacterDetailRecord,

@@ -855,16 +855,16 @@ describe('CaptainCoveragePage', () => {
   });
 
   /*
-   * 1amndjnucfk (owner, 2026-12-08). A tier read from "by 5x instead if ..." holds only its ATK,
-   * so the card takes the HP of the same state's tier without a condition: x1.25 for #4034 and
-   * x1.5 for #4075 on every tier, as the live site showed before tiers were read.
+   * 1amndjnucfk (owner, 2026-12-08). A tier read from "by 5x instead if ..." keeps the HP of its
+   * state: x1.25 for #4034 and x1.5 for #4075 on every tier. The card used to lend it that HP;
+   * since 1amndjnudcc the stored tier holds it, and the card's numbers are the same.
    */
   it.each([
     { id: 4034, type: 'INT', classes: ['Driven'], tier: 3, hp: 1.25, atk: 5 },
     { id: 4034, type: 'INT', classes: ['Driven'], tier: 4, hp: 1.25, atk: 5.75 },
     { id: 4075, type: 'STR', classes: ['Fighter'], tier: 3, hp: 1.5, atk: 4.25 },
     { id: 4075, type: 'STR', classes: ['Fighter'], tier: 4, hp: 1.5, atk: 5.75 },
-  ])('keeps the Captain HP on #$id Tier $tier, which holds only its ATK', async ({
+  ])('keeps the Captain HP on #$id Tier $tier', async ({
     id, type, classes, tier, hp, atk,
   }) => {
     const seed = readFileSync(resolve('public/assets/data/optc-seed.sql'), 'utf8');
