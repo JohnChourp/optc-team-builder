@@ -203,7 +203,7 @@ describe('TeamCoverageSummaryComponent', () => {
     const everyKind: [Exclude<CaptainCoverageTierKind, (typeof kinds)[number]>] extends [never] ? true : false = true;
     expect(everyKind).toBe(true);
 
-    expect(template).toContain("t('tierKinds.' + kind)");
+    expect(template).toContain("t('tierKinds.' + tier.kind)");
     expect(template).toContain('t(statusKey(tier.covered, leader.seat))');
 
     for (const key of ['eyebrow', 'title', 'tierLabel', 'pendingConditions', ...kinds.map((kind) => `tierKinds.${kind}`)]) {

@@ -389,7 +389,7 @@ describe('resolveTeamCoverageSummary', () => {
       readFileSync(resolve(process.cwd(), 'public/i18n/team-coverage-summary/el.json'), 'utf8'),
     ) as { tierKinds?: Record<string, string> };
 
-    expect(template).toContain("t('tierKinds.' + kind)");
+    expect(template).toContain("t('tierKinds.' + tier.kind)");
     expect(template).toContain('tier.conditionLines');
     expect(template).toContain('team-coverage-summary__conditions');
     expect(englishTranslations.tierKinds?.['conditional']).toBe('Conditional');

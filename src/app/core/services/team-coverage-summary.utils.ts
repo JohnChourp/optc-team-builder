@@ -108,7 +108,7 @@ export function resolveTeamCoverageSummary(input: TeamCoverageInput): TeamCovera
 }
 
 /**
- * Compare's "Captain tiers": what each leader seat covers, so the same character in both seats
+ * Compare's "Leader tiers": what each leader seat covers, so the same character in both seats
  * counts twice, as its boost does. The Boosted Ability tiers stay out, because the Auto Team Builder
  * reads the normal ability only (owner, 2026-12-07 and 2026-12-24).
  */
