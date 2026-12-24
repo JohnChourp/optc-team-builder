@@ -53,7 +53,7 @@
   "android": {
     "namespace": "com.john.optcteambuilder",
     "applicationId": "com.john.optcteambuilder",
-    "minSdk": 24,
+    "minSdk": 26,
     "targetSdk": 36,
     "compileSdk": 36,
     "configChanges": [

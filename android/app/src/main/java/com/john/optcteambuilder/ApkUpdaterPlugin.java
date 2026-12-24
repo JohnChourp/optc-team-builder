@@ -3,7 +3,6 @@ package com.john.optcteambuilder;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Build;
 import android.provider.Settings;
 
 import androidx.core.content.FileProvider;
@@ -176,11 +175,6 @@ public class ApkUpdaterPlugin extends Plugin {
     /** Sends the user to the "install unknown apps" screen for this app. */
     @PluginMethod
     public void openInstallSettings(PluginCall call) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            call.resolve();
-            return;
-        }
-
         try {
             final Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
             intent.setData(Uri.parse("package:" + getContext().getPackageName()));
@@ -193,10 +187,6 @@ public class ApkUpdaterPlugin extends Plugin {
     }
 
     private boolean hasInstallPermission() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            return true;
-        }
-
         return getContext().getPackageManager().canRequestPackageInstalls();
     }
 
