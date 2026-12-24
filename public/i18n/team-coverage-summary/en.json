@@ -8,6 +8,7 @@
   },
   "tierStatus": {
     "both": "Both",
+    "captainOnly": "Captain",
     "covered": "Covered",
     "none": "Not covered"
   },

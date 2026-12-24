@@ -8,6 +8,7 @@
   },
   "tierStatus": {
     "both": "Και οι δύο",
+    "captainOnly": "Captain",
     "covered": "Καλύπτεται",
     "none": "Δεν καλύπτεται"
   },

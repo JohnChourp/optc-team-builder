@@ -5,6 +5,7 @@ import { type CharacterDetailRecord, type CharacterListItem } from '../../core/m
 import {
   type TeamCoverageLeaderSeat,
   type TeamCoverageSummary,
+  type TeamTierCoverageStatus,
   resolveTeamCoverageSummary,
 } from '../../core/services/team-coverage-summary.utils';
 
@@ -42,10 +43,16 @@ export class TeamCoverageSummaryComponent {
 
   public readonly hasAnyTiers = computed(() => this.summary().leaders.length > 0);
 
-  public statusKey(covered: boolean, seat: TeamCoverageLeaderSeat): string {
-    if (!covered) {
+  public statusKey(
+    tier: Pick<TeamTierCoverageStatus, 'covered' | 'captainSeatOnly'>,
+    seat: TeamCoverageLeaderSeat,
+  ): string {
+    if (!tier.covered) {
       return 'tierStatus.none';
     }
-    return seat === 'both' ? 'tierStatus.both' : 'tierStatus.covered';
+    if (seat !== 'both') {
+      return 'tierStatus.covered';
+    }
+    return tier.captainSeatOnly ? 'tierStatus.captainOnly' : 'tierStatus.both';
   }
 }

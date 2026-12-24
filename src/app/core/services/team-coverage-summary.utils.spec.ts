@@ -38,9 +38,10 @@ describe('resolveTeamCoverageSummary', () => {
     // Tier 1 is the "all other" fallback — when every member qualifies for Tier 2, no one matches
     // the fallback, so Tier 1 is not covered. Tier 3 has the same character conditions as Tier 2
     // (Cost 70+); the trigger is in-fight only and not blocking from a team-composition perspective.
+    // It also asks "this character is your Captain", which the Friend Captain never is.
     expect(coveredBySeat(summary)).toEqual({
       captain: { 1: false, 2: true, 3: true },
-      friend: { 1: false, 2: true, 3: true },
+      friend: { 1: false, 2: true, 3: false },
     });
   });
 
@@ -343,6 +344,26 @@ describe('resolveTeamCoverageSummary', () => {
     });
 
     expect(coveredBySeat(summary)).toEqual({ both: { 1: false, 2: true, 3: true } });
+  });
+
+  /*
+   * 1amndjnxp63 (owner, 2026-12-24). The game writes "your Captain or Friend Captain" where the
+   * Friend Captain counts too, and specials already read "your Captain" as that one seat.
+   */
+  it('counts a tier for "your Captain" from the Captain seat only', () => {
+    const imu = createCharacter({ id: 4571, cost: 99, captainAbilityCoverage: buildImuCoverage() });
+    const members = Array.from({ length: 6 }, (_, index) => createCharacter({ id: 9001 + index, cost: 70 }));
+    const asCaptain = resolveTeamCoverageSummary({ captain: imu, friendCaptain: null, members });
+    const asFriend = resolveTeamCoverageSummary({ captain: null, friendCaptain: imu, members });
+    const twice = resolveTeamCoverageSummary({ captain: imu, friendCaptain: imu, members });
+
+    expect(coveredBySeat(asCaptain)).toEqual({ captain: { 1: false, 2: true, 3: true } });
+    expect(coveredBySeat(asFriend)).toEqual({ friend: { 1: false, 2: true, 3: false } });
+    expect(twice.leaders[0]?.tiers.map((tier) => tier.captainSeatOnly)).toEqual([false, false, true]);
+
+    expect(countCoveredLeaderTiers(asCaptain)).toBe(2);
+    expect(countCoveredLeaderTiers(asFriend)).toBe(1);
+    expect(countCoveredLeaderTiers(twice)).toBe(3);
   });
 
   it('keeps a Boosted Ability tier in the list, marked, and leaves it out of the count', () => {

@@ -166,7 +166,7 @@ describe('TeamCoverageSummaryComponent', () => {
 
     expect(leaders.map((leader) => leader.seat)).toEqual(seats);
     for (const leader of leaders) {
-      const key = component.statusKey(leader.tiers[0]!.covered, leader.seat);
+      const key = component.statusKey(leader.tiers[0]!, leader.seat);
       expect(shown('en', key)).toBe(label);
       expect(shown('el', key)).toEqual(expect.any(String));
     }
@@ -192,6 +192,18 @@ describe('TeamCoverageSummaryComponent', () => {
     }
   });
 
+  it('says Captain, not Both, for a tier only the Captain seat gets', () => {
+    const component = new TeamCoverageSummaryComponent();
+    const status = (covered: boolean, captainSeatOnly: boolean, seat: 'captain' | 'friend' | 'both') =>
+      shown('en', component.statusKey({ covered, captainSeatOnly }, seat));
+
+    expect(status(true, true, 'both')).toBe('Captain');
+    expect(status(true, false, 'both')).toBe('Both');
+    expect(status(true, true, 'captain')).toBe('Covered');
+    expect(status(false, true, 'both')).toBe('Not covered');
+    expect(shown('el', 'tierStatus.captainOnly')).toBe('Captain');
+  });
+
   it('colours a tier by its own answer, covered or not', () => {
     expect(template).toContain('[class.team-coverage-summary__tier--covered]="tier.covered"');
     expect(template).toContain('[class.team-coverage-summary__tier--none]="!tier.covered"');
@@ -204,7 +216,7 @@ describe('TeamCoverageSummaryComponent', () => {
     expect(everyKind).toBe(true);
 
     expect(template).toContain("t('tierKinds.' + tier.kind)");
-    expect(template).toContain('t(statusKey(tier.covered, leader.seat))');
+    expect(template).toContain('t(statusKey(tier, leader.seat))');
 
     for (const key of ['eyebrow', 'title', 'tierLabel', 'pendingConditions', ...kinds.map((kind) => `tierKinds.${kind}`)]) {
       expect(shown('en', key), `en: ${key}`).toEqual(expect.any(String));

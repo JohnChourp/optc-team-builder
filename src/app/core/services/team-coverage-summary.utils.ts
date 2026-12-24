@@ -22,7 +22,7 @@ import {
 /** Whose tiers a list holds. `both`: the same character sits in the two leader seats. */
 export type TeamCoverageLeaderSeat = 'captain' | 'friend' | 'both';
 
-interface TeamTierCoverageStatus {
+export interface TeamTierCoverageStatus {
   tier: number;
   kind: CaptainCoverageTierKind;
   scopeLabel: string;
@@ -31,8 +31,13 @@ interface TeamTierCoverageStatus {
   /** The same lines, in pieces, so a template can translate the structural parts. */
   conditionLineTokens: CaptainCoverageTierScopeToken[][];
   effectsSummary: string[];
-  /** Every member of the complete team meets this tier's conditions. */
+  /** The complete team meets this tier's conditions, with the leader in the seat of its list. */
   covered: boolean;
+  /**
+   * The tier asks "this character is your Captain", so the Friend Captain never gives it
+   * (1amndjnxp63; owner, 2026-12-24). The game writes "your Captain or Friend Captain" otherwise.
+   */
+  captainSeatOnly: boolean;
   /** A tier of the leader's "Boosted Ability:". */
   boosted: boolean;
   pendingFieldConditions: string[];
@@ -101,7 +106,7 @@ export function resolveTeamCoverageSummary(input: TeamCoverageInput): TeamCovera
       .map(([seat, leader]) => ({
         seat,
         name: leader?.name ?? '',
-        tiers: resolveLeaderTierStatuses(leader, nonNullMembers, isComplete),
+        tiers: resolveLeaderTierStatuses(leader, seat, nonNullMembers, isComplete),
       }))
       .filter((leader) => leader.tiers.length > 0),
   };
@@ -109,18 +114,23 @@ export function resolveTeamCoverageSummary(input: TeamCoverageInput): TeamCovera
 
 /**
  * Compare's "Leader tiers": what each leader seat covers, so the same character in both seats
- * counts twice, as its boost does. The Boosted Ability tiers stay out, because the Auto Team Builder
- * reads the normal ability only (owner, 2026-12-07 and 2026-12-24).
+ * counts twice, as its boost does, except for a tier only the Captain seat gives. The Boosted Ability
+ * tiers stay out, because the Auto Team Builder reads the normal ability only (owner, 2026-12-07 and
+ * 2026-12-24).
  */
 export function countCoveredLeaderTiers(summary: TeamCoverageSummary): number {
-  return summary.leaders.reduce((total, { seat, tiers }) => {
-    const covered = tiers.filter((tier) => tier.covered && !tier.boosted).length;
-    return total + (seat === 'both' ? covered * 2 : covered);
-  }, 0);
+  return summary.leaders
+    .flatMap(({ seat, tiers }) =>
+      tiers
+        .filter((tier) => tier.covered && !tier.boosted)
+        .map((tier) => (seat === 'both' && !tier.captainSeatOnly ? 2 : 1)),
+    )
+    .reduce<number>((total, seats) => total + seats, 0);
 }
 
 function resolveLeaderTierStatuses(
   leader: CharacterDetailRecord | null | undefined,
+  seat: TeamCoverageLeaderSeat,
   members: readonly CharacterListItem[],
   isComplete: boolean,
 ): TeamTierCoverageStatus[] {
@@ -128,6 +138,9 @@ function resolveLeaderTierStatuses(
 
   return tiers.map((tier) => {
     const view = buildCaptainCoverageTierView(tier);
+    const captainSeatOnly = tier.teamConditions.some(
+      (condition) => condition.kind === 'requires-captain',
+    );
 
     return {
       tier: tier.tier,
@@ -137,7 +150,10 @@ function resolveLeaderTierStatuses(
       conditionLines: view.conditionLines,
       conditionLineTokens: view.conditionLineTokens,
       effectsSummary: view.effectClauses,
-      covered: teamCoversTier(tier, tiers, members, isComplete),
+      covered:
+        !(captainSeatOnly && seat === 'friend') &&
+        teamCoversTier(tier, tiers, members, isComplete),
+      captainSeatOnly,
       boosted: isBoostedAbilityCoverageTier(tier),
       pendingFieldConditions: tier.fieldConditions
         .map((condition) => condition.rawClause)

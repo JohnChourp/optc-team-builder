@@ -28,7 +28,7 @@
                   {{ t('tierKinds.' + tier.kind) }}
                 </span>
                 <span class="team-coverage-summary__tier-status"
-                  >{{ t(statusKey(tier.covered, leader.seat)) }}</span
+                  >{{ t(statusKey(tier, leader.seat)) }}</span
                 >
               </div>
               @if (tier.conditionLines.length > 0) {
