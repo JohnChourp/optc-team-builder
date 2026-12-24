@@ -34,6 +34,40 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    version: '0.12.6',
+    date: '2026-12-24',
+    userVisible: true,
+    headline: {
+      en: 'Team Coverage now shows each leader on its own',
+      el: 'Η Κάλυψη ομάδας δείχνει πλέον κάθε leader χωριστά',
+    },
+    summaryEn:
+      'With two different leaders, the **Team Coverage** panel of a complete team matched their tiers by number, so it could say a tier was covered when it was not. On **Captain Coverage**, **Manual Team Builder**, **Saved Teams** and **Auto Team Builder**, your Captain and your Friend Captain now have a list each, and every tier says Covered or Not covered. The Android app now needs Android 8 or newer.',
+    summaryEl:
+      'Με δύο διαφορετικούς leaders, το πλαίσιο **Κάλυψη ομάδας** μιας πλήρους ομάδας ταίριαζε τα tiers τους με τον αριθμό τους, οπότε μπορούσε να γράψει ότι ένα tier καλύπτεται ενώ δεν καλυπτόταν. Στα **Captain Coverage**, **Manual Team Builder**, **Saved Teams** και **Auto Team Builder**, ο Captain και ο Friend Captain έχουν πλέον από μία λίστα, και κάθε tier γράφει «Καλύπτεται» ή «Δεν καλύπτεται». Το Android app θέλει πλέον Android 8 ή νεότερο.',
+    added: [],
+    improved: [
+      {
+        en: 'In the team comparison on **Auto Team Builder**, **Captain tiers** is now **Leader tiers**. It counts what your Captain and your Friend Captain each cover, without the Boosted Ability tiers.',
+        el: 'Στη σύγκριση ομάδων του **Auto Team Builder**, το **Captain tiers** λέγεται πλέον **Tiers των leaders**. Μετρά όσα καλύπτει ο Captain και όσα καλύπτει ο Friend Captain, χωρίς τα tiers του Boosted Ability.',
+      },
+      {
+        en: 'The **Android app** now installs on Android 8 or newer. On Android 7, keep the version you have, skip any update the app offers, or use the website.',
+        el: 'Το **Android app** εγκαθίσταται πλέον σε Android 8 ή νεότερο. Σε Android 7, κράτα την έκδοση που έχεις και αγνόησε τις ενημερώσεις που προτείνει το app, ή χρησιμοποίησε το site.',
+      },
+    ],
+    fixed: [
+      {
+        en: "The **Team Coverage** panel on **Captain Coverage**, **Manual Team Builder**, **Saved Teams** and **Auto Team Builder** no longer puts your Captain's text beside a tier your Friend Captain covers. If the same character leads twice, you still see one list.",
+        el: 'Το πλαίσιο **Κάλυψη ομάδας** στα **Captain Coverage**, **Manual Team Builder**, **Saved Teams** και **Auto Team Builder** δεν βάζει πια το κείμενο του Captain δίπλα σε tier που καλύπτει ο Friend Captain. Αν ο ίδιος χαρακτήρας είναι και στις δύο θέσεις, βλέπεις ακόμα μία λίστα.',
+      },
+      {
+        en: 'In the same **Team Coverage** panel, a tier that works only when the character is your Captain no longer counts for your Friend Captain. This changes 36 characters, such as Imu - Occupant of the Empty Throne, Tier 3.',
+        el: 'Στο ίδιο πλαίσιο **Κάλυψη ομάδας**, ένα tier που ισχύει μόνο όταν ο χαρακτήρας είναι ο Captain σου δεν μετρά πια για τον Friend Captain. Αφορά 36 χαρακτήρες, όπως ο Imu - Occupant of the Empty Throne στο Tier 3.',
+      },
+    ],
+  },
+  {
     version: '0.12.5',
     date: '2026-12-24',
     userVisible: true,
