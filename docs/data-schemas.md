@@ -41,7 +41,7 @@ Character rows are normalized from upstream unit/detail data plus manual overlay
 - `forms` (the `character_forms` table, 869f63gv6) are a dual or VS unit's forms, from upstream's `<id>-<n>` keys in `units.js` - 414 rows for 207 units when this was written, two each. Each keeps its name, type, classes, combo and stats; the fields every form row leaves empty (stars, cost, sockets, level cap, EXP, growth) are dropped, and the import fails if one ever carries a value. The kept and dropped fields are generated into [Dataset Provenance](#dataset-provenance). A unit without forms has no `forms` at all. See [Dual and VS forms](#dual-and-vs-forms--869f63gv6) for how the app counts them
 - `partyConflictKeys` are keys derived from the card name. They decide "same character" only for a unit with no `families`; super-criteria and name matching in the Auto Team Builder, and the SEO pages' related characters, read them
 - `characterTags` drive tag filters and captain coverage requirements
-- `builderAbilities` are canonical ability entries used by Auto Team Builder and Captain Coverage filters
+- `builderAbilities` are canonical ability entries used by Auto Team Builder and Captain Coverage filters. An entry read from the Captain ability comes from its normal part: what only a "Boosted Ability:" part gives has no entry (1amndjnudce)
 - `conditionalBuilderAbilities` (869fhvfva) are the entries a special grants **only with a given
   captain**: a sentence that starts "If <X> is your Captain …" in `specialText` or
   `superSpecialText`. They are kept out of `builderAbilities`, so no filter, catalogue list or

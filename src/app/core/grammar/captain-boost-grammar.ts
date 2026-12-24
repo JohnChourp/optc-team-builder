@@ -28,9 +28,10 @@
  *    and rarity scope of every generated tier (captain-ability-coverage.mjs), and who a cost- or
  *    rarity-scoped Captain actually boosts at runtime (captain-coverage.utils.ts and
  *    captain-coverage-filter.utils.ts).
- *  - `splitBoostedCaptainAbility` - the normal part for the boost columns above, the runtime
- *    coverage (captain-coverage.utils.ts) and the Auto Team Builder; the build turns the Boosted
- *    part into tiers of its own (captain-ability-coverage.mjs).
+ *  - `splitBoostedCaptainAbility` - the normal part for the boost columns above, the ability tags
+ *    (auto-team-builder-ability-parser.mjs), the runtime coverage (captain-coverage.utils.ts) and
+ *    the Auto Team Builder; the build turns the Boosted part into tiers of its own
+ *    (captain-ability-coverage.mjs).
  *
  * Three constraints keep it importable from both sides. Do not relax them:
  *
@@ -165,8 +166,9 @@ export function resolveCaptainBoosts(
  * reader knew the label, so each took the larger numbers of the two as the normal ability.
  *
  * The owner's rules: Tier 1 is the normal ability and the Boosted Ability is a tier of its own
- * (2026-12-05), and the boost columns, the Auto Team Builder and the coverage read the normal
- * ability only (2026-12-07). The Boosted Ability is read like a "Powered Up Captain:" branch.
+ * (2026-12-05), and the boost columns, the Auto Team Builder and the coverage (2026-12-07) and the
+ * ability tags (2026-12-24) read the normal ability only. The Boosted Ability is read like a
+ * "Powered Up Captain:" branch.
  */
 const BOOSTED_ABILITY_LABEL_PATTERN = /\bBoosted Ability\s*:/i;
 
