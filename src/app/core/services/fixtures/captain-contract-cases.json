@@ -122,6 +122,7 @@
           "kind": "conditional",
           "scope": "subset",
           "atkBoost": 5.5,
+          "hpBoost": 1.2,
           "characterConditions": {
             "universal": false,
             "types": ["DEX"],
@@ -145,6 +146,7 @@
           "kind": "conditional",
           "scope": "subset",
           "atkBoost": 6,
+          "hpBoost": 1.2,
           "characterConditions": {
             "universal": false,
             "types": [],
@@ -370,6 +372,7 @@
           "kind": "conditional",
           "scope": "subset",
           "atkBoost": 3,
+          "hpBoost": 1.5,
           "characterConditions": {
             "universal": false,
             "types": [],

@@ -138,7 +138,7 @@ Each tier in `tiers` contains:
 - `teamConditions`: crew composition / count / exclusion / requires-captain conditions
 - `fieldConditions`: territory and other field-state gates
 - `triggerConditions`: in-fight or branch-state triggers (action special, HP threshold, captain-branch-state, etc.)
-- `clauses`: raw clause text fragments for display
+- `clauses`: clause text fragments for display, raw except where the parser completes one ("their HP" gets its target, and an ATK-only tier gets the HP that has no condition)
 - `atkBoost` / `hpBoost`: best derived multipliers for that tier
 
 ## Ability Catalog
