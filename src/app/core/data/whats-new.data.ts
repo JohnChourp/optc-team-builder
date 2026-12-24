@@ -34,6 +34,31 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    version: '0.12.5',
+    date: '2026-12-24',
+    userVisible: true,
+    headline: {
+      en: 'Captain tiers with a condition now also show the HP boost',
+      el: 'Τα tiers των Captain που έχουν όρο δείχνουν πλέον και το HP',
+    },
+    summaryEn:
+      "Many Captains boost ATK more when a condition is met, for example when a character has a beneficial orb, while their HP boost is always on. On **Captain Coverage**, the **tier help** you open with the \"?\" listed only the ATK for such a tier, as if the HP were lost. It now lists the HP too, and so do the **Captain tiers on a character's page** and the **Team Coverage** panel of a complete team. This changes 422 characters. The HP and ATK on the **character cards** were already right and stay the same.",
+    summaryEl:
+      'Πολλοί Captain δίνουν μεγαλύτερο ATK όταν ισχύει ένας όρος, για παράδειγμα όταν ο χαρακτήρας έχει beneficial orb, ενώ το HP τους ισχύει πάντα. Στο **Captain Coverage**, η **βοήθεια του tier** που ανοίγεις με το «?» έγραφε για ένα τέτοιο tier μόνο το ATK, σαν να χανόταν το HP. Τώρα γράφει και το HP, και το ίδιο κάνουν τα **tiers του Captain στη σελίδα κάθε χαρακτήρα** και το πλαίσιο **Κάλυψη ομάδας** μιας πλήρους ομάδας. Αφορά 422 χαρακτήρες. Τα HP και ATK στις **κάρτες χαρακτήρων** ήταν ήδη σωστά και μένουν ίδια.',
+    added: [],
+    improved: [],
+    fixed: [
+      {
+        en: 'On **Captain Coverage**, the **tier help** of 422 characters now lists the HP boost that applies whatever the condition of the tier. Kaido - Beast Ruler of Wano, Tier 3, now reads ATK ×5 and HP ×1.25, not only ATK ×5.',
+        el: 'Στο **Captain Coverage**, η **βοήθεια των tiers** 422 χαρακτήρων γράφει πλέον και το HP που ισχύει ανεξάρτητα από τον όρο του tier. Ο Kaido - Beast Ruler of Wano, στο Tier 3, γράφει πλέον ATK ×5 και HP ×1.25, όχι μόνο ATK ×5.',
+      },
+      {
+        en: "The **Captain tiers on a character's page** list the same HP boost, and so does the **Team Coverage** panel of a complete team on **Captain Coverage**, **Manual Team Builder**, **Saved Teams** and **Auto Team Builder**.",
+        el: 'Τα **tiers του Captain στη σελίδα κάθε χαρακτήρα** γράφουν το ίδιο HP, όπως και το πλαίσιο **Κάλυψη ομάδας** μιας πλήρους ομάδας στα **Captain Coverage**, **Manual Team Builder**, **Saved Teams** και **Auto Team Builder**.',
+      },
+    ],
+  },
+  {
     version: '0.12.4',
     date: '2026-12-18',
     userVisible: true,
