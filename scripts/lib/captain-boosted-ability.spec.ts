@@ -11,6 +11,7 @@ import {
 import { splitBoostedCaptainAbility } from '../../src/app/core/grammar/captain-boost-grammar';
 import { resolveCaptainCoverage } from '../../src/app/core/services/captain-coverage.utils';
 import { enrichCharactersWithBuilderAbilities } from '../auto-team-builder-ability-parser.mjs';
+import { loadBuilderAbilityCorrections } from './builder-ability-corrections.mjs';
 import { extractCoverageTiers } from './captain-ability-coverage.mjs';
 import { buildDatasetDatabaseBytes, loadSqlJs } from './dataset-binary.mjs';
 import { resolveCharacterCaptainBoosts } from './optc-dataset.mjs';
@@ -23,13 +24,14 @@ import { resolveCharacterCaptainBoosts } from './optc-dataset.mjs';
  * them on every card.
  *
  * The owner's rules: Tier 1 is the normal ability and the Boosted Ability is a tier of its own
- * (2026-12-05); the boost columns, the Auto Team Builder and the coverage read the normal ability
- * (2026-12-07). This spec checks them over the WHOLE shipped dataset, cutting each text at the
- * label itself rather than through the grammar it checks.
+ * (2026-12-05); the boost columns, the Auto Team Builder and the coverage (2026-12-07) and the
+ * ability tags (2026-12-24) read the normal ability. This spec checks them over the WHOLE shipped
+ * dataset, cutting each text at the label itself rather than through the grammar it checks.
  */
 
 const APP_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SEED_PATH = path.join(APP_ROOT, 'public/assets/data/optc-seed.sql');
+const CORRECTIONS_PATH = path.join(APP_ROOT, 'scripts/data/builder-ability-corrections.json');
 const LABEL = 'Boosted Ability:';
 
 interface BoostedCaptain {
@@ -159,9 +161,12 @@ describe('splitBoostedCaptainAbility (1amndjnucfk)', () => {
 });
 
 /** The Captain ability tags the parser derives from a detail's texts alone, no stored tag merged in. */
-async function captainTagsOf(detail: Partial<CharacterDetailRecord['detail']>) {
-  const character = { id: 1, detail: { ...structuredClone(detail), builderAbilities: [] } };
-  await enrichCharactersWithBuilderAbilities([character], { logger: null });
+async function captainTagsOf(
+  detail: Partial<CharacterDetailRecord['detail']>,
+  { id = 1, abilityCorrections = new Map() } = {},
+) {
+  const character = { id, detail: { ...structuredClone(detail), builderAbilities: [] } };
+  await enrichCharactersWithBuilderAbilities([character], { abilityCorrections, logger: null });
   return captainTags(character.detail.builderAbilities);
 }
 
@@ -346,9 +351,13 @@ describe('Boosted Ability over the shipped dataset (1amndjnucfk)', () => {
   });
 
   it('keeps the Boosted Ability out of the ability tags (1amndjnudce)', async () => {
+    const abilityCorrections = await loadBuilderAbilityCorrections(CORRECTIONS_PATH);
     const drifted: string[] = [];
     for (const { record } of boostedCaptains) {
-      const normal = await captainTagsOf(withNormalTexts(record).detail);
+      const normal = await captainTagsOf(withNormalTexts(record).detail, {
+        id: record.id,
+        abilityCorrections,
+      });
       const shipped = captainTags(record.detail.builderAbilities);
       if (JSON.stringify(shipped) !== JSON.stringify(normal)) {
         const keys = (tags: typeof normal) => tags.map(({ key }) => key).join(', ') || 'none';

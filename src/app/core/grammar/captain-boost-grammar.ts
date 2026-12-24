@@ -166,8 +166,9 @@ export function resolveCaptainBoosts(
  * reader knew the label, so each took the larger numbers of the two as the normal ability.
  *
  * The owner's rules: Tier 1 is the normal ability and the Boosted Ability is a tier of its own
- * (2026-12-05), and the boost columns, the Auto Team Builder and the coverage read the normal
- * ability only (2026-12-07). The Boosted Ability is read like a "Powered Up Captain:" branch.
+ * (2026-12-05), and the boost columns, the Auto Team Builder and the coverage (2026-12-07) and the
+ * ability tags (2026-12-24) read the normal ability only. The Boosted Ability is read like a
+ * "Powered Up Captain:" branch.
  */
 const BOOSTED_ABILITY_LABEL_PATTERN = /\bBoosted Ability\s*:/i;
 
