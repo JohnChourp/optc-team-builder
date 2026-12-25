@@ -130,6 +130,9 @@ const SINGULAR_ALL_CHARACTER_PATTERN = /\ball\s+character\b(?!['’])/gi;
 const APPROXIMATE_MULTIPLIER_PATTERN = /\bby\s+approximately\s+(?=\d)/gi;
 const RCV_THEN_THEIR_STAT_BOOST_PATTERN =
   /\b(boosts?)\s+RCV\s+of\s+((?:(?!\bboosts?\b|\bby\b)[^.;])+?\s+characters)\s+by\s+(\d+(?:\.\d+)?x)\s+and\s+their\s+(ATK|HP)\s+by\b/gi;
+// 1amndjnudcf. "characters' ATK by 3.75x and HP by 1.25x" (#4116) hides whom a later "their ATK" means.
+const POSSESSIVE_ATK_AND_HP_BOOST_PATTERN =
+  /\b(boosts?)\s+((?:(?!\bboosts?\b|\bby\b)[^.;])+?\s+characters)['’]\s+ATK\s+by\s+(\d+(?:\.\d+)?x)\s+and\s+HP\s+by\b/gi;
 const HP_RIDER_BEFORE_ATK_ALTERNATIVES_PATTERN =
   /(\bboosts?\s+((?:(?!\bboosts?\b|\bby\b)[^.;,])+?)\s+characters['’]\s+ATK\s+by\s+\d+(?:\.\d+)?x)\s+and\s+their\s+HP\s+by\s+(\d+(?:\.\d+)?x)((?:,\s*by\s+\d+(?:\.\d+)?x\s+after\s+[^,.;]+)+)/gi;
 
@@ -348,6 +351,8 @@ export function captainValueInRange(value: number, range: CaptainValueRange | un
  *    -> "Boosts X characters' ATK by 2.75x, by 3x after 2 consecutive PERFECTs. Boosts HP of X
  *    characters by 1.2x" (#2097): the alternatives raise the ATK, and read after the HP rider
  *    they were taken for HP.
+ *  - "Boosts X characters' ATK by 3.75x and HP by 1.25x" -> "Boosts ATK of X characters by 3.75x and
+ *    their HP by 1.25x" (#4116), so a later "boosts their ATK by 4.5x when ..." finds its target.
  *
  * The build runs it before it writes the tiers and the app before it reads a Captain's coverage,
  * so both read one wording. `resolveCaptainBoosts` runs it too (1amndjnrqtv), so the dataset's
@@ -431,6 +436,7 @@ export function normalizeCaptainBoostWordingVariants(text: string): string {
     .replace(SINGULAR_POSSESSIVE_BOOST_PATTERN, "$1characters'$2")
     .replace(MISSING_BY_BOOST_PATTERN, '$1 by $2')
     .replace(SINGULAR_ALL_CHARACTER_PATTERN, 'all characters')
+    .replace(POSSESSIVE_ATK_AND_HP_BOOST_PATTERN, '$1 ATK of $2 by $3 and their HP by')
     .replace(
       RCV_THEN_THEIR_STAT_BOOST_PATTERN,
       (_match: string, boosts: string, target: string, multiplier: string, stat: string) =>

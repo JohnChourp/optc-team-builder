@@ -40,6 +40,10 @@ const BONNEY_4139 =
 const CAPTAIN_2421 =
   "Boosts ATK of Driven and Powerhouse characters by 2.75x, reduces crew's current HP by 5% at the end of each turn, reduces own ATK multiplier by approximately 0.06x at the end of each turn";
 
+// 1amndjnudcf. "X characters' ATK by Nx and HP by Mx" names nobody a later "their ATK" can mean.
+const HAWKINS_4116 =
+  "Boosts [STR], Cerebral and Driven characters' ATK by 3.75x and HP by 1.25x, boosts their ATK by approximately 4.5x when they have [TND] or [WANO] orbs, and boosts damage dealt to enemies inflicted with Increase Damage Taken, delay, Poison, Venom, progressive Poison, DEF Down, or Paralysis by 1.2x";
+
 function tiersOf(text: string) {
   return buildCaptainAbilityCoverage([{ key: 'captain', label: 'Captain Ability', text }]).entries.flatMap(
     (entry) => entry.tiers,
@@ -101,6 +105,18 @@ describe('captain tiers read the wording variants of a Captain boost', () => {
     expect(summary(CAPTAIN_2421).map(({ atk }) => atk)).toEqual([2.75]);
   });
 
+  it('reads "their ATK" after "X characters\' ATK by Nx and HP by Mx" as the same characters (#4116)', () => {
+    const target = { hp: 1.25, types: ['STR'], classes: ['Cerebral', 'Driven'], universal: false, costRange: undefined };
+    expect(summary(HAWKINS_4116)).toEqual([
+      { atk: 3.75, ...target },
+      { atk: 4.5, ...target },
+    ]);
+    expect(tiersOf(HAWKINS_4116).map((tier) => tier.triggerConditions)).toEqual([
+      [],
+      [{ kind: 'other', rawClause: 'when they have [TND] or [WANO] orbs' }],
+    ]);
+  });
+
   it('reads "Cost 54 or 20 or less" as cost 54 besides cost 20 or less (#459, #3399)', () => {
     expect(summary(SENGOKU_459)).toEqual([
       { atk: 3, hp: undefined, types: [], classes: [], universal: false, costRange: { max: 20, orValues: [54] } },
@@ -130,8 +146,22 @@ describe('normalizeCaptainBoostWordingVariants', () => {
     expect(normalizeCaptainBoostWordingVariants(text)).toBe(text);
   });
 
+  it('leaves "ATK by Nx and HP by Mx" alone when it is for this character only', () => {
+    const text = "Boosts this character's ATK by 2x and HP by 1.5x";
+    expect(normalizeCaptainBoostWordingVariants(text)).toBe(text);
+  });
+
   it('is idempotent', () => {
-    for (const text of [LAW_2001, ZORO_2096, ZORO_2097, SUKIYAKI_4044, VEGAPUNK_4261, NAMI_1366, BONNEY_4139]) {
+    for (const text of [
+      LAW_2001,
+      ZORO_2096,
+      ZORO_2097,
+      SUKIYAKI_4044,
+      VEGAPUNK_4261,
+      NAMI_1366,
+      BONNEY_4139,
+      HAWKINS_4116,
+    ]) {
       const once = normalizeCaptainBoostWordingVariants(text);
       expect(normalizeCaptainBoostWordingVariants(once)).toBe(once);
     }
@@ -168,6 +198,10 @@ describe('captain boost columns read the wording variants of a Captain boost', (
   it('reads "by approximately Nx" as "by Nx" (#4139), and a reduction stays out (#2421)', () => {
     expect(boostsOf(BONNEY_4139)).toEqual({ hp: 0, atk: 4.75 });
     expect(boostsOf(CAPTAIN_2421)).toEqual({ hp: 0, atk: 2.75 });
+  });
+
+  it('keeps a boost that needs [TND] or [WANO] orbs out of the columns (#4116)', () => {
+    expect(boostsOf(HAWKINS_4116)).toEqual({ hp: 1.25, atk: 3.75 });
   });
 
   it('reads the possessive wording the same as before (#2001, #2096)', () => {
