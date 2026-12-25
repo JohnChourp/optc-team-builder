@@ -34,6 +34,35 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    version: '0.12.10',
+    date: '2026-12-25',
+    userVisible: true,
+    headline: {
+      en: 'Two cards you can read again, and a Hide button that looks like a button',
+      el: 'Δύο κάρτες που διαβάζονται ξανά, και μια «Απόκρυψη» που μοιάζει με κουμπί',
+    },
+    summaryEn:
+      'The first card of **Auto Team Builder** and of **Character Boxes** had an almost white background under white and gold letters, so it was very hard to read. It now has the same dark background as the cards around it. On **Auto Team Builder** and **Manual Team Builder**, the Hide button of the **How this page works** card is a gold, rounded button again.',
+    summaryEl:
+      'Η πρώτη κάρτα στο **Auto Team Builder** και στα **Character Boxes** είχε σχεδόν άσπρο φόντο κάτω από άσπρα και χρυσά γράμματα, και διαβαζόταν πολύ δύσκολα. Τώρα έχει το ίδιο σκούρο φόντο με τις κάρτες γύρω της. Στο **Auto Team Builder** και στο **Manual Team Builder**, το κουμπί «Απόκρυψη» της κάρτας **Πώς δουλεύει αυτή η σελίδα** είναι πάλι χρυσό και στρογγυλό.',
+    added: [],
+    improved: [],
+    fixed: [
+      {
+        en: 'On **Auto Team Builder**, the **first card**, with the title and the line that says if you are ready to build, is dark, and all its words can be read.',
+        el: 'Στο **Auto Team Builder**, η **πρώτη κάρτα**, με τον τίτλο και τη γραμμή που λέει αν είσαι έτοιμος για build, είναι σκούρα και διαβάζονται όλα τα γράμματά της.',
+      },
+      {
+        en: 'On **Character Boxes**, the **first card**, with the title and the number of your boxes, is dark, and all its words can be read.',
+        el: 'Στα **Character Boxes**, η **πρώτη κάρτα**, με τον τίτλο και τον αριθμό των boxes σου, είναι σκούρα και διαβάζονται όλα τα γράμματά της.',
+      },
+      {
+        en: 'On **Auto Team Builder** and **Manual Team Builder**, the Hide button of the **How this page works** card was a grey square with its letters against the edge. It is a gold, rounded button again, and wider, so it is easier to tap.',
+        el: 'Στο **Auto Team Builder** και στο **Manual Team Builder**, το κουμπί «Απόκρυψη» της κάρτας **Πώς δουλεύει αυτή η σελίδα** ήταν ένα γκρι τετράγωνο με τα γράμματα κολλημένα στην άκρη. Είναι πάλι χρυσό και στρογγυλό, και πιο φαρδύ, οπότε πατιέται πιο εύκολα.',
+      },
+    ],
+  },
+  {
     version: '0.12.9',
     date: '2026-12-25',
     userVisible: true,
