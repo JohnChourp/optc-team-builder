@@ -468,6 +468,31 @@ describe('captain coverage tier scope tokens', () => {
 
     expect(single.conditionLines).toEqual(['Team: crew has 1+ [PSY]']);
 
+    // 1amndjnxpr9. A count that happens to equal the number of tags is still "N of any".
+    const counted = (rawClause: string, characterTags: string[]) =>
+      buildCaptainCoverageTierView(
+        tier({
+          teamConditions: [
+            { kind: 'crew-composition', rawClause, minCount: characterTags.length, characterTags },
+          ] as CharacterCaptainAbilityCoverageTier['teamConditions'],
+        }),
+      ).conditionLines;
+
+    expect(
+      counted('crew has 4 or more [Elbaph Arc] [Giant] [Ancient Giant] [Royalty] characters', [
+        'Elbaph Arc',
+        'Giant',
+        'Ancient Giant',
+        'Royalty',
+      ]),
+    ).toEqual(['Team: crew has 4+ [Elbaph Arc] [Giant] [Ancient Giant] [Royalty]']);
+    expect(
+      counted('crew has 2+ [Land of Wano Arc] or [Mythical Zoan-type] characters', [
+        'Land of Wano Arc',
+        'Mythical Zoan-type',
+      ]),
+    ).toEqual(['Team: crew has 2+ [Land of Wano Arc] [Mythical Zoan-type]']);
+
     // A crew condition with no structured fields still falls back to its prose.
     const proseOnly = buildCaptainCoverageTierView(
       tier({

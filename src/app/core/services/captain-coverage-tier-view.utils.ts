@@ -169,6 +169,8 @@ function buildCaptainCoverageTierScopeLabel(tier: CharacterCaptainAbilityCoverag
   return fragments.length > 0 ? fragments.join(' · ') : `Tier ${tier.tier}`;
 }
 
+const STATED_CREW_COUNT_PATTERN = /\b(?:crew\s+has|you\s+have)\s+\d/i;
+
 /**
  * The structured shape of a crew condition, or null when the dataset gave us
  * nothing but prose.
@@ -185,6 +187,7 @@ function describeCrewComposition(condition: {
   classes?: string[];
   characterTags?: string[];
   sameType?: boolean;
+  rawClause?: string;
 }): { count: string; targets: string[]; sameType: boolean; oneOfEach: boolean } | null {
   const targets = [
     ...(condition.types ?? []).map((type) => `[${type}]`),
@@ -208,10 +211,15 @@ function describeCrewComposition(condition: {
    * crew` family - 125 of the 240 crew conditions in the shipped dataset - so
    * rendering those as `crew has 3+ [DEX] [STR] [QCK]` would state a different
    * requirement. Two or more targets, because with a single target the equality
-   * is true by construction and means nothing.
+   * is true by construction and means nothing. And never when the text gives the
+   * count itself: "crew has 4 or more [Giant] [Royalty] ..." with four tags
+   * (#4702, and 15 older Captains) asks for any four (1amndjnxpr9).
    */
   const oneOfEach =
-    Boolean(condition.minCount) && condition.minCount === targets.length && targets.length > 1;
+    Boolean(condition.minCount) &&
+    condition.minCount === targets.length &&
+    targets.length > 1 &&
+    !STATED_CREW_COUNT_PATTERN.test(condition.rawClause ?? '');
 
   return { count, targets, sameType: Boolean(condition.sameType), oneOfEach };
 }
@@ -289,7 +297,7 @@ function collectCaptainCoverageTierConditionLines(
  * string measured across the shipped dataset - `this character is your Captain`
  * (52 [@dataset teamConditionsByKind.requires-captain] instances),
  * `performs EXCELLENT with their Action Special`
- * (53 [@dataset triggerClauseInstances.performsExcellentActionSpecial]),
+ * (55 [@dataset triggerClauseInstances.performsExcellentActionSpecial]),
  * `if they have a beneficial orb`
  * (308 [@dataset triggerClauseInstances.beneficialOrb], a quarter of every condition line in the
  * app) and `if they have the applicable tag`
