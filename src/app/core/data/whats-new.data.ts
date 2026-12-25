@@ -34,6 +34,32 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    version: '0.12.8',
+    date: '2026-12-25',
+    userVisible: true,
+    headline: {
+      en: '9 new characters, and a missing Captain tier for Basil Hawkins',
+      el: '9 νέοι χαρακτήρες, και ένα Captain tier που έλειπε από τον Basil Hawkins',
+    },
+    summaryEn:
+      'The New Year batch brings 9 new characters to **Characters**, **Captain Coverage** and both team builders, among them Loki, Silvers Rayleigh and a new Straw Hat Pirates card. Also, Basil Hawkins - Laughing at the Scapegoat boosts ATK more when your characters have [TND] or [WANO] orbs, and the app did not show it. The **tier help** on **Captain Coverage** and the **Captain tiers on his character page** now list it as Tier 2.',
+    summaryEl:
+      'Το πρωτοχρονιάτικο batch φέρνει 9 νέους χαρακτήρες στους **Χαρακτήρες**, στο **Captain Coverage** και στους δύο team builders, ανάμεσά τους τον Loki, τον Silvers Rayleigh και μια νέα κάρτα Straw Hat Pirates. Επίσης, ο Basil Hawkins - Laughing at the Scapegoat δίνει μεγαλύτερο ATK όταν οι χαρακτήρες σου έχουν [TND] ή [WANO] orbs, και η εφαρμογή δεν το έδειχνε. Η **βοήθεια των tiers** στο **Captain Coverage** και τα **tiers του Captain στη σελίδα του** το γράφουν πλέον ως Tier 2.',
+    added: [
+      {
+        en: '9 new characters on **Characters**, **Captain Coverage**, **Manual Team Builder** and **Auto Team Builder**: Straw Hat Pirates - Pirates Sailing Toward a Giant Dream, St. Shamrock & St. Gunko - Holy Knights Threatening Elbaph, Loki - Accursed Prince Chained in the Underworld, St. Killingham & St. Sommers - Holy Knights in Control of Lives, Scopper Gaban - Axe to Fell the Immortal, Ripley - Words of Scolding and Evaluation, Silvers Rayleigh - Dark King Aiding the Aspiring Young Ones, Portgas D. Ace - Son of a Demon and Yamato - Child of Ogres Fighting Against Destiny. The last two have no picture yet.',
+        el: '9 νέοι χαρακτήρες στους **Χαρακτήρες** και στα **Captain Coverage**, **Manual Team Builder** και **Auto Team Builder**: Straw Hat Pirates - Pirates Sailing Toward a Giant Dream, St. Shamrock & St. Gunko - Holy Knights Threatening Elbaph, Loki - Accursed Prince Chained in the Underworld, St. Killingham & St. Sommers - Holy Knights in Control of Lives, Scopper Gaban - Axe to Fell the Immortal, Ripley - Words of Scolding and Evaluation, Silvers Rayleigh - Dark King Aiding the Aspiring Young Ones, Portgas D. Ace - Son of a Demon και Yamato - Child of Ogres Fighting Against Destiny. Οι δύο τελευταίοι δεν έχουν ακόμα εικόνα.',
+      },
+    ],
+    improved: [],
+    fixed: [
+      {
+        en: 'On **Captain Coverage**, the **tier help** of Basil Hawkins - Laughing at the Scapegoat now has a Tier 2: ATK ×4.5 and HP ×1.25 when your characters have [TND] or [WANO] orbs. It listed only Tier 1, with ATK ×3.75. The **Captain tiers on his character page** show it too.',
+        el: 'Στο **Captain Coverage**, η **βοήθεια των tiers** του Basil Hawkins - Laughing at the Scapegoat έχει πλέον και Tier 2: ATK ×4.5 και HP ×1.25 όταν οι χαρακτήρες σου έχουν [TND] ή [WANO] orbs. Έγραφε μόνο το Tier 1, με ATK ×3.75. Το δείχνουν και τα **tiers του Captain στη σελίδα του**.',
+      },
+    ],
+  },
+  {
     version: '0.12.7',
     date: '2026-12-24',
     userVisible: true,
