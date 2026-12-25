@@ -285,12 +285,42 @@ describe('normalizeCaptainBoostWordingVariants', () => {
     );
   });
 
+  // No shipped text writes these; they are close to what upstream writes since 2026-12-25.
+  it('reads the near forms of a bracketed condition', () => {
+    const read = (condition: string) =>
+      normalizeCaptainBoostWordingVariants(`Boosts crew's HP by 1.2x; [${condition}] Boosts crew's ATK by 5x`);
+    const as = (condition: string) => `Boosts crew's HP by 1.2x. ${condition}, boosts crew's ATK by 5x`;
+
+    expect(read('If 3 or more [Giant] characters and 2 or more [Royalty] characters are on the crew')).toBe(
+      as('If your crew has 3 or more [Giant] characters and your crew has 2 or more [Royalty] characters'),
+    );
+    expect(read('If 1 or more [Giant] character is on the crew and character is a Captain')).toBe(
+      as('If your crew has 1 or more [Giant] characters and this character is your Captain'),
+    );
+    expect(read('If character is a Captain or Friend/Helper Captain')).toBe(
+      as('If character is a Captain or Friend/Helper Captain'),
+    );
+    expect(read('When crew takes damage')).toBe(as('When crew takes damage'));
+  });
+
+  it('reads "their" as the crew after "crew\'s Special charge time" and "crew\'s ATK"', () => {
+    const read = (text: string) => summary(text).map(({ atk, hp, universal }) => ({ atk, hp, universal }));
+
+    expect(
+      read("Reduces crew's Special charge time by 2 turns at start of quest, boosts their ATK by 6x, HP by 1.65x"),
+    ).toEqual([{ atk: 6, hp: 1.65, universal: true }]);
+    expect(read("Boosts crew's ATK by 5x, boosts their HP by 1.3x")).toEqual([{ atk: 5, hp: 1.3, universal: true }]);
+  });
+
   it('keeps a bracketed condition it does not know as a condition', () => {
     expect(
       normalizeCaptainBoostWordingVariants("Boosts crew's HP by 1.2x. [If the moon is full] Boosts crew's ATK by 5x"),
     ).toBe("Boosts crew's HP by 1.2x. If the moon is full, boosts crew's ATK by 5x");
     expect(normalizeCaptainBoostWordingVariants('Heals crew [If the moon is full] [STR] slots heal more')).toBe(
       'Heals crew. If the moon is full, [STR] slots heal more',
+    );
+    expect(normalizeCaptainBoostWordingVariants('Heals crew [If the moon is full] HP cannot fall')).toBe(
+      'Heals crew. If the moon is full, HP cannot fall',
     );
   });
 
