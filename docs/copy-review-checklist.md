@@ -94,8 +94,8 @@ Examples: use Greek labels for source/state words such as `Πηγή`, `Κενό`
   presents it, with pictures of five screens in `public/brand/presentation/`
   (1amndjnxpvt). A change to Auto Team Builder's results, Characters, a character
   page, Captain Coverage, or Rumble Characters that a player would notice retakes
-  that picture in the same pull request. How: `PRESENTATION_PAGE.md` in
-  `optc-team-builder-brain`.
+  that picture in the same pull request. How:
+  `../optc-team-builder-brain/PRESENTATION_PAGE.md`.
 - Do not add critical runtime help/error text for Saved Teams, Auto Team Builder,
   or Manual Team Builder without deciding whether the key belongs in
   `scripts/i18n-regression-check.mjs`. The same applies to root-scope shell copy
