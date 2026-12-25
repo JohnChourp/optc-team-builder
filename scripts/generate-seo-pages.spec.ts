@@ -150,11 +150,11 @@ describe('the page that presents the app', () => {
       'Read one unit in full',
       'Start from a captain',
       'Plan for Pirate Rumble',
+      'Start from a screenshot',
       'Keep planning data local',
-      'Plan without a connection',
       'Made by a fan',
     ]);
-    expect(html).toContain('<p>Captain Coverage shows which units the captain you choose boosts.</p>');
+    expect(html).toContain('<p>Pick a captain, and Captain Coverage shows the units it boosts.</p>');
   });
 });
 

@@ -88,7 +88,7 @@ export const SEO_CONTENT_PAGES: Readonly<Record<string, SeoContentPageData>> = {
         image: 'captain-coverage',
         alt: 'The Captain Coverage screen with the units that the chosen captain boosts.',
         title: 'Start from a captain',
-        copy: 'Captain Coverage shows which units the captain you choose boosts.',
+        copy: 'Pick a captain, and Captain Coverage shows the units it boosts.',
       },
       {
         image: 'rumble-characters',
@@ -99,12 +99,12 @@ export const SEO_CONTENT_PAGES: Readonly<Record<string, SeoContentPageData>> = {
     ],
     sections: [
       {
-        title: 'Keep planning data local',
-        copy: 'Saved teams, saved enemies, character boxes, and backups stay in your browser unless you export or share them.',
+        title: 'Start from a screenshot',
+        copy: 'Crew Forge reads the portraits in a screenshot of your units, lets you correct them, and suggests teams from them.',
       },
       {
-        title: 'Plan without a connection',
-        copy: 'After the first visit the character data is on your device, and so is every picture you have opened. You can keep searching and building offline.',
+        title: 'Keep planning data local',
+        copy: 'Saved teams, saved enemies, and character boxes stay in your browser unless you export or share them. The character data is there too after the first visit, so you can plan offline.',
       },
       {
         title: 'Made by a fan',
