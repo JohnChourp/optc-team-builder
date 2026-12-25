@@ -119,8 +119,6 @@ ion-content {
   line-height: 1.55;
 }
 
-.builder-intro-card__toggle,
-
 /*
  * Touch targets: 44px in BOTH dimensions.
  *
@@ -167,6 +165,7 @@ ion-button::part(native) {
 }
 
 /* 869f13epp. Was 32px; a disclosure toggle is an action and owes the full 44. */
+.builder-intro-card__toggle,
 .section-details-toggle {
   min-height: 44px;
   padding: 4px 12px;
