@@ -12,7 +12,7 @@
     "parallel history store. Refresh it with `npm run styles:component-budget -- --write`",
     "in the same commit as the change that moved a number."
   ],
-  "measuredOn": "2026-12-11",
+  "measuredOn": "2026-12-25",
   "budget": {
     "warningBytes": 12000,
     "errorBytes": 20000
@@ -93,6 +93,10 @@
       "compiledBytes": 2340
     },
     {
+      "file": "src/app/shared/whats-new/whats-new-modal.component.scss",
+      "compiledBytes": 2290
+    },
+    {
       "file": "src/app/pages/auto-team-builder/auto-team-builder-manual-panel.component.scss",
       "compiledBytes": 2280
     },
@@ -101,8 +105,8 @@
       "compiledBytes": 2200
     },
     {
-      "file": "src/app/shared/whats-new/whats-new-modal.component.scss",
-      "compiledBytes": 2200
+      "file": "src/app/pages/seo-content/seo-content.page.scss",
+      "compiledBytes": 2170
     },
     {
       "file": "src/app/shared/character-facet-filter/character-facet-filter-shell-panel.component.scss",
@@ -310,10 +314,6 @@
     },
     {
       "file": "src/app/pages/auto-team-builder/auto-team-builder-requirements-manual-copy-panel.component.scss",
-      "compiledBytes": 1070
-    },
-    {
-      "file": "src/app/pages/seo-content/seo-content.page.scss",
       "compiledBytes": 1070
     },
     {

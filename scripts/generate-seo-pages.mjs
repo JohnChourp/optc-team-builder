@@ -274,7 +274,8 @@ for (const [pagePath, page] of Object.entries(loadSeoContentPages(projectRoot)))
     heading: page.title,
     schemaType,
     paragraphs: [page.summary],
-    sections: page.sections,
+    // 1amndjnxpvt. The words under the pictures are part of the page, so they are crawlable too.
+    sections: [...(page.shots ?? []).map(({ title, copy }) => ({ title, copy })), ...page.sections],
     links: page.links.map((link) => ({ label: link.label, path: link.route.replace(/^\//u, '') })),
   });
 }

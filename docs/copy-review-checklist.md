@@ -90,6 +90,12 @@ Examples: use Greek labels for source/state words such as `Πηγή`, `Κενό`
   `scripts/generate-seo-pages.mjs` builds the crawlable copy from it rather than
   repeating it (869f13c5t). The other public pages' crawlable prose is the
   generator's own, so check it when the screen it describes changes what it says.
+- Do not leave `/tools/optc-team-builder` behind the app. It is the page that
+  presents it, with pictures of five screens in `public/brand/presentation/`
+  (1amndjnxpvt). A change to Auto Team Builder's results, Characters, a character
+  page, Captain Coverage, or Rumble Characters that a player would notice retakes
+  that picture in the same pull request. How: `PRESENTATION_PAGE.md` in
+  `optc-team-builder-brain`.
 - Do not add critical runtime help/error text for Saved Teams, Auto Team Builder,
   or Manual Team Builder without deciding whether the key belongs in
   `scripts/i18n-regression-check.mjs`. The same applies to root-scope shell copy

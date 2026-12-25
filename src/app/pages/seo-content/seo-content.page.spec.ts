@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { ActivatedRoute, type Route, type Routes } from '@angular/router';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -128,5 +128,47 @@ describe('SeoContentPage content', () => {
     expect(page.title).toBe('OPTC Team Builder');
     expect(page.links.length).toBeGreaterThan(0);
     expect(createPage(null).page).toEqual(page);
+  });
+});
+
+/*
+ * 1amndjnxpvt. `/tools/optc-team-builder` is the page that presents the app: it shows the app's own
+ * screens. A picture is only a name in the data file, so a renamed or missing file would leave an
+ * empty frame on a public page with nothing else failing.
+ */
+describe('SeoContentPage pictures', () => {
+  const folder = resolve(process.cwd(), 'public/brand/presentation');
+  const pictures = Object.values(SEO_CONTENT_PAGES).flatMap((page) => [
+    ...(page.heroPicture ? [page.heroPicture] : []),
+    ...(page.shots ?? []),
+  ]);
+
+  it('belong to the page that presents the app, and to no other', () => {
+    const pictured = Object.entries(SEO_CONTENT_PAGES)
+      .filter(([, page]) => page.heroPicture || page.shots?.length)
+      .map(([path]) => path);
+
+    expect(pictured).toEqual(['tools/optc-team-builder']);
+  });
+
+  it('are exactly the files in the folder, in both sizes', () => {
+    const expected = pictures.flatMap(({ image }) => [`${image}-360.webp`, `${image}-720.webp`]);
+
+    expect(pictures.length).toBeGreaterThan(0);
+    expect(readdirSync(folder).sort()).toEqual(expected.sort());
+  });
+
+  it('each say what they show, to someone who cannot see them', () => {
+    for (const { image, alt } of pictures) {
+      expect(alt.length, image).toBeGreaterThan(30);
+    }
+
+    expect(template.match(/<img\b/gu)).toHaveLength(template.match(/\[alt\]="/gu)?.length ?? 0);
+  });
+
+  it('are offered in the size the screen needs', () => {
+    expect(createPage(null).pictureSet('characters')).toBe(
+      'brand/presentation/characters-360.webp 360w, brand/presentation/characters-720.webp 720w',
+    );
   });
 });

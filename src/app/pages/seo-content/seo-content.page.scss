@@ -47,6 +47,73 @@
   gap: 10px;
 }
 
+/*
+ * 1amndjnxpvt. The page that presents the app has a picture beside its title and a row of them below.
+ * The other six tool and guide pages have none, and keep the layout above.
+ */
+.seo-content-hero--pictured {
+  grid-template-areas:
+    'copy picture'
+    'actions picture';
+  grid-template-rows: 1fr 1fr;
+  column-gap: 32px;
+}
+
+.seo-content-hero--pictured > :first-child {
+  grid-area: copy;
+  align-self: end;
+}
+
+.seo-content-hero--pictured .seo-content-actions {
+  grid-area: actions;
+  align-self: start;
+  justify-content: flex-start;
+}
+
+.seo-content-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+}
+
+.seo-content-hero__picture {
+  grid-area: picture;
+  width: 280px;
+}
+
+.seo-content-shots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 260px));
+  justify-content: space-evenly;
+  gap: 18px;
+  padding: 10px 0;
+}
+
+.seo-content-shot {
+  margin: 0;
+}
+
+.seo-content-shot figcaption {
+  margin-top: 12px;
+}
+
+.seo-content-shot strong,
+.seo-content-shot span {
+  display: block;
+}
+
+.seo-content-shot strong {
+  color: #ffffff;
+}
+
+.seo-content-shot span {
+  margin-top: 4px;
+  color: rgba(248, 251, 255, 0.72);
+  line-height: 1.5;
+}
+
 .seo-content-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -96,5 +163,23 @@
 
   .seo-content-actions {
     justify-content: flex-start;
+  }
+
+  .seo-content-hero--pictured {
+    grid-template-areas:
+      'copy'
+      'actions'
+      'picture';
+    grid-template-rows: none;
+  }
+
+  .seo-content-hero__picture {
+    width: min(100%, 240px);
+    justify-self: center;
+  }
+
+  .seo-content-shots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 14px;
   }
 }
