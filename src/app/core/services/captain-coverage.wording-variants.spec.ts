@@ -33,6 +33,9 @@ const NAMI_1366 =
   'Boosts RCV of Cerebral characters by 1.5x and their ATK by 1.5x, by 2.75x instead if they have a beneficial orb';
 const SENGOKU_459 =
   'Reduces Special Cooldown of all characters by 2 turns at the start of the fight, boosts ATK of Cost 54 or 20 or less characters by 3x.';
+// 1amndjnudcf. The ×4.5 needs [TND] or [WANO] orbs, so the card keeps the ×3.75 that needs nothing.
+const HAWKINS_4116 =
+  "Boosts [STR], Cerebral and Driven characters' ATK by 3.75x and HP by 1.25x, boosts their ATK by approximately 4.5x when they have [TND] or [WANO] orbs, and boosts damage dealt to enemies inflicted with Increase Damage Taken, delay, Poison, Venom, progressive Poison, DEF Down, or Paralysis by 1.2x";
 
 describe('Captain Coverage reads the wording variants of a Captain boost', () => {
   it('finds the class a "character\'s ATK" Captain boosts (#2096)', () => {
@@ -75,6 +78,13 @@ describe('Captain Coverage reads the wording variants of a Captain boost', () =>
   it('finds the class an ATK-after-RCV Captain boosts (#1366)', () => {
     expect(matches(NAMI_1366, { classes: ['Cerebral', 'Striker'] })).toBe(true);
     expect(matches(NAMI_1366, { classes: ['Shooter', 'Fighter'] })).toBe(false);
+  });
+
+  it('leaves a boost that needs [TND] or [WANO] orbs out of the card (#4116)', () => {
+    const boosted = { matches: true, boosts: { hp: 1.25, atk: 3.75 } };
+    expect(coverageOf(HAWKINS_4116, { type: 'STR', classes: ['Shooter', 'Slasher'] })).toEqual(boosted);
+    expect(coverageOf(HAWKINS_4116, { type: 'DEX', classes: ['Driven', 'Slasher'] })).toEqual(boosted);
+    expect(matches(HAWKINS_4116, { type: 'DEX', classes: ['Shooter', 'Slasher'] })).toBe(false);
   });
 
   it('boosts cost 54 and cost 20 or less, not the costs between (#459)', () => {

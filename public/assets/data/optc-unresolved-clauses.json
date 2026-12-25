@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-24T19:42:15.712Z",
+  "generatedAt": "2026-12-25T05:09:59.429Z",
   "sourceVersion": "36",
-  "total": 636,
-  "distinctClauses": 110,
+  "total": 637,
+  "distinctClauses": 111,
   "totals": {
-    "triggerClauses": 924,
+    "triggerClauses": 925,
     "teamConditions": 327,
-    "clauses": 1251
+    "clauses": 1252
   },
   "unresolvedShare": {
-    "triggerClause": 0.6147,
+    "triggerClause": 0.6151,
     "teamConditionRawOnly": 0.208,
-    "overall": 0.5084
+    "overall": 0.5088
   },
   "byKind": {
     "teamConditionRawOnly": 68,
-    "triggerClause": 568
+    "triggerClause": 569
   },
   "items": [
     {
@@ -1056,6 +1056,14 @@
       "instances": 1,
       "characterIds": [
         2318
+      ]
+    },
+    {
+      "kind": "triggerClause",
+      "clause": "when they have [TND] or [WANO] orbs",
+      "instances": 1,
+      "characterIds": [
+        4116
       ]
     }
   ]
