@@ -12,9 +12,6 @@
 .hero-card {
   display: grid;
   gap: 18px;
-  background:
-    linear-gradient(140deg, rgba(255, 255, 255, 0.92), rgba(18, 30, 64, 0.85)),
-    var(--app-surface-card);
 }
 
 .hero-copy .section-title,
