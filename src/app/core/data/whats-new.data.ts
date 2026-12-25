@@ -34,6 +34,40 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    version: '0.12.9',
+    date: '2026-12-25',
+    userVisible: true,
+    headline: {
+      en: 'The New Year Captains now show their real boosts',
+      el: 'Οι πρωτοχρονιάτικοι Captains δείχνουν πλέον τα πραγματικά τους boosts',
+    },
+    summaryEn:
+      'Five of the new Captains of 0.12.8 showed wrong or missing boosts on **Captain Coverage** and on their **character pages**, because their abilities are written in a new way that the app could not read. Straw Hat Pirates - Pirates Sailing Toward a Giant Dream, for example, seemed to boost only Strikers, by ATK ×1.25, when it boosts everyone by ATK ×5.5 and HP ×1.3. **Auto Team Builder** now also reads which crew the new Captains ask for.',
+    summaryEl:
+      'Πέντε από τους νέους Captains της 0.12.8 έδειχναν λάθος ή ελλιπή boosts στο **Captain Coverage** και στη **σελίδα χαρακτήρα** τους, γιατί οι ικανότητές τους γράφονται με νέο τρόπο που η εφαρμογή δεν μπορούσε να διαβάσει. Οι Straw Hat Pirates - Pirates Sailing Toward a Giant Dream, για παράδειγμα, φαινόταν να ενισχύουν μόνο Strikers, με ATK ×1.25, ενώ ενισχύουν τους πάντες με ATK ×5.5 και HP ×1.3. Το **Auto Team Builder** διαβάζει πλέον και ποιο πλήρωμα ζητούν οι νέοι Captains.',
+    added: [],
+    improved: [
+      {
+        en: 'On the **website**, the page that presents the app, optcteambuilder.com/tools/optc-team-builder, now has pictures of five screens, with a short text for each.',
+        el: 'Στο **site**, η σελίδα που παρουσιάζει την εφαρμογή, optcteambuilder.com/tools/optc-team-builder, έχει πλέον εικόνες από πέντε οθόνες, με ένα μικρό κείμενο για την καθεμία.',
+      },
+    ],
+    fixed: [
+      {
+        en: 'On **Captain Coverage**, the **cards** and the **tier help** now have the right numbers for five Captains: Straw Hat Pirates - Pirates Sailing Toward a Giant Dream, ATK ×5.5 and HP ×1.3. Loki - Accursed Prince Chained in the Underworld, ATK ×6 and HP ×1.65. St. Killingham & St. Sommers - Holy Knights in Control of Lives, ATK ×5.5 and HP ×1.3 together. Yamato - Child of Ogres Fighting Against Destiny, HP ×1.3 besides ATK ×5.5. And the small extra boost of St. Shamrock & St. Gunko - Holy Knights Threatening Elbaph now says that it needs 4 characters with certain tags. The **Captain tiers on their character pages** show the same.',
+        el: 'Στο **Captain Coverage**, οι **κάρτες** και η **βοήθεια των tiers** έχουν πλέον τα σωστά νούμερα για πέντε Captains: Straw Hat Pirates - Pirates Sailing Toward a Giant Dream, ATK ×5.5 και HP ×1.3. Loki - Accursed Prince Chained in the Underworld, ATK ×6 και HP ×1.65. St. Killingham & St. Sommers - Holy Knights in Control of Lives, ATK ×5.5 και HP ×1.3 μαζί. Yamato - Child of Ogres Fighting Against Destiny, HP ×1.3 εκτός από το ATK ×5.5. Και το μικρό έξτρα boost των St. Shamrock & St. Gunko - Holy Knights Threatening Elbaph γράφει πλέον ότι θέλει 4 χαρακτήρες με συγκεκριμένα tags. Τα ίδια δείχνουν και τα **tiers του Captain στη σελίδα τους**.',
+      },
+      {
+        en: 'On **Auto Team Builder**, when you ask for both leaders to cover the whole team, the team now also has the crew that the six new Captains ask for, such as 4 characters with certain tags for Loki.',
+        el: 'Στο **Auto Team Builder**, όταν ζητάς και οι δύο leaders να καλύπτουν όλη την ομάδα, η ομάδα έχει πλέον και το πλήρωμα που ζητούν οι έξι νέοι Captains, για παράδειγμα 4 χαρακτήρες με συγκεκριμένα tags για τον Loki.',
+      },
+      {
+        en: 'In the **tier help** on **Captain Coverage**, 15 older Captains said that the crew needs one of each of some tags, when any characters with those tags count. For example, Yamato - Dragon-Trusting White Wolf now says 2+ [Land of Wano Arc] [Mythical Zoan-type].',
+        el: 'Στη **βοήθεια των tiers** του **Captain Coverage**, 15 παλιότεροι Captains έγραφαν ότι το πλήρωμα θέλει έναν από κάθε tag, ενώ μετράνε οποιοιδήποτε χαρακτήρες με αυτά τα tags. Για παράδειγμα, ο Yamato - Dragon-Trusting White Wolf γράφει πλέον 2+ [Land of Wano Arc] [Mythical Zoan-type].',
+      },
+    ],
+  },
+  {
     version: '0.12.8',
     date: '2026-12-25',
     userVisible: true,
