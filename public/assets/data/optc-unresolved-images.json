@@ -1,6 +1,61 @@
 {
-  "generatedAt": "2026-12-25T05:09:39.091Z",
+  "generatedAt": "2026-12-25T06:22:34.837Z",
   "sourceVersion": "36",
-  "total": 0,
-  "items": []
+  "total": 2,
+  "items": [
+    {
+      "id": 4709,
+      "name": "Yamato - Child of Ogres Fighting Against Destiny",
+      "stars": 6,
+      "starsLabel": "6",
+      "type": "STR",
+      "classes": [
+        "Striker",
+        "Free Spirit"
+      ],
+      "primaryClass": "Striker",
+      "secondaryClass": "Free Spirit",
+      "regionArtwork": {
+        "exactLocal": false,
+        "thumbnailGlobal": false,
+        "thumbnailJapan": false
+      },
+      "regionRelease": {
+        "availableOnGlobal": false
+      },
+      "assets": {
+        "exactLocal": null,
+        "thumbnailLocal": null,
+        "thumbnailGlobal": null,
+        "thumbnailJapan": null
+      }
+    },
+    {
+      "id": 4708,
+      "name": "Portgas D. Ace - Son of a Demon",
+      "stars": 6,
+      "starsLabel": "6",
+      "type": "QCK",
+      "classes": [
+        "Free Spirit",
+        "Striker"
+      ],
+      "primaryClass": "Free Spirit",
+      "secondaryClass": "Striker",
+      "regionArtwork": {
+        "exactLocal": false,
+        "thumbnailGlobal": false,
+        "thumbnailJapan": false
+      },
+      "regionRelease": {
+        "availableOnGlobal": false
+      },
+      "assets": {
+        "exactLocal": null,
+        "thumbnailLocal": null,
+        "thumbnailGlobal": null,
+        "thumbnailJapan": null
+      }
+    }
+  ]
 }

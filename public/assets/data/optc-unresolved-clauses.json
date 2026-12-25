@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-25T05:09:59.429Z",
+  "generatedAt": "2026-12-25T06:22:38.495Z",
   "sourceVersion": "36",
-  "total": 637,
-  "distinctClauses": 111,
+  "total": 640,
+  "distinctClauses": 114,
   "totals": {
-    "triggerClauses": 925,
+    "triggerClauses": 928,
     "teamConditions": 327,
-    "clauses": 1252
+    "clauses": 1255
   },
   "unresolvedShare": {
-    "triggerClause": 0.6151,
+    "triggerClause": 0.6164,
     "teamConditionRawOnly": 0.208,
-    "overall": 0.5088
+    "overall": 0.51
   },
   "byKind": {
     "teamConditionRawOnly": 68,
-    "triggerClause": 569
+    "triggerClause": 572
   },
   "items": [
     {
@@ -1056,6 +1056,30 @@
       "instances": 1,
       "characterIds": [
         2318
+      ]
+    },
+    {
+      "kind": "triggerClause",
+      "clause": "when slots match (4.5x otherwise), HP by 1.3x",
+      "instances": 1,
+      "characterIds": [
+        4703
+      ]
+    },
+    {
+      "kind": "triggerClause",
+      "clause": "when slots match (5.5x otherwise), HP and RCV by 1.3x, nullifies the application of enemy's Territory 1 time",
+      "instances": 1,
+      "characterIds": [
+        4698
+      ]
+    },
+    {
+      "kind": "triggerClause",
+      "clause": "when slots match (5.5x otherwise), HP by 1.3x",
+      "instances": 1,
+      "characterIds": [
+        4703
       ]
     },
     {

@@ -71751,7 +71751,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (1313, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (1313, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -71807,7 +71807,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (1314, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (1314, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -76195,7 +76195,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (1394, '{"flags":["rr","lrr"],"shops":[],"banners":[]}');
+        VALUES (1394, '{"flags":["rr","lrr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -76251,7 +76251,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (1395, '{"flags":["rr","lrr"],"shops":[],"banners":[]}');
+        VALUES (1395, '{"flags":["rr","lrr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -77579,7 +77579,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (1419, '{"flags":["rr","lrr"],"shops":[],"banners":[]}');
+        VALUES (1419, '{"flags":["rr","lrr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -77635,7 +77635,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (1420, '{"flags":["rr","lrr"],"shops":[],"banners":[]}');
+        VALUES (1420, '{"flags":["rr","lrr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -78115,7 +78115,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (1429, '{"flags":["rr","lrr"],"shops":[],"banners":[]}');
+        VALUES (1429, '{"flags":["rr","lrr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -78171,7 +78171,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (1430, '{"flags":["rr","lrr"],"shops":[],"banners":[]}');
+        VALUES (1430, '{"flags":["rr","lrr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -106791,7 +106791,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (1950, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (1950, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -106847,7 +106847,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (1951, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (1951, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -107739,7 +107739,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (1967, '{"flags":["rr","lrr","tmlrr"],"shops":[],"banners":[]}');
+        VALUES (1967, '{"flags":["rr","lrr","tmlrr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -107795,7 +107795,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (1968, '{"flags":["rr","lrr","tmlrr"],"shops":[],"banners":[]}');
+        VALUES (1968, '{"flags":["rr","lrr","tmlrr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -107851,7 +107851,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (1969, '{"flags":["rr","lrr","tmlrr"],"shops":[],"banners":[]}');
+        VALUES (1969, '{"flags":["rr","lrr","tmlrr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -107907,7 +107907,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (1970, '{"flags":["rr","lrr","tmlrr"],"shops":[],"banners":[]}');
+        VALUES (1970, '{"flags":["rr","lrr","tmlrr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -110087,7 +110087,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (2006, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (2006, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -110143,7 +110143,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (2007, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (2007, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -136081,7 +136081,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (2474, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (2474, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -136137,7 +136137,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (2475, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (2475, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -142701,7 +142701,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (2578, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (2578, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -156521,7 +156521,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (2830, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (2830, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -156951,7 +156951,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (2836, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (2836, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -157007,7 +157007,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (2837, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (2837, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -164005,7 +164005,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (2961, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (2961, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -164061,7 +164061,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (2962, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (2962, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -178619,7 +178619,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (3240, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (3240, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -180859,7 +180859,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (3281, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (3281, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -180915,7 +180915,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (3282, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (3282, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -185097,7 +185097,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (3356, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (3356, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -185153,7 +185153,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (3357, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (3357, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -190889,7 +190889,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (3469, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (3469, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -192749,7 +192749,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (3502, '{"flags":["rr","lrr","tmlrr"],"shops":[],"banners":[]}');
+        VALUES (3502, '{"flags":["rr","lrr","tmlrr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -192797,7 +192797,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (3503, '{"flags":["rr","lrr","tmlrr"],"shops":[],"banners":[]}');
+        VALUES (3503, '{"flags":["rr","lrr","tmlrr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -192845,7 +192845,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (3504, '{"flags":["rr","lrr","tmlrr"],"shops":[],"banners":[]}');
+        VALUES (3504, '{"flags":["rr","lrr","tmlrr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -201933,7 +201933,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (3673, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (3673, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -201989,7 +201989,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (3674, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (3674, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -209165,7 +209165,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (3810, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (3810, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
         INSERT INTO character_forms (
@@ -209259,7 +209259,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (3811, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (3811, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
         INSERT INTO character_forms (
@@ -217084,6 +217084,10 @@ DROP TABLE IF EXISTS meta;
         VALUES (3946, '[{"group":"Raid","stage":"Clash!! Bonney","dropId":"clash76","slot":"All Difficulties","global":true}]');
 
 
+        INSERT INTO character_acquisition (character_id, sources_json)
+        VALUES (3946, '{"flags":[],"shops":["PKA"],"banners":[]}');
+
+
       INSERT INTO characters (
         id, name, is_incomplete, type, primary_class, secondary_class, classes_json, stars, stars_label, cost, combo,
         min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv, growth,
@@ -217137,7 +217141,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (3947, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (3947, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -217193,7 +217197,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (3948, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (3948, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -222809,7 +222813,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (4056, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (4056, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -224241,7 +224245,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (4081, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (4081, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -224297,7 +224301,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (4082, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (4082, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -236655,7 +236659,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (4307, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (4307, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
         INSERT INTO character_forms (
@@ -238305,7 +238309,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (4336, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (4336, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -244801,7 +244805,7 @@ DROP TABLE IF EXISTS meta;
 
 
         INSERT INTO character_acquisition (character_id, sources_json)
-        VALUES (4459, '{"flags":["rr"],"shops":[],"banners":[]}');
+        VALUES (4459, '{"flags":["rr"],"shops":["Medal"],"banners":[]}');
 
 
       INSERT INTO characters (
@@ -257473,6 +257477,514 @@ DROP TABLE IF EXISTS meta;
         max_sockets, special_cooldown_max, special_cooldown_min, region_json, region_release_json,
         assets_json, search_text, families_json, search_aliases
       ) VALUES (
+        4698,
+        'Straw Hat Pirates - Pirates Sailing Toward a Giant Dream',
+        0,
+        'STR',
+        'Striker',
+        'Fighter',
+        '["Striker","Fighter"]',
+        6,
+        '6',
+        55,
+        4,
+        2201,
+        964,
+        137,
+        4402,
+        1928,
+        274,
+        0,
+        0,
+        1.25,
+        0.625,
+        5,
+        27,
+        22,
+        '{"exactLocal":false,"thumbnailGlobal":true,"thumbnailJapan":true}',
+        '{"availableOnGlobal":false}',
+        '{"exactLocal":null,"thumbnailLocal":null,"thumbnailGlobal":"4/600/4698.png","thumbnailJapan":"4/600/4698.png"}',
+        'straw hat pirates - pirates sailing toward a giant dream str striker fighter straw hat pirates four emperors worst generation former / royalty mythical zoan-type / devil fruit user paramythia-type / devil fruit user zoan-type / devil fruit user elbaph arc',
+        '["Monkey D. Luffy","Roronoa Zoro","Nami","Usopp","Vinsmoke Sanji","Sanji","Tony Tony Chopper","Nico Robin","Franky","Cutty Flam","Brook","Jinbe","Jinbei","Jimbei"]',
+        ''
+      );
+
+
+      INSERT INTO character_details (character_id, detail_json)
+      VALUES (4698, '{"characterId":4698,"captainAbility":"Reduces crew''s Special charge time by 2 turns and VS Effect gauge and Switch Effect by 2 at start of quest, boosts crew''s ATK by approximately 5.75x when slots match (5.5x otherwise), HP and RCV by 1.3x, nullifies the application of enemy''s Territory 1 time, and reduces crew''s Special Reverse by 10 turns [If field has any applicable type Territory for the crew] Boosts that type''s ATK by 1.2x [If 6 Fighter characters or 6 Striker characters are on the crew] Makes character''s [STR][DEX][QCK][PSY][INT][RCV][TND] slots have matching slot effects, and makes character''s normal attacks effective against all enemy types [If 3 or more [Four Emperors] [Royalty] [Mythical Zoan-type] [Paramythia-type] [Zoan-type] characters are on the crew and character is a Captain (Friend/Helper Captain does not count) and performs EXCELLENT for the Action Special] Boosts Striker characters'' ATK by 1.25x for 1 turn","captainAbilityVariants":[{"key":"captain","label":"Captain Ability","text":"Reduces crew''s Special charge time by 2 turns and VS Effect gauge and Switch Effect by 2 at start of quest, boosts crew''s ATK by approximately 5.75x when slots match (5.5x otherwise), HP and RCV by 1.3x, nullifies the application of enemy''s Territory 1 time, and reduces crew''s Special Reverse by 10 turns [If field has any applicable type Territory for the crew] Boosts that type''s ATK by 1.2x [If 6 Fighter characters or 6 Striker characters are on the crew] Makes character''s [STR][DEX][QCK][PSY][INT][RCV][TND] slots have matching slot effects, and makes character''s normal attacks effective against all enemy types [If 3 or more [Four Emperors] [Royalty] [Mythical Zoan-type] [Paramythia-type] [Zoan-type] characters are on the crew and character is a Captain (Friend/Helper Captain does not count) and performs EXCELLENT for the Action Special] Boosts Striker characters'' ATK by 1.25x for 1 turn"}],"captainAbilityCoverage":{"entries":[{"key":"captain","label":"Captain Ability","tiers":[{"tier":1,"kind":"baseline","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":[],"classes":["Striker"],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["and makes character''s normal attacks effective against all enemy types [If 3 or more [Four Emperors] [Royalty] [Mythical Zoan-type] [Paramythia-type] [Zoan-type] characters are on the crew and character is a Captain (Friend/Helper Captain does not count) and performs EXCELLENT for the Action Special] Boosts Striker characters'' ATK by 1.25x for 1 turn"],"atkBoost":1.25},{"tier":2,"kind":"conditional","scope":"crew-wide","characterConditions":{"universal":true,"fallbackOther":false,"selfOnly":false,"types":[],"classes":[],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[{"kind":"other","rawClause":"when slots match (5.5x otherwise), HP and RCV by 1.3x, nullifies the application of enemy''s Territory 1 time"}],"clauses":["boosts crew''s ATK by 5.75x"],"atkBoost":5.75}]}]},"captainNotes":null,"specialName":"Ten Pirates Landing on Elbaph","specialText":"Deals 300x character''s ATK in non-type damage to one enemy (ignoring all defensive effects and DEF), reduces all enemies'' Percent Damage Reduction and Threshold Damage Reduction duration by 8 turns, and boosts crew''s base ATK up to +3000 based on outcome of Action Special (+1500 for MISS, +2000 for GOOD, +2250 for GREAT, +2500 for PERFECT, +3000 for EXCELLENT) for 1 turn [If character is a Captain/Friend Captain/Helper Captain and 4 or more characters of the same type are on the crew] Applies \"Territory\" of that type to the field for 3 turns, changes crew''s [BLOCK][TND] slots and slots of that type to Super slots of that type, and boosts Super effects of that type and damage dealt to effective types by 3x for 1 turn (normally 2.5x when effective) [If character is a Captain/Friend Captain/Helper Captain and 3 or more [Four Emperors] [Royalty] [Mythical Zoan-type] [Paramythia-type] [Zoan-type] characters are on the crew] Boosts Striker and Fighter characters'' advantageous class effect by 3x for 1 turn, and further reduces all enemies'' Percent Damage Reduction and Threshold Damage Reduction duration by 2 turns [Otherwise] Doubles Striker and Fighter characters'' advantageous class effect for 1 turn","specialNotes":null,"superSpecialText":"Changes the ATK multiplier of crew''s [STR][DEX][QCK][PSY][INT][RCV][TND] slots to 3x when slots match, 1.0x otherwise, 0.5x when unfavorable (normally 2x when matching) for 1 turn, if a character''s 2nd class is Cerebral, Free Spirit, or Driven, changes their 2nd class to Striker for 2 turns (unless character is already a Striker as a 1st class), and changes all types to Super Type","superSpecialCriteriaText":"When 2 or more [Four Emperors] [Royalty] [Mythical Zoan-type] [Paramythia-type] [Zoan-type] characters are on the crew not including self (except as Double Characters in inactive state)","superSpecialNotes":null,"superSpecialCriteria":{"rawText":"When 2 or more [Four Emperors] [Royalty] [Mythical Zoan-type] [Paramythia-type] [Zoan-type] characters are on the crew not including self (except as Double Characters in inactive state)","requiresCaptain":false,"excludesSelf":true,"rosterBranches":[],"hasNonRosterBranches":true,"parserStatus":"non_roster_only"},"partyConflictKeys":["straw hat pirates","pirates"],"characterTags":["Straw Hat Pirates","Four Emperors","Worst Generation","Former / Royalty","Mythical Zoan-type / Devil Fruit User","Paramythia-type / Devil Fruit User","Zoan-type / Devil Fruit User","Elbaph Arc"],"builderAbilities":[{"key":"remove_damage_reduction","label":"Remove Damage Reduction","minTurns":8,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"remove_threshold_damage_reduction","label":"Remove Threshold Damage Reduction","minTurns":8,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"remove_damage_reduction","label":"Remove Damage Reduction","minTurns":2,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"remove_threshold_damage_reduction","label":"Remove Threshold Damage Reduction","minTurns":2,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"special_damage","label":"Damage","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"change_slots","label":"Change Slots","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"change_block_slots","label":"Change [BLOCK] Slots","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"tap_timing_requirement","label":"Tap-Timing Requirement (PERFECT)","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"reduce_switch_effect_use","label":"Reduce Switch Effect (Super Switch Effect Requirement)","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"captainAbility","coverageMode":"explicit"},{"key":"reduce_vs_effect_gauge","label":"Reduce VS Gauge (VS Effect Gauge)","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"captainAbility","coverageMode":"explicit"},{"key":"make_slots_favorable","label":"Make Orbs Beneficial","minTurns":null,"isCompleteRemoval":false,"slotTokens":["DEX","INT","PSY","QCK","RCV","STR","TND"],"source":"captainAbility","coverageMode":"explicit"},{"key":"crewmate_atk_boost_striker","label":"ATK Boost: Striker","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"potential_recovery_atk_boost_hunger_resistance","label":"Recovery ATK Boost/Hunger Resistance","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_damage_limit_break_type","label":"Damage Limit Break: Type","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_rush_sugo_special","label":"Rush Sugo Special","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"}],"sailorAbilities":["Boosts Striker characters'' base ATK by 1.1x. Adds +0.1 to the minimum chain multiplier value (this effect can stack) when Captain is a Striker or Fighter class"],"sailorNotes":null,"potentialAbilities":[{"Name":"Nutrition/Hunger","description":["Boosts base ATK by 300 the turn after recovering 3000, HP and reduces Hunger stack by 3 stacks"]},{"Name":"Damage Limit Break: Type","description":["Boosts Damage Limit Break effect based on number of [STR] characters on the crew (except as Support Characters): +0.2 for 1, +0.3 for 2, +0.4 for 3, +0.5 for 4, +0.6 for 5, +0.75 for 6"]},{"Name":"Rush","description":["Obtain Rush Lv.5"]}],"supportData":[{"supportedCharactersText":"Characters with the following Character Tag: [Elbaph Arc]","levelDescriptions":["Adds 15% of character''s base stats to supported character''s base stats"]}],"swapData":null,"vsSpecial":null,"superType":null,"superTandemData":null,"finalTapData":null,"rushSugoSpecialData":null,"superClass":null,"rumbleData":null}');
+
+
+        INSERT INTO character_acquisition (character_id, sources_json)
+        VALUES (4698, '{"flags":["rr","lrr","superlrr"],"shops":[],"banners":[]}');
+
+
+      INSERT INTO characters (
+        id, name, is_incomplete, type, primary_class, secondary_class, classes_json, stars, stars_label, cost, combo,
+        min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv, growth,
+        captain_hp_boost, captain_atk_boost, captain_average_boost,
+        max_sockets, special_cooldown_max, special_cooldown_min, region_json, region_release_json,
+        assets_json, search_text, families_json, search_aliases
+      ) VALUES (
+        4701,
+        'St. Shamrock & St. Gunko - Holy Knights Threatening Elbaph',
+        0,
+        'PSY,STR',
+        'Striker',
+        'Driven',
+        '["Striker","Driven"]',
+        6,
+        '6',
+        99,
+        4,
+        2763,
+        1158,
+        154,
+        5526,
+        2316,
+        307,
+        0,
+        0,
+        6,
+        3,
+        5,
+        27,
+        22,
+        '{"exactLocal":false,"thumbnailGlobal":true,"thumbnailJapan":true}',
+        '{"availableOnGlobal":false}',
+        '{"exactLocal":null,"thumbnailLocal":null,"thumbnailGlobal":"4/700/4701.png","thumbnailJapan":"4/700/4701.png"}',
+        'st. shamrock & st. gunko - holy knights threatening elbaph psy,str striker driven holy knights world government celestial dragon elbaph arc paramythia-type / devil fruit user',
+        '["Saint Shamrock","St. Shamrock","Saintess Gunko","St. Gunko"]',
+        ''
+      );
+
+
+      INSERT INTO character_details (character_id, detail_json)
+      VALUES (4701, '{"characterId":4701,"captainAbility":"Boosts [STR], [PSY], and Striker characters'' ATK by 6x, makes crew''s [STR][PSY][TND] slots have matching slot effects, and tapping on this character with a [STR][PSY][TND] slot will apply -10% Striker Resistance to all enemies for 1 turn [If 4 or more [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] characters are on the crew] Launches the following effect at start of quest: \"Reduces crew''s VS Effect gauge and Switch Effect by 2, and boosts Striker and Slasher characters'' ATK based on the Percent Damage Reduction effect applied on the crew (e.g. if crew has 90% damage reduction, boosts ATK by 1.9x) for 6 turns\", and boosts [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] characters'' ATK by 1.1x","captainAbilityVariants":[{"key":"character1","label":"Captain Ability (Character 1)","text":"Boosts [STR], [PSY], and Striker characters'' ATK by 6x, makes crew''s [STR][PSY][TND] slots have matching slot effects, and tapping on this character with a [STR][PSY][TND] slot will apply -10% Striker Resistance to all enemies for 1 turn [If 4 or more [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] characters are on the crew] Launches the following effect at start of quest: \"Reduces crew''s VS Effect gauge and Switch Effect by 2, and boosts Striker and Slasher characters'' ATK based on the Percent Damage Reduction effect applied on the crew (e.g. if crew has 90% damage reduction, boosts ATK by 1.9x) for 6 turns\", and boosts [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] characters'' ATK by 1.1x"},{"key":"character2","label":"Captain Ability (Character 2)","text":"Boosts [STR], [PSY], and Striker characters'' ATK by 6x, makes crew''s [STR][PSY][TND] slots have matching slot effects, and tapping on this character with a [STR][PSY][TND] slot will apply -10% Striker Resistance to all enemies for 1 turn [If 4 or more [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] characters are on the crew] Launches the following effect at start of quest: \"Reduces crew''s VS Effect gauge and Switch Effect by 2, and boosts Striker and Driven characters'' advantageous class effect by 2.25x for 6 turns\", and boosts [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] characters'' ATK by 1.1x"},{"key":"combined","label":"Captain Ability (Combined)","text":"Boosts [STR], [PSY], and Striker characters'' ATK by 7x, makes crew''s [STR][PSY][TND] slots have matching slot effects, and tapping on this character with a [STR][PSY][TND] slot will apply -20% Striker Resistance to all enemies for 1 turn [If 4 or more [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] characters are on the crew] Launches the following effect at start of quest: \"Reduces crew''s VS Effect gauge and Switch Effect by 2\", and boosts [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] characters'' ATK by 1.2x"}],"captainAbilityCoverage":{"entries":[{"key":"character1","label":"Captain Ability (Character 1)","tiers":[{"tier":1,"kind":"baseline","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":["STR","PSY"],"classes":["Striker"],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["Boosts [STR], [PSY], and Striker characters'' ATK by 6x"],"atkBoost":6},{"tier":2,"kind":"conditional","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":[],"classes":[],"characterTags":["World Government","Holy Knights","Elbaph Arc","Celestial Dragon","Paramythia-type"]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["and boosts [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] characters'' ATK by 1.1x"],"atkBoost":1.1}]},{"key":"character2","label":"Captain Ability (Character 2)","tiers":[{"tier":1,"kind":"baseline","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":["STR","PSY"],"classes":["Striker"],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["Boosts [STR], [PSY], and Striker characters'' ATK by 6x"],"atkBoost":6},{"tier":2,"kind":"unconditional-top","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":[],"classes":[],"characterTags":["World Government","Holy Knights","Elbaph Arc","Celestial Dragon","Paramythia-type"]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["and boosts [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] characters'' ATK by 1.1x"],"atkBoost":1.1}]},{"key":"combined","label":"Captain Ability (Combined)","tiers":[{"tier":1,"kind":"baseline","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":["STR","PSY"],"classes":["Striker"],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["Boosts [STR], [PSY], and Striker characters'' ATK by 7x"],"atkBoost":7},{"tier":2,"kind":"unconditional-top","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":[],"classes":[],"characterTags":["World Government","Holy Knights","Elbaph Arc","Celestial Dragon","Paramythia-type"]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["and boosts [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] characters'' ATK by 1.2x"],"atkBoost":1.2}]}]},"captainNotes":null,"specialName":"Overwhelming Flashes of the Holy Knights","specialText":"Reduces the duration of all enemy barriers and damage nullification by 3 turns [If character is a Captain/Friend Captain/Helper Captain and 4 or more [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] characters are on the crew] Applies Set Target status to all enemies for 1 turn ([STR], [PSY], and Striker characters will deal 3x damage, and their Special charge time will be reduced by 2 turns for every enemy with Set Target status defeated by normal attacks and Specials) [Otherwise] Applies Set Target status to all enemies for 1 turn ([STR], [PSY], and Striker characters will deal 2x damage, and their Special charge time will be reduced by 2 turns for every enemy with Set Target status defeated by normal attacks and Specials) [If field has \"Territory: [STR]\" and \"Territory: Striker class\", or \"Territory: [PSY]\" and \"Territory: Striker class\", or \"Territory: Crew\" when Special is launched] Increases all enemies'' damage taken by 3x for 2 turns ignoring immunity to status effects, and activates HP Guard of 100% effect for 1 turn [Otherwise] Increases all enemies'' damage taken by 2.5x for 1 turn ignoring immunity to status effects [After that] Becomes \"St. Shamrock & St. Gunko\" for 3 turns","specialNotes":null,"superSpecialText":"Allows crew to perform Super Tandem with [STR][PSY] slots for 3 turns, boosts [STR] and [PSY] characters'' chain multiplier growth rate of normal attacks up to +0.7 (GOOD +0.1; GREAT +0.3; PERFECT +0.7) for 1 turn, changes [STR] characters to Super [STR], and changes [PSY] characters to Super [PSY]","superSpecialCriteriaText":"When character becomes \"St. Shamrock & St. Gunko\" with Super Switch effect and 3 or more [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] characters are on the crew not including self (except as Double Characters in inactive state; can be launched when character is a crewmate)","superSpecialNotes":null,"superSpecialCriteria":{"rawText":"When character becomes \"St. Shamrock & St. Gunko\" with Super Switch effect and 3 or more [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] characters are on the crew not including self (except as Double Characters in inactive state; can be launched when character is a crewmate)","requiresCaptain":false,"excludesSelf":true,"rosterBranches":[],"hasNonRosterBranches":true,"parserStatus":"non_roster_only"},"partyConflictKeys":["st. shamrock & st. gunko","st. shamrock","st. gunko","gunko"],"characterTags":["Holy Knights","World Government","Celestial Dragon","Elbaph Arc","Paramythia-type / Devil Fruit User"],"builderAbilities":[{"key":"remove_enemy_barrier","label":"Remove Enemy Barrier","minTurns":3,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"remove_enemy_damage_nullification","label":"Remove Damage Nullification","minTurns":3,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"special_damage","label":"Damage","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"apply_increase_damage_taken","label":"Increase Damage Taken","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"reduce_switch_effect_use","label":"Reduce Switch Effect (Super Switch Effect Requirement)","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"captainAbility","coverageMode":"explicit"},{"key":"reduce_vs_effect_gauge","label":"Reduce VS Gauge (VS Effect Gauge)","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"captainAbility","coverageMode":"explicit"},{"key":"make_slots_favorable","label":"Make Orbs Beneficial","minTurns":null,"isCompleteRemoval":false,"slotTokens":["PSY","STR","TND"],"source":"captainAbility","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"crewmate_make_slots_favorable","label":"Make Slots Favorable","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"crewmate_atk_boost_str","label":"ATK Boost: STR","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"crewmate_atk_boost_psy","label":"ATK Boost: PSY","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"potential_limit_special_uses_resistance","label":"Limit Special Uses Resistance","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_damage_limit_break_class","label":"Damage Limit Break: Class","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_super_tandem","label":"Super Tandem","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_super_tandem","label":"Super Tandem","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"superTandemData","coverageMode":"explicit"}],"sailorAbilities":["Makes [STR] and [PSY] characters'' [TND] slots have matching slot effects. Boosts [STR] and [PSY] characters'' base ATK by 1.1x"],"sailorNotes":null,"potentialAbilities":[{"Name":"Special Use Limit","description":["Reduces Special Use Limit duration by 3 turns"]},{"Name":"Damage Limit Break: Class","description":["Boosts Damage Limit Break effect based on number of Striker characters on the crew (except as Support Characters): +0.2 for 1, +0.3 for 2, +0.4 for 3, +0.5 for 4, +0.6 for 5, +0.75 for 6"]},{"Name":"Super Tandem","description":["Obtain Super Tandem Lv.5"]}],"supportData":[],"swapData":{"base":"Changes adjacent slots to character''s own type, and boosts [STR], [PSY], and Striker characters'' ATK by 1.5x for 1 turn (effect can be overwritten with other ATK boost effects)","super":"Changes character''s slot and adjacent slots to character''s own type, boosts [STR], [PSY], and Striker characters'' ATK by 2.5x for 1 turn (effect can be overwritten with other ATK boost effects), reduces damage taken by 90% for 1 turn, and becomes \"St. Shamrock & St. Gunko\" for 3 turns","superTurns":6},"vsSpecial":null,"superType":null,"superTandemData":{"requirement":"When 1 or more Striker or Driven characters (not including self) plus any of the following characters are on the crew (total of 2 or more required): Imu, St. Shepherd Sommers, St. Rimoshifu Killingham, St. Figarland Garling, St. Topman Warcury, St. Ethanbaron V. Nusjuro, St. Shepherd Ju Peter, St. Marcus Mars","levels":[{"level":5,"effect":"Applies ATK Boost (Tandem) of 3x to [STR], [PSY], and Striker characters for 1 turn, and applies -30% Striker Resistance to all enemies for 1 turn"}],"criteria":{"rawText":"When 1 or more Striker or Driven characters (not including self) plus any of the following characters are on the crew (total of 2 or more required): Imu, St. Shepherd Sommers, St. Rimoshifu Killingham, St. Figarland Garling, St. Topman Warcury, St. Ethanbaron V. Nusjuro, St. Shepherd Ju Peter, St. Marcus Mars","requiresCaptain":false,"excludesSelf":true,"rosterBranches":[],"hasNonRosterBranches":true,"parserStatus":"non_roster_only"}},"finalTapData":null,"rushSugoSpecialData":null,"superClass":null,"rumbleData":null}');
+
+
+        INSERT INTO character_acquisition (character_id, sources_json)
+        VALUES (4701, '{"flags":["rr","lrr","superlrr"],"shops":[],"banners":[]}');
+
+
+        INSERT INTO character_forms (
+          character_id, form_key, name, type, classes_json, combo,
+          min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv
+        ) VALUES (
+          4701,
+          '1',
+          'St. Shamrock',
+          'PSY',
+          '["Striker","Driven"]',
+          4,
+          2277,
+          983,
+          143,
+          4554,
+          1966,
+          286
+        );
+
+
+        INSERT INTO character_forms (
+          character_id, form_key, name, type, classes_json, combo,
+          min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv
+        ) VALUES (
+          4701,
+          '2',
+          'St. Gunko',
+          'STR',
+          '["Striker","Driven"]',
+          4,
+          2254,
+          972,
+          151,
+          4508,
+          1944,
+          301
+        );
+
+
+      INSERT INTO characters (
+        id, name, is_incomplete, type, primary_class, secondary_class, classes_json, stars, stars_label, cost, combo,
+        min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv, growth,
+        captain_hp_boost, captain_atk_boost, captain_average_boost,
+        max_sockets, special_cooldown_max, special_cooldown_min, region_json, region_release_json,
+        assets_json, search_text, families_json, search_aliases
+      ) VALUES (
+        4702,
+        'Loki - Accursed Prince Chained in the Underworld',
+        0,
+        'PSY',
+        'Striker',
+        'Driven',
+        '["Striker","Driven"]',
+        6,
+        '6',
+        55,
+        5,
+        2280,
+        973,
+        110,
+        4560,
+        1946,
+        220,
+        0,
+        0,
+        0,
+        0,
+        5,
+        27,
+        22,
+        '{"exactLocal":false,"thumbnailGlobal":true,"thumbnailJapan":true}',
+        '{"availableOnGlobal":false}',
+        '{"exactLocal":null,"thumbnailLocal":null,"thumbnailGlobal":"4/700/4702.png","thumbnailJapan":"4/700/4702.png"}',
+        'loki - accursed prince chained in the underworld psy striker driven ancient giant former / royalty giant elbaph arc',
+        '["Loki"]',
+        ''
+      );
+
+
+      INSERT INTO character_details (character_id, detail_json)
+      VALUES (4702, '{"characterId":4702,"captainAbility":"Reduces [PSY], Striker, and Driven characters'' Special charge time by 2 turns and VS Effect gauge and Switch Effect by 2 at start of quest, boosts their ATK by 6x, HP by 1.65x, and crew cannot be blown away by attack [If field has \"Territory: Striker class\"] Boosts Striker characters'' ATK by approximately 7x [If 6 Striker characters are on the crew] When crew launches Specials to boost damage dealt to enemies with a certain status effect, increases that effect by +0.25 (stackable with other further raising effects) [If 4 or more [Elbaph Arc] [Giant] [Ancient Giant] [Royalty] characters are on the crew and character is a Captain (Friend/Helper Captain does not count) and performs EXCELLENT for the Action Special] Boosts Striker characters'' ATK by a further 1.25x for 1 turn","captainAbilityVariants":[{"key":"captain","label":"Captain Ability","text":"Reduces [PSY], Striker, and Driven characters'' Special charge time by 2 turns and VS Effect gauge and Switch Effect by 2 at start of quest, boosts their ATK by 6x, HP by 1.65x, and crew cannot be blown away by attack [If field has \"Territory: Striker class\"] Boosts Striker characters'' ATK by approximately 7x [If 6 Striker characters are on the crew] When crew launches Specials to boost damage dealt to enemies with a certain status effect, increases that effect by +0.25 (stackable with other further raising effects) [If 4 or more [Elbaph Arc] [Giant] [Ancient Giant] [Royalty] characters are on the crew and character is a Captain (Friend/Helper Captain does not count) and performs EXCELLENT for the Action Special] Boosts Striker characters'' ATK by a further 1.25x for 1 turn"}],"captainAbilityCoverage":{"entries":[{"key":"captain","label":"Captain Ability","tiers":[{"tier":1,"kind":"baseline","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":[],"classes":["Striker"],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["increases that effect by +0.25 (stackable with other further raising effects) [If 4 or more [Elbaph Arc] [Giant] [Ancient Giant] [Royalty] characters are on the crew and character is a Captain (Friend/Helper Captain does not count) and performs EXCELLENT for the Action Special] Boosts Striker characters'' ATK by a further 1.25x for 1 turn"],"atkBoost":1.25}]}]},"captainNotes":null,"specialName":"An Encounter on a Snowfield","specialText":"Deals 2,000,000 damage to one enemy (ignoring all defensive effects, DEF, and Non-Normal Attacks Deal 1 Damage effect), reduces all enemies'' DEF Up duration by 15 turns, and boosts [PSY], Striker, and Driven characters'' type effects up to 5x based on the result of the Action Special for 1 turn (MISS 4x; GOOD 4.2x; GREAT 4.4x; PERFECT 4.7x; EXCELLENT 5x) [If field has \"Territory: Striker class\" when Special is launched and 6 Striker characters are on the crew] Allows crew to stack up to 2 different damage boosting effects for 1 turn [After that] Applies \"Territory: Striker class\" to the field for 3 turns [If character is a Captain/Friend Captain/Helper Captain and 2 or more [Ancient Giant] [Giant] [Royalty] characters are on the crew] Boosts damage dealt to enemies with Paralysis by 3.75x for 1 turn [Otherwise] Boosts damage dealt to enemies with Paralysis by 2.5x for 1 turn","specialNotes":null,"superSpecialText":"Applies Paralysis to all enemies for 1 turn ignoring immunity to status effects (60% chance that the enemy''s action turn countdown will not decrease), changes crew''s [BLOCK][PSY][TND] slots to Super [PSY] slots, changes Striker characters to Super Striker, and changes Driven characters to Super Driven","superSpecialCriteriaText":"When 3 or more [Elbaph Arc] [Giant] [Ancient Giant] [Royalty] characters are on the crew not including self (except as Double Characters in inactive state)","superSpecialNotes":null,"superSpecialCriteria":{"rawText":"When 3 or more [Elbaph Arc] [Giant] [Ancient Giant] [Royalty] characters are on the crew not including self (except as Double Characters in inactive state)","requiresCaptain":false,"excludesSelf":true,"rosterBranches":[],"hasNonRosterBranches":true,"parserStatus":"non_roster_only"},"partyConflictKeys":["loki"],"characterTags":["Ancient Giant","Former / Royalty","Giant","Elbaph Arc"],"builderAbilities":[{"key":"remove_enemy_increased_defense","label":"Remove Increased Defense","minTurns":15,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"ignore_normal_attack_only","label":"Ignore Normal Attack Only (NAO)","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"special_damage","label":"Damage","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"other_damage_boosts","label":"Other Damage Boosts","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"tap_timing_requirement","label":"Tap-Timing Requirement (PERFECT)","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"territory","label":"Territory","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"other_damage_boosts","label":"Other Damage Boosts","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"captainAbility","coverageMode":"explicit"},{"key":"potential_limit_special_uses_resistance","label":"Limit Special Uses Resistance","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_damage_limit_break_type","label":"Damage Limit Break: Type","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_final_tap_sugo_special","label":"Final Tap Sugo Special","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"}],"sailorAbilities":["Boosts character''s base ATK by 300 when attacking last out of all available characters. Character cannot be blown away by attack"],"sailorNotes":null,"potentialAbilities":[{"Name":"Special Use Limit","description":["Reduces Special Use Limit duration by 3 turns"]},{"Name":"Damage Limit Break: Type","description":["Boosts Damage Limit Break effect based on number of [PSY] characters on the crew (except as Support Characters): +0.2 for 1, +0.3 for 2, +0.4 for 3, +0.5 for 4, +0.6 for 5, +0.75 for 6"]},{"Name":"Last Tap","description":["Obtain Last Tap Lv.5"]}],"supportData":[{"supportedCharactersText":"Characters with the following Character Tag: [Elbaph Arc]","levelDescriptions":["Adds 15% of character''s base stats to supported character''s base stats"]}],"swapData":null,"vsSpecial":null,"superType":null,"superTandemData":null,"finalTapData":null,"rushSugoSpecialData":null,"superClass":null,"rumbleData":null}');
+
+
+        INSERT INTO character_acquisition (character_id, sources_json)
+        VALUES (4702, '{"flags":["rr","lrr","superlrr"],"shops":[],"banners":[]}');
+
+
+      INSERT INTO characters (
+        id, name, is_incomplete, type, primary_class, secondary_class, classes_json, stars, stars_label, cost, combo,
+        min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv, growth,
+        captain_hp_boost, captain_atk_boost, captain_average_boost,
+        max_sockets, special_cooldown_max, special_cooldown_min, region_json, region_release_json,
+        assets_json, search_text, families_json, search_aliases
+      ) VALUES (
+        4703,
+        'St. Killingham & St. Sommers - Holy Knights in Control of Lives',
+        0,
+        'STR,PSY',
+        'Striker',
+        'Driven',
+        '["Striker","Driven"]',
+        6,
+        '6',
+        99,
+        4,
+        2827,
+        1101,
+        162,
+        5654,
+        2201,
+        324,
+        0,
+        1.3,
+        5,
+        3.15,
+        5,
+        22,
+        17,
+        '{"exactLocal":false,"thumbnailGlobal":true,"thumbnailJapan":true}',
+        '{"availableOnGlobal":false}',
+        '{"exactLocal":null,"thumbnailLocal":null,"thumbnailGlobal":"4/700/4703.png","thumbnailJapan":"4/700/4703.png"}',
+        'st. killingham & st. sommers - holy knights in control of lives str,psy striker driven holy knights world government celestial dragon mythical zoan-type / devil fruit user elbaph arc paramythia-type / devil fruit user',
+        '["Saint Killingham","St. Killingham","Saint Rimoshifu Killingham","St. Rimoshifu Killingham","Saint Sommers","St. Sommers","Saint Shepherd Sommers","St. Shepherd Sommers"]',
+        ''
+      );
+
+
+      INSERT INTO character_details (character_id, detail_json)
+      VALUES (4703, '{"characterId":4703,"captainAbility":"Reduces crew''s VS Effect gauge and Switch Effect by 2 at start of quest, boosts [STR], [PSY], and Striker characters'' ATK by 5x, HP by 1.3x, reduces damage taken by 20%, heals crew by 0.5x character''s RCV for every PERFECT at end of turn, and reduces crew''s Fear duration by 10 turns [If 3 or more [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] [Mythical Zoan-type] characters are on the crew] Boosts [STR], [PSY], and Driven characters'' ATK by 1.1x","captainAbilityVariants":[{"key":"character1","label":"Captain Ability (Character 1)","text":"Reduces crew''s VS Effect gauge and Switch Effect by 2 at start of quest, boosts [STR], [PSY], and Striker characters'' ATK by 5x, HP by 1.3x, reduces damage taken by 20%, heals crew by 0.5x character''s RCV for every PERFECT at end of turn, and reduces crew''s Fear duration by 10 turns [If 3 or more [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] [Mythical Zoan-type] characters are on the crew] Boosts [STR], [PSY], and Driven characters'' ATK by 1.1x"},{"key":"character2","label":"Captain Ability (Character 2)","text":"Reduces crew''s VS Effect gauge and Switch Effect by 2 at start of quest, boosts [STR], [PSY], and Striker characters'' ATK by approximately 5.25x when slots match (4.5x otherwise), HP by 1.3x, reduces damage taken by 20%, heals crew by 0.5x character''s RCV for every PERFECT at end of turn, and reduces crew''s Fear duration by 10 turns [If 3 or more [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] [Mythical Zoan-type] characters are on the crew] Boosts [STR], [PSY], and Driven characters'' ATK by 1.1x"},{"key":"combined","label":"Captain Ability (Combined)","text":"Reduces crew''s VS Effect gauge and Switch Effect by 2 at start of quest, boosts [STR], [PSY], and Striker characters'' ATK by approximately 5.75x when slots match (5.5x otherwise), HP by 1.3x, reduces damage taken by 20%, heals crew by 0.5x character''s RCV for every PERFECT at end of turn, and reduces crew''s Fear duration by 10 turns [If 3 or more [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] [Mythical Zoan-type] characters are on the crew] Boosts [STR], [PSY], and Driven characters'' ATK by 1.1x"}],"captainAbilityCoverage":{"entries":[{"key":"character1","label":"Captain Ability (Character 1)","tiers":[{"tier":1,"kind":"baseline","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":["STR","PSY"],"classes":["Striker"],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["boosts [STR], [PSY], and Striker characters'' ATK by 5x, HP by 1.3x"],"atkBoost":5,"hpBoost":1.3},{"tier":2,"kind":"unconditional-top","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":["STR","PSY"],"classes":["Driven"],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["and reduces crew''s Fear duration by 10 turns [If 3 or more [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] [Mythical Zoan-type] characters are on the crew] Boosts [STR], [PSY], and Driven characters'' ATK by 1.1x"],"atkBoost":1.1}]},{"key":"character2","label":"Captain Ability (Character 2)","tiers":[{"tier":1,"kind":"baseline","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":["STR","PSY"],"classes":["Driven"],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["and reduces crew''s Fear duration by 10 turns [If 3 or more [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] [Mythical Zoan-type] characters are on the crew] Boosts [STR], [PSY], and Driven characters'' ATK by 1.1x"],"atkBoost":1.1},{"tier":2,"kind":"conditional","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":["STR","PSY"],"classes":["Striker"],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[{"kind":"other","rawClause":"when slots match (4.5x otherwise), HP by 1.3x"}],"clauses":["boosts [STR], [PSY], and Striker characters'' ATK by 5.25x"],"atkBoost":5.25}]},{"key":"combined","label":"Captain Ability (Combined)","tiers":[{"tier":1,"kind":"baseline","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":["STR","PSY"],"classes":["Driven"],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["and reduces crew''s Fear duration by 10 turns [If 3 or more [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] [Mythical Zoan-type] characters are on the crew] Boosts [STR], [PSY], and Driven characters'' ATK by 1.1x"],"atkBoost":1.1},{"tier":2,"kind":"conditional","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":["STR","PSY"],"classes":["Striker"],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[{"kind":"other","rawClause":"when slots match (5.5x otherwise), HP by 1.3x"}],"clauses":["boosts [STR], [PSY], and Striker characters'' ATK by 5.75x"],"atkBoost":5.75}]}]},"captainNotes":null,"specialName":"Trampling Attacks of the Holy Knights","specialText":"Reduces crew''s ATK Down duration by 10 turns [If crew has lock chain multiplier status when Special is launched] Further increases crew''s lock chain multiplier effect by +0.5 [Otherwise] Sets the chain multiplier''s minimum value at 3.5 and maximum value at 35.0 for 3 turns [If field has \"Territory: [STR]\" and \"Territory: Striker class\", or \"Territory: [PSY]\" and \"Territory: Striker class\", or \"Territory: Crew\" when Special is launched] Applies Weakened status (increase damage taken by 1.6x for all enemies, damage further increased by 1.3x if enemy has Increase Damage Taken) to all enemies for 1 turn ignoring immunity to status effects, and reduces all enemies'' damage reduction from certain slots effect duration by 4 turns [Otherwise] Applies Weakened status (increase damage taken by 1.4x for all enemies, damage further increased by 1.3x if enemy has Increase Damage Taken) to all enemies for 1 turn [After that] Becomes \"St. Killingham & St. Sommers\" for 3 turns","specialNotes":null,"superSpecialText":"Further increases all enemies'' increase damage taken effect by 1.2x (up to a maximum of 6x), and changes Striker characters to Super Striker","superSpecialCriteriaText":"When character becomes \"St. Killingham & St. Sommers\" with Super Switch effect and 3 or more [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] [Mythical Zoan-type] characters are on the crew not including self (except as Double Characters in inactive state; can be launched when character is a crewmate)","superSpecialNotes":null,"superSpecialCriteria":{"rawText":"When character becomes \"St. Killingham & St. Sommers\" with Super Switch effect and 3 or more [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] [Mythical Zoan-type] characters are on the crew not including self (except as Double Characters in inactive state; can be launched when character is a crewmate)","requiresCaptain":false,"excludesSelf":true,"rosterBranches":[],"hasNonRosterBranches":true,"parserStatus":"non_roster_only"},"partyConflictKeys":["st. killingham & st. sommers","st. killingham","st. sommers","sommers"],"characterTags":["Holy Knights","World Government","Celestial Dragon","Mythical Zoan-type / Devil Fruit User","Elbaph Arc","Paramythia-type / Devil Fruit User"],"builderAbilities":[{"key":"remove_atk_down","label":"Remove ATK Down","minTurns":10,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"chain_multiplier_lock","label":"Chain Multiplier: Lock","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"apply_weakened","label":"Weaken","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"reduce_switch_effect_use","label":"Reduce Switch Effect (Super Switch Effect Requirement)","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"captainAbility","coverageMode":"explicit"},{"key":"reduce_vs_effect_gauge","label":"Reduce VS Gauge (VS Effect Gauge)","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"captainAbility","coverageMode":"explicit"},{"key":"tap_timing_requirement","label":"Tap-Timing Requirement (PERFECT)","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"captainAbility","coverageMode":"explicit"},{"key":"reduce_damage","label":"Reduce Damage","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"captainAbility","coverageMode":"explicit","minEffectValue":20,"effectTargetScope":"crew"},{"key":"remove_resilience","label":"Remove Resilience","minTurns":5,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"crewmate_atk_boost_striker","label":"ATK Boost: Striker","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"crewmate_atk_boost_driven","label":"ATK Boost: Driven","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"potential_limit_special_uses_resistance","label":"Limit Special Uses Resistance","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_pinch_healing","label":"Pinch Healing","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_super_tandem_boost","label":"Super Tandem Boost","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"}],"sailorAbilities":["Boosts Striker and Driven characters'' base ATK by 1.1x. [If 2 or more [Holy Knights] characters are on the crew] If enemy activates Resilience effect, reduces all enemies'' Resilience duration by 5 turns at start of crew''s next turn (only once per quest)"],"sailorNotes":null,"potentialAbilities":[{"Name":"Special Use Limit","description":["Reduces Special Use Limit duration by 3 turns"]},{"Name":"Pinch Healing","description":["If HP is below 50% at the start of the turn, recovers 1.5x this character''s RCV at the end of the turn for each time you hit a PERFECT with this character"]},{"Name":"Super Tandem Boost","description":["Obtain Super Tandem Boost Lv.5"]}],"supportData":[],"swapData":{"base":"Changes adjacent slots to character''s own type, and applies -15% [STR] and [PSY] Resistance to all enemies for 1 turn","super":"Changes character''s slot and adjacent slots to character''s own type, applies -35% [STR] and [PSY] Resistance to all enemies for 1 turn, and becomes \"St. Killingham & St. Sommers\" for 3 turns","superTurns":6},"vsSpecial":null,"superType":null,"superTandemData":null,"finalTapData":null,"rushSugoSpecialData":null,"superClass":null,"rumbleData":null}');
+
+
+        INSERT INTO character_acquisition (character_id, sources_json)
+        VALUES (4703, '{"flags":["rr"],"shops":[],"banners":[]}');
+
+
+        INSERT INTO character_forms (
+          character_id, form_key, name, type, classes_json, combo,
+          min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv
+        ) VALUES (
+          4703,
+          '1',
+          'St. Killingham',
+          'STR',
+          '["Striker","Driven"]',
+          4,
+          2316,
+          949,
+          148,
+          4632,
+          1897,
+          296
+        );
+
+
+        INSERT INTO character_forms (
+          character_id, form_key, name, type, classes_json, combo,
+          min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv
+        ) VALUES (
+          4703,
+          '2',
+          'St. Sommers',
+          'PSY',
+          '["Striker","Driven"]',
+          4,
+          2285,
+          943,
+          155,
+          4570,
+          1886,
+          310
+        );
+
+
+      INSERT INTO characters (
+        id, name, is_incomplete, type, primary_class, secondary_class, classes_json, stars, stars_label, cost, combo,
+        min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv, growth,
+        captain_hp_boost, captain_atk_boost, captain_average_boost,
+        max_sockets, special_cooldown_max, special_cooldown_min, region_json, region_release_json,
+        assets_json, search_text, families_json, search_aliases
+      ) VALUES (
+        4704,
+        'Scopper Gaban - Axe to Fell the Immortal',
+        0,
+        'PSY',
+        'Striker',
+        'Slasher',
+        '["Striker","Slasher"]',
+        5,
+        '5',
+        30,
+        4,
+        1878,
+        835,
+        84,
+        3755,
+        1670,
+        168,
+        0,
+        0,
+        0,
+        0,
+        4,
+        20,
+        14,
+        '{"exactLocal":false,"thumbnailGlobal":true,"thumbnailJapan":true}',
+        '{"availableOnGlobal":false}',
+        '{"exactLocal":null,"thumbnailLocal":null,"thumbnailGlobal":"4/700/4704.png","thumbnailJapan":"4/700/4704.png"}',
+        'scopper gaban - axe to fell the immortal psy striker slasher former / roger pirates elbaph arc',
+        '["Scopper Gaban","Gaban"]',
+        ''
+      );
+
+
+      INSERT INTO character_details (character_id, detail_json)
+      VALUES (4704, '{"characterId":4704,"captainAbility":null,"captainAbilityVariants":[],"captainAbilityCoverage":{"entries":[]},"captainNotes":null,"specialName":"Long-Awaited Encounter with the Celestial Dragon","specialText":"Boosts [PSY], Striker, and Slasher characters'' slot effects by 2.5x for 3 turns [If 4 or more [Roger Pirates] [Elbaph Arc] characters are on the crew] For 1 turn, carries over 20% of the final chain multiplier of this turn to the next turn (minimum 0.2; maximum 2.0) [After that] Reduces crew''s Burn duration by 6 turns [During \"Blitz Battle\" when facing enemies in the Mid-Boss encounter, if any crewmember has Bind status, 4 or more [Roger Pirates] [Elbaph Arc] characters are on the crew, and enemy''s Resilience is completely removed after last enemy action when Special is launched] Deals 25,000,000 damage to all enemies (ignoring all defensive effects, DEF, and Non-Normal Attacks Deal 1 Damage effect; if at least 1 enemy is defeated, effect will not trigger enemies'' defeated or interrupting actions) [After that] Reduces crew''s Bind duration by 6 turns","specialNotes":null,"superSpecialText":null,"superSpecialCriteriaText":null,"superSpecialNotes":null,"superSpecialCriteria":null,"partyConflictKeys":["scopper gaban","gaban"],"characterTags":["Former / Roger Pirates","Elbaph Arc"],"builderAbilities":[{"key":"remove_burn","label":"Remove Burn","minTurns":6,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"remove_bind","label":"Remove Bind","minTurns":6,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"remove_resilience","label":"Remove Resilience","minTurns":99,"isCompleteRemoval":true,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"ignore_normal_attack_only","label":"Ignore Normal Attack Only (NAO)","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"special_damage","label":"Damage","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"boost_slot_effects","label":"Boost Slot Effects","minTurns":3,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"remove_sfx","label":"Remove SFX","minTurns":5,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"crewmate_recover_remove_sfx","label":"Status Effect Recovery: Remove SFX","minTurns":5,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"potential_pinch_healing","label":"Pinch Healing","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_provoked_atk_boost_received_damage_up_resistance","label":"Provoked ATK Boost/Received Damage Up Resistance","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"}],"sailorAbilities":["Boosts [Roger Pirates] [Elbaph Arc] characters'' base ATK by 250. Reduces the duration of Remove SFX by 5 turns"],"sailorNotes":null,"potentialAbilities":[{"Name":"Pinch Healing","description":["If HP is below 50% at the start of the turn, recovers 1x this character''s RCV at the end of the turn for each time you hit a PERFECT with this character"]},{"Name":"Enrage/Increase Damage Taken","description":["Boosts base ATK by 200 the turn after taking damage and reduces Increase Damage Taken duration by 2 turns"]}],"supportData":[{"supportedCharactersText":"Characters with the following Character Tag: [Former / Roger Pirates], [Elbaph Arc]","levelDescriptions":["Adds 10% of character''s base ATK to supported character''s base ATK"]}],"swapData":null,"vsSpecial":null,"superType":null,"superTandemData":null,"finalTapData":null,"rushSugoSpecialData":null,"superClass":null,"rumbleData":null}');
+
+
+        INSERT INTO character_acquisition (character_id, sources_json)
+        VALUES (4704, '{"flags":["rr"],"shops":[],"banners":[]}');
+
+
+      INSERT INTO characters (
+        id, name, is_incomplete, type, primary_class, secondary_class, classes_json, stars, stars_label, cost, combo,
+        min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv, growth,
+        captain_hp_boost, captain_atk_boost, captain_average_boost,
+        max_sockets, special_cooldown_max, special_cooldown_min, region_json, region_release_json,
+        assets_json, search_text, families_json, search_aliases
+      ) VALUES (
+        4705,
+        'Ripley - Words of Scolding and Evaluation',
+        0,
+        'STR',
+        'Striker',
+        'Slasher',
+        '["Striker","Slasher"]',
+        5,
+        '5',
+        30,
+        5,
+        1838,
+        806,
+        101,
+        3676,
+        1611,
+        201,
+        0,
+        0,
+        0,
+        0,
+        4,
+        20,
+        14,
+        '{"exactLocal":false,"thumbnailGlobal":true,"thumbnailJapan":true}',
+        '{"availableOnGlobal":false}',
+        '{"exactLocal":null,"thumbnailLocal":null,"thumbnailGlobal":"4/700/4705.png","thumbnailJapan":"4/700/4705.png"}',
+        'ripley - words of scolding and evaluation str striker slasher giant elbaph arc',
+        '["Ripley"]',
+        ''
+      );
+
+
+      INSERT INTO character_details (character_id, detail_json)
+      VALUES (4705, '{"characterId":4705,"captainAbility":null,"captainAbilityVariants":[],"captainAbilityCoverage":{"entries":[]},"captainNotes":null,"specialName":"Mother Praising Her Son''s Strike","specialText":"Boosts the chain multiplier by 1.5x for 3 turns [If 4 or more [Elbaph Arc] [Giant] characters are on the crew] After 1 turn, boosts the ATK of the next final tap performed by [STR], Striker, and Slasher characters by 30% [After that] Reduces crew''s Despair duration by 6 turns [During \"Pirate King Adventures\" when facing enemies in the Mid-Boss encounter, if any crewmember has Paralysis status, 4 or more [Elbaph Arc] [Giant] characters are on the crew, and enemy''s Resilience is completely removed after last enemy action when Special is launched] Deals 25,000,000 damage to all enemies (ignoring all defensive effects, DEF, and Non-Normal Attacks Deal 1 Damage effect; if at least 1 enemy is defeated, effect will not trigger enemies'' defeated or interrupting actions) [After that] Reduces crew''s Paralysis duration by 6 turns","specialNotes":null,"superSpecialText":null,"superSpecialCriteriaText":null,"superSpecialNotes":null,"superSpecialCriteria":null,"partyConflictKeys":["ripley"],"characterTags":["Giant","Elbaph Arc"],"builderAbilities":[{"key":"remove_despair","label":"Remove Despair","minTurns":6,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"remove_paralysis","label":"Remove Paralysis","minTurns":6,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"remove_resilience","label":"Remove Resilience","minTurns":99,"isCompleteRemoval":true,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"ignore_normal_attack_only","label":"Ignore Normal Attack Only (NAO)","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"special_damage","label":"Damage","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"chain_multiplier_multiplicative_boost","label":"Chain Multiplier: Multiplicative Boost","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"delayed_effect_launch","label":"Delayed Effect Launch","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"potential_pinch_healing","label":"Pinch Healing","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_slot_bind_resistance","label":"Slot Bind Resistance","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"}],"sailorAbilities":["Boosts [Elbaph Arc] [Giant] characters'' base ATK by 250. Character cannot be blown away by attack"],"sailorNotes":null,"potentialAbilities":[{"Name":"Pinch Healing","description":["If HP is below 50% at the start of the turn, recovers 1x this character''s RCV at the end of the turn for each time you hit a PERFECT with this character"]},{"Name":"Slot Bind","description":["Reduces Slot Bind duration by 5 turns on this character"]}],"supportData":[{"supportedCharactersText":"Characters with the following Character Tag: [Elbaph Arc], [Giant]","levelDescriptions":["Adds 10% of character''s base HP to supported character''s base HP [AUTO+] At battle 4, activates supported character''s Special"]}],"swapData":null,"vsSpecial":null,"superType":null,"superTandemData":null,"finalTapData":null,"rushSugoSpecialData":null,"superClass":null,"rumbleData":null}');
+
+
+        INSERT INTO character_acquisition (character_id, sources_json)
+        VALUES (4705, '{"flags":["rr"],"shops":[],"banners":[]}');
+
+
+      INSERT INTO characters (
+        id, name, is_incomplete, type, primary_class, secondary_class, classes_json, stars, stars_label, cost, combo,
+        min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv, growth,
+        captain_hp_boost, captain_atk_boost, captain_average_boost,
+        max_sockets, special_cooldown_max, special_cooldown_min, region_json, region_release_json,
+        assets_json, search_text, families_json, search_aliases
+      ) VALUES (
+        4706,
+        'Silvers Rayleigh - Dark King Aiding the Aspiring Young Ones',
+        0,
+        'STR',
+        'Striker',
+        'Slasher',
+        '["Striker","Slasher"]',
+        5,
+        '5',
+        40,
+        4,
+        1602,
+        759,
+        105,
+        3204,
+        1518,
+        210,
+        0,
+        0,
+        0,
+        0,
+        4,
+        20,
+        14,
+        '{"exactLocal":false,"thumbnailGlobal":true,"thumbnailJapan":true}',
+        '{"availableOnGlobal":null}',
+        '{"exactLocal":null,"thumbnailLocal":null,"thumbnailGlobal":"4/700/4706.png","thumbnailJapan":"4/700/4706.png"}',
+        'silvers rayleigh - dark king aiding the aspiring young ones str striker slasher former / roger pirates sabaody archipelago arc',
+        '["Silvers Rayleigh"]',
+        ''
+      );
+
+
+      INSERT INTO character_details (character_id, detail_json)
+      VALUES (4706, '{"characterId":4706,"captainAbility":null,"captainAbilityVariants":[],"captainAbilityCoverage":{"entries":[]},"captainNotes":null,"specialName":"Light-Slashing Strike of Aid","specialText":"Removes all Poison effects on the crew, reduces all enemies'' DEF Up duration by 6 turns, and boosts [STR], Striker, and Slasher characters'' ATK by 2.5x for 1 turn [If 3 or more [Roger Pirates] [Sabaody Archipelago Arc] characters are on the crew] Applies -15% Striker and Slasher Resistance to all enemies for 1 turn, and deals 120x character''s ATK in [STR] damage to all enemies at end of turn for 3 turns","specialNotes":null,"superSpecialText":null,"superSpecialCriteriaText":null,"superSpecialNotes":null,"superSpecialCriteria":null,"partyConflictKeys":["silvers rayleigh","rayleigh"],"characterTags":["Former / Roger Pirates","Sabaody Archipelago Arc"],"builderAbilities":[{"key":"remove_enemy_increased_defense","label":"Remove Increased Defense","minTurns":6,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"special_damage","label":"Damage","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"boost_atk","label":"Boost ATK","minTurns":1,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"apply_resistance_reduction","label":"Resistance Reduction","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"end_of_turn_additional_damage","label":"End of Turn Additional Damage","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"crewmate_make_slots_favorable","label":"Make Slots Favorable","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"crewmate_atk_boost_slasher","label":"ATK Boost: Slasher","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"crewmate_atk_boost_striker","label":"ATK Boost: Striker","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"crewmate_hp_boost_slasher","label":"HP Boost: Slasher","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"crewmate_hp_boost_striker","label":"HP Boost: Striker","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"potential_critical_atk","label":"Critical ATK","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_provoked_atk_boost_received_damage_up_resistance","label":"Provoked ATK Boost/Received Damage Up Resistance","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_pinch_healing","label":"Pinch Healing","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"}],"sailorAbilities":["Boosts Striker and Slasher characters'' base ATK and HP by 130. Makes crew''s [STR] slots have matching slot effects"],"sailorNotes":null,"potentialAbilities":[{"Name":"Critical Hit","description":["If you hit a PERFECT with this character, there is a 80% chance to deal 8% of this character''s attack in extra damage"]},{"Name":"Enrage/Increase Damage Taken","description":["Boosts base ATK by 200 the turn after taking damage and reduces Increase Damage Taken duration by 3 turns"]},{"Name":"Pinch Healing","description":["If HP is below 50% at the start of the turn, recovers 1x this character''s RCV at the end of the turn for each time you hit a PERFECT with this character"]}],"supportData":[{"supportedCharactersText":"[STR] characters with the following Character Tag: [Giant]","levelDescriptions":["Adds 10% of character''s base HP to supported character''s base HP [AUTO+] At battle 4, activates supported character''s Special"]}],"swapData":null,"vsSpecial":null,"superType":null,"superTandemData":null,"finalTapData":null,"rushSugoSpecialData":null,"superClass":null,"rumbleData":null}');
+
+
+        INSERT INTO character_drops (character_id, sources_json)
+        VALUES (4706, '[{"group":"Pirate King Adventure","stage":"Rayleigh","dropId":"pka42","slot":"Defeat Level Rewards","global":true}]');
+
+
+      INSERT INTO characters (
+        id, name, is_incomplete, type, primary_class, secondary_class, classes_json, stars, stars_label, cost, combo,
+        min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv, growth,
+        captain_hp_boost, captain_atk_boost, captain_average_boost,
+        max_sockets, special_cooldown_max, special_cooldown_min, region_json, region_release_json,
+        assets_json, search_text, families_json, search_aliases
+      ) VALUES (
+        4708,
+        'Portgas D. Ace - Son of a Demon',
+        0,
+        'QCK',
+        'Free Spirit',
+        'Striker',
+        '["Free Spirit","Striker"]',
+        6,
+        '6',
+        55,
+        4,
+        2036,
+        856,
+        151,
+        4072,
+        1711,
+        301,
+        0,
+        1.3,
+        5.5,
+        3.4,
+        5,
+        22,
+        17,
+        '{"exactLocal":false,"thumbnailGlobal":false,"thumbnailJapan":false}',
+        '{"availableOnGlobal":false}',
+        '{"exactLocal":null,"thumbnailLocal":null,"thumbnailGlobal":null,"thumbnailJapan":null}',
+        'portgas d. ace - son of a demon qck free spirit striker spade pirates logia-type / devil fruit user land of wano arc',
+        '["Portgas D. Ace"]',
+        ''
+      );
+
+
+      INSERT INTO character_details (character_id, detail_json)
+      VALUES (4708, '{"characterId":4708,"captainAbility":"Boosts [QCK], Free Spirit, and Striker characters'' ATK by 5.5x and HP by 1.3x. When taking damage from the enemy, applies Ignited status to all enemies for 3 turns ignoring all status effects (deals 100x enemy ATK in non-type damage at end of enemy turn; Ignited damage effect will not be applied after an enemy''s preemptive action) [If 3 or more [Spade Pirates] [Land of Wano Arc] [Logia-type] characters are on the crew] Boosts damage dealt by [QCK], Free Spirit, and Striker characters to Ignited enemies by 1.2x","captainAbilityVariants":[{"key":"captain","label":"Captain Ability","text":"Boosts [QCK], Free Spirit, and Striker characters'' ATK by 5.5x and HP by 1.3x. When taking damage from the enemy, applies Ignited status to all enemies for 3 turns ignoring all status effects (deals 100x enemy ATK in non-type damage at end of enemy turn; Ignited damage effect will not be applied after an enemy''s preemptive action) [If 3 or more [Spade Pirates] [Land of Wano Arc] [Logia-type] characters are on the crew] Boosts damage dealt by [QCK], Free Spirit, and Striker characters to Ignited enemies by 1.2x"}],"captainAbilityCoverage":{"entries":[{"key":"captain","label":"Captain Ability","tiers":[{"tier":1,"kind":"baseline","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":["QCK"],"classes":["Free Spirit","Striker"],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["Boosts ATK of [QCK], Free Spirit, and Striker characters by 5.5x and their HP by 1.3x"],"atkBoost":5.5,"hpBoost":1.3}]}]},"captainNotes":null,"specialName":"Strike Wrapped in Flames","specialText":"Reduces crew''s Bind duration by 7 turns, doubles Free Spirit and Striker characters'' advantageous class effect for 1 turn, and applies Ignited status to all enemies for 2 turns (deals 100x enemy ATK in non-type damage at end of enemy turn; Ignited damage effect will not be applied after an enemy''s preemptive action) [If 5 or more Free Spirit characters are on the crew] Boosts damage dealt to Ignited enemies by 3x for 1 turn, and reduces crew''s Bind duration by a further 3 turns","specialNotes":null,"superSpecialText":null,"superSpecialCriteriaText":null,"superSpecialNotes":null,"superSpecialCriteria":null,"partyConflictKeys":["portgas d. ace","ace"],"characterTags":["Spade Pirates","Logia-type / Devil Fruit User","Land of Wano Arc"],"builderAbilities":[{"key":"remove_bind","label":"Remove Bind","minTurns":7,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"special_damage","label":"Damage","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"other_damage_boosts","label":"Other Damage Boosts","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"special_damage","label":"Damage","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"captainAbility","coverageMode":"explicit"},{"key":"other_damage_boosts","label":"Other Damage Boosts","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"captainAbility","coverageMode":"explicit"},{"key":"crewmate_atk_boost_striker","label":"ATK Boost: Striker","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"crewmate_atk_boost_free_spirit","label":"ATK Boost: Free Spirit","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"sailorAbilities","coverageMode":"explicit"},{"key":"potential_bind_ship_ability_resistance","label":"Bind Ship Ability Resistance","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_critical_atk","label":"Critical ATK","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_pinch_healing","label":"Pinch Healing","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"}],"sailorAbilities":["Boosts [QCK], Free Spirit, and Striker characters'' base stats by 100. Boosts Free Spirit and Striker characters'' base ATK by 1.1x"],"sailorNotes":null,"potentialAbilities":[{"Name":"Ship Bind","description":["Reduces Ship Bind duration by 5 turns"]},{"Name":"Critical Hit","description":["If you hit a PERFECT with this character, there is a 80% chance to deal 10% of this character''s attack in extra damage"]},{"Name":"Pinch Healing","description":["If HP is below 50% at the start of the turn, recovers 1.5x this character''s RCV at the end of the turn for each time you hit a PERFECT with this character"]}],"supportData":[{"supportedCharactersText":"Characters with the following Character Tag: [Spade Pirates], [Land of Wano Arc], [Logia-type / Devil Fruit User]","levelDescriptions":["Adds 20% of character''s base ATK to supported character''s base ATK"]}],"swapData":null,"vsSpecial":null,"superType":null,"superTandemData":null,"finalTapData":null,"rushSugoSpecialData":null,"superClass":null,"rumbleData":null}');
+
+
+        INSERT INTO character_acquisition (character_id, sources_json)
+        VALUES (4708, '{"flags":["rr","lrr","pflrr"],"shops":[],"banners":[]}');
+
+
+      INSERT INTO characters (
+        id, name, is_incomplete, type, primary_class, secondary_class, classes_json, stars, stars_label, cost, combo,
+        min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv, growth,
+        captain_hp_boost, captain_atk_boost, captain_average_boost,
+        max_sockets, special_cooldown_max, special_cooldown_min, region_json, region_release_json,
+        assets_json, search_text, families_json, search_aliases
+      ) VALUES (
+        4709,
+        'Yamato - Child of Ogres Fighting Against Destiny',
+        0,
+        'STR',
+        'Striker',
+        'Free Spirit',
+        '["Striker","Free Spirit"]',
+        6,
+        '6',
+        55,
+        4,
+        2138,
+        835,
+        141,
+        4276,
+        1669,
+        281,
+        0,
+        1.3,
+        5.5,
+        3.4,
+        5,
+        22,
+        17,
+        '{"exactLocal":false,"thumbnailGlobal":false,"thumbnailJapan":false}',
+        '{"availableOnGlobal":false}',
+        '{"exactLocal":null,"thumbnailLocal":null,"thumbnailGlobal":null,"thumbnailJapan":null}',
+        'yamato - child of ogres fighting against destiny str striker free spirit mythical zoan-type / devil fruit user land of wano arc',
+        '["Yamato"]',
+        ''
+      );
+
+
+      INSERT INTO character_details (character_id, detail_json)
+      VALUES (4709, '{"characterId":4709,"captainAbility":"Boosts [STR], Striker, and Free Spirit characters'' ATK by 5.5x, boosts their ATK by approximately 5.75x when they have [WANO] slots, boosts their HP by 1.3x, changes crew''s [STR] slots into [WANO] slots, and reduces damage taken by 15% [If 3 or more [Land of Wano Arc] [Mythical Zoan-type] characters are on the crew] Boosts [STR] characters'' ATK by a further 1.1x","captainAbilityVariants":[{"key":"captain","label":"Captain Ability","text":"Boosts [STR], Striker, and Free Spirit characters'' ATK by 5.5x, boosts their ATK by approximately 5.75x when they have [WANO] slots, boosts their HP by 1.3x, changes crew''s [STR] slots into [WANO] slots, and reduces damage taken by 15% [If 3 or more [Land of Wano Arc] [Mythical Zoan-type] characters are on the crew] Boosts [STR] characters'' ATK by a further 1.1x"}],"captainAbilityCoverage":{"entries":[{"key":"captain","label":"Captain Ability","tiers":[{"tier":1,"kind":"baseline","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":["STR"],"classes":["Free Spirit","Striker"],"characterTags":[]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["Boosts [STR], Striker, and Free Spirit characters'' ATK by 5.5x"],"atkBoost":5.5},{"tier":2,"kind":"unconditional-top","scope":"subset","characterConditions":{"universal":false,"fallbackOther":false,"selfOnly":false,"types":["STR"],"classes":[],"characterTags":["Mythical Zoan-type"]},"teamConditions":[],"fieldConditions":[],"triggerConditions":[],"clauses":["and reduces damage taken by 15% [If 3 or more [Land of Wano Arc] [Mythical Zoan-type] characters are on the crew] Boosts [STR] characters'' ATK by a further 1.1x"],"atkBoost":1.1}]}]},"captainNotes":null,"specialName":"Iron Mace Swung by the Child of Ogres","specialText":"Deals 150x character''s ATK in non-type damage to all enemies (ignoring all defensive effects and DEF), reduces crew''s Burn duration by 7 turns, boosts crew''s chain multiplier growth rate of normal attacks up to +0.6 (GOOD +0.2; GREAT +0.4; PERFECT +0.6) for 1 turn, and changes crew''s slots (including [BLOCK] slots) to [STR] [If 3 or more [Land of Wano Arc] [Mythical Zoan-type] characters are on the crew] Boosts the type effects of normal attacks for Striker and Free Spirit characters by 3.25x for 1 turn, and reduces crew''s Burn duration by a further 3 turns","specialNotes":null,"superSpecialText":null,"superSpecialCriteriaText":null,"superSpecialNotes":null,"superSpecialCriteria":null,"partyConflictKeys":["yamato"],"characterTags":["Mythical Zoan-type / Devil Fruit User","Land of Wano Arc"],"builderAbilities":[{"key":"remove_burn","label":"Remove Burn","minTurns":7,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit","effectTargetScope":"crew"},{"key":"special_damage","label":"Damage","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"boost_type_effects","label":"Boost Type Effects (Color Affinity)","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"change_slots","label":"Change Slots","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"change_block_slots","label":"Change [BLOCK] Slots","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"tap_timing_requirement","label":"Tap-Timing Requirement (PERFECT)","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"specialText","coverageMode":"explicit"},{"key":"change_slots","label":"Change Slots","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"captainAbility","coverageMode":"explicit"},{"key":"reduce_damage","label":"Reduce Damage","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"captainAbility","coverageMode":"explicit","minEffectValue":15,"effectTargetScope":"crew"},{"key":"potential_slot_bind_resistance","label":"Slot Bind Resistance","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"},{"key":"potential_provoked_atk_boost_received_damage_up_resistance","label":"Provoked ATK Boost/Received Damage Up Resistance","minTurns":null,"isCompleteRemoval":false,"slotTokens":[],"source":"potentialAbilities","coverageMode":"explicit"}],"sailorAbilities":["Boosts [STR], Striker, and Free Spirit characters'' base stats by 100. Tapping on this character with a [WANO] slot will apply -5% [STR] and Striker Resistance to all enemies for 1 turn"],"sailorNotes":null,"potentialAbilities":[{"Name":"Slot Bind","description":["Reduces Slot Bind duration by 10 turns on this character"]},{"Name":"Enrage/Increase Damage Taken","description":["Boosts base ATK by 300 the turn after taking damage and reduces Increase Damage Taken duration by 3 turns"]},{"Name":"No Healing","description":["Reduces No Healing duration by 10 turns"]}],"supportData":[{"supportedCharactersText":"Characters with the following Character Tag: [Land of Wano Arc], [Mythical Zoan-type / Devil Fruit User]","levelDescriptions":["Adds 20% of character''s base HP to supported character''s base HP"]}],"swapData":null,"vsSpecial":null,"superType":null,"superTandemData":null,"finalTapData":null,"rushSugoSpecialData":null,"superClass":null,"rumbleData":null}');
+
+
+        INSERT INTO character_acquisition (character_id, sources_json)
+        VALUES (4709, '{"flags":["rr","lrr","pflrr"],"shops":[],"banners":[]}');
+
+
+      INSERT INTO characters (
+        id, name, is_incomplete, type, primary_class, secondary_class, classes_json, stars, stars_label, cost, combo,
+        min_hp, min_atk, min_rcv, max_hp, max_atk, max_rcv, growth,
+        captain_hp_boost, captain_atk_boost, captain_average_boost,
+        max_sockets, special_cooldown_max, special_cooldown_min, region_json, region_release_json,
+        assets_json, search_text, families_json, search_aliases
+      ) VALUES (
         5013,
         'Monkey D. Luffy - Kung Fu Training',
         0,
@@ -258677,4 +259189,4 @@ DROP TABLE IF EXISTS meta;
 
 
     INSERT INTO meta (key, value)
-    VALUES ('manifest', '{"schemaVersion":2,"generatedAt":"2026-12-25T05:09:39.091Z","sourceVersion":"36","sourceRepository":"2Shankz/optc-db.github.io","sourceCommit":"5f15548c5fd53286a056006af5f78159a46299a5","characterCount":4672,"detailCount":4574,"shipCount":66,"rumbleCount":4654,"availableTypes":["DEX","INT","PSY","QCK","STR"],"availableClasses":["Booster","Cerebral","Driven","Evolver","Fighter","Free Spirit","Powerhouse","Shooter","Slasher","Striker"],"packs":[{"key":"thumbnailsGlo","id":"thumbnails-glo","label":"Global thumbnails","localBasePath":"assets/offline-packs/thumbnails-glo","fileCount":5460,"totalBytes":55608138,"installed":true,"checksum":"df94f79786955eedd082930b70946c4aa0d71e27"},{"key":"thumbnailsJapan","id":"thumbnails-jap","label":"Japan thumbnails","localBasePath":"assets/offline-packs/thumbnails-jap","fileCount":5652,"totalBytes":114853155,"installed":true,"checksum":"dd8283e86a3614e7105a6c59d6d153c189ecab65"},{"key":"shipThumbnails","id":"ship-thumbnails","label":"Ship thumbnails","localBasePath":"assets/offline-packs/ship-thumbnails","fileCount":63,"totalBytes":502890,"installed":true,"checksum":"5f01f0889be3aa7a901634609253bf50146595b1"}]}');
+    VALUES ('manifest', '{"schemaVersion":2,"generatedAt":"2026-12-25T06:22:34.837Z","sourceVersion":"36","sourceRepository":"2Shankz/optc-db.github.io","sourceCommit":"bb83cd95896e4531985d63fbd7e9fc5df3e80c55","characterCount":4681,"detailCount":4583,"shipCount":66,"rumbleCount":4654,"availableTypes":["DEX","INT","PSY","QCK","STR"],"availableClasses":["Booster","Cerebral","Driven","Evolver","Fighter","Free Spirit","Powerhouse","Shooter","Slasher","Striker"],"packs":[{"key":"thumbnailsGlo","id":"thumbnails-glo","label":"Global thumbnails","localBasePath":"assets/offline-packs/thumbnails-glo","fileCount":5475,"totalBytes":55813278,"installed":true,"checksum":"df94f79786955eedd082930b70946c4aa0d71e27"},{"key":"thumbnailsJapan","id":"thumbnails-jap","label":"Japan thumbnails","localBasePath":"assets/offline-packs/thumbnails-jap","fileCount":5667,"totalBytes":115058728,"installed":true,"checksum":"dd8283e86a3614e7105a6c59d6d153c189ecab65"},{"key":"shipThumbnails","id":"ship-thumbnails","label":"Ship thumbnails","localBasePath":"assets/offline-packs/ship-thumbnails","fileCount":63,"totalBytes":502890,"installed":true,"checksum":"5f01f0889be3aa7a901634609253bf50146595b1"}]}');

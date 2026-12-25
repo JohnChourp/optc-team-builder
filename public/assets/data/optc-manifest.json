@@ -1,11 +1,11 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-25T05:09:39.091Z",
+  "generatedAt": "2026-12-25T06:22:34.837Z",
   "sourceVersion": "36",
   "sourceRepository": "2Shankz/optc-db.github.io",
-  "sourceCommit": "5f15548c5fd53286a056006af5f78159a46299a5",
-  "characterCount": 4672,
-  "detailCount": 4574,
+  "sourceCommit": "bb83cd95896e4531985d63fbd7e9fc5df3e80c55",
+  "characterCount": 4681,
+  "detailCount": 4583,
   "shipCount": 66,
   "rumbleCount": 4654,
   "availableTypes": [
@@ -33,8 +33,8 @@
       "id": "thumbnails-glo",
       "label": "Global thumbnails",
       "localBasePath": "assets/offline-packs/thumbnails-glo",
-      "fileCount": 5460,
-      "totalBytes": 55608138,
+      "fileCount": 5475,
+      "totalBytes": 55813278,
       "installed": true,
       "checksum": "df94f79786955eedd082930b70946c4aa0d71e27"
     },
@@ -43,8 +43,8 @@
       "id": "thumbnails-jap",
       "label": "Japan thumbnails",
       "localBasePath": "assets/offline-packs/thumbnails-jap",
-      "fileCount": 5652,
-      "totalBytes": 114853155,
+      "fileCount": 5667,
+      "totalBytes": 115058728,
       "installed": true,
       "checksum": "dd8283e86a3614e7105a6c59d6d153c189ecab65"
     },
