@@ -133,6 +133,27 @@ const RCV_THEN_THEIR_STAT_BOOST_PATTERN =
 // 1amndjnudcf. "characters' ATK by 3.75x and HP by 1.25x" (#4116) hides whom a later "their ATK" means.
 const POSSESSIVE_ATK_AND_HP_BOOST_PATTERN =
   /\b(boosts?)\s+((?:(?!\bboosts?\b|\bby\b|\b(?:ATK|HP|RCV)\b)[^.;])+?\s+characters)['’]\s+ATK\s+by\s+(\d+(?:\.\d+)?x)\s+and\s+HP\s+by\b/gi;
+// 1amndjnxpr9. The wording upstream uses since 2026-12-25 (#4698 to #4709): four ways to write a boost.
+// "ATK by 6x, HP by 1.65x" leaves out whose HP it is.
+const ATK_THEN_BARE_HP_BOOST_PATTERN =
+  /(\bATK\s+by\s+\d+(?:\.\d+)?x(?:\s+when\s+slots\s+match\s+\(\d+(?:\.\d+)?x\s+otherwise\))?),\s+HP(\s+and\s+RCV)?\s+by\b/gi;
+const SLOTS_MATCH_BOOST_PATTERN =
+  /\b(boosts?)\s+(?:((?:(?!\bboosts?\b|\bby\b|\b(?:ATK|HP|RCV)\b)[^.;])+?\s+characters)['’]|(crew)['’]s)\s+ATK\s+by\s+(\d+(?:\.\d+)?x)\s+when\s+slots\s+match\s+\((\d+(?:\.\d+)?x)\s+otherwise\)/gi;
+const POSSESSIVE_ATK_THEN_THEIR_BOOST_PATTERN =
+  /\b(boosts?)\s+((?:(?!\bboosts?\b|\bby\b|\b(?:ATK|HP|RCV)\b)[^.;])+?\s+characters)['’]\s+ATK\s+by\s+(\d+(?:\.\d+)?x)(?=,\s+(?:and\s+)?boosts?\s+their\b)/gi;
+const CHARGE_TIME_THEN_THEIR_ATK_BOOST_PATTERN =
+  /(\breduces?\s+((?:(?!\bboosts?\b|\bby\b)[^.;])+?\s+characters)['’]\s+Special\s+charge\s+time\b(?:(?!\bboosts?\b)[^.;])*?,\s+(?:and\s+)?boosts?)\s+their\s+ATK\s+by\b/gi;
+// Its conditions stand in brackets, between two effects: "... by 10 turns [If 3 or more [Royalty]
+// characters are on the crew] Boosts ...". An example in parentheses ("e.g. ...") would end the sentence.
+const BRACKETED_CONDITION_PATTERN = /\s*\.?\s*\[If\s+((?:[^[\]]|\[[^[\]]*\])+)\]\s*(\S?)/gi;
+const EXAMPLE_IN_PARENTHESES_PATTERN = /\s*\(e\.g\.[^()]*\)/gi;
+const CREW_COUNT_CONDITION_PATTERN =
+  /\b(\d+(?:\s+or\s+more)?)\s+((?:(?!\bcharacters\b)[^.;])+?)\s+characters(?:\s+are\s+on\s+the\s+crew\b|(?=\s+or\s+\d))/gi;
+const CAPTAIN_SEAT_CONDITION_PATTERN =
+  /\bcharacter\s+is\s+a\s+Captain\s+\(Friend\/Helper\s+Captain\s+does\s+not\s+count\)/gi;
+const ACTION_SPECIAL_CONDITION_PATTERN = /\bfor\s+the\s+Action\s+Special\b/gi;
+const QUOTED_TERRITORY_CONDITION_PATTERN =
+  /["“”]Territory:\s*([^"“”]+?)(?:\s+(?:class|type))?["“”]/gi;
 const HP_RIDER_BEFORE_ATK_ALTERNATIVES_PATTERN =
   /(\bboosts?\s+((?:(?!\bboosts?\b|\bby\b)[^.;,])+?)\s+characters['’]\s+ATK\s+by\s+\d+(?:\.\d+)?x)\s+and\s+their\s+HP\s+by\s+(\d+(?:\.\d+)?x)((?:,\s*by\s+\d+(?:\.\d+)?x\s+after\s+[^,.;]+)+)/gi;
 
@@ -355,6 +376,17 @@ export function captainValueInRange(value: number, range: CaptainValueRange | un
  *  - "Boosts X characters' ATK by 3.75x and HP by 1.25x" -> "Boosts ATK of X characters by 3.75x and
  *    their HP by 1.25x" (#4116), so a later "boosts their ATK by 4.5x when ..." finds its target.
  *
+ * And the wording upstream uses since 2026-12-25 (1amndjnxpr9), with its bracketed conditions read
+ * by `rewriteBracketedCaptainConditions`:
+ *
+ *  - "ATK by 6x, HP by 1.65x" -> "ATK by 6x and their HP by 1.65x" (#4047, #4698, #4702, #4703).
+ *  - "Boosts crew's ATK by 5.75x when slots match (5.5x otherwise)" -> "Boosts ATK of crew by 5.75x
+ *    when slots match, boosts ATK of crew by 5.5x" (#4698, #4703).
+ *  - "Boosts X characters' ATK by 5.5x, boosts their ..." -> "Boosts ATK of X characters by 5.5x,
+ *    boosts their ..." (#4709).
+ *  - "Reduces X characters' Special charge time by 2 turns ..., boosts their ATK by 6x" -> "...,
+ *    boosts ATK of X characters by 6x" (#4702).
+ *
  * The build runs it before it writes the tiers and the app before it reads a Captain's coverage,
  * so both read one wording. `resolveCaptainBoosts` runs it too (1amndjnrqtv), so the dataset's
  * `captain_*_boost` columns, a Local edit and the Auto Team Builder read the same wording.
@@ -432,12 +464,29 @@ export function normalizeCaptainBoostWordingVariants(text: string): string {
     return text;
   }
 
-  return String(text)
+  return rewriteBracketedCaptainConditions(String(text))
     .replace(APPROXIMATE_MULTIPLIER_PATTERN, 'by ')
     .replace(SINGULAR_POSSESSIVE_BOOST_PATTERN, "$1characters'$2")
     .replace(MISSING_BY_BOOST_PATTERN, '$1 by $2')
     .replace(SINGULAR_ALL_CHARACTER_PATTERN, 'all characters')
     .replace(POSSESSIVE_ATK_AND_HP_BOOST_PATTERN, '$1 ATK of $2 by $3 and their HP by')
+    .replace(ATK_THEN_BARE_HP_BOOST_PATTERN, '$1 and their HP$2 by')
+    .replace(
+      SLOTS_MATCH_BOOST_PATTERN,
+      (
+        _match: string,
+        boosts: string,
+        characters: string | undefined,
+        crew: string | undefined,
+        matching: string,
+        otherwise: string,
+      ) => {
+        const target = characters ?? crew;
+        return `${boosts} ATK of ${target} by ${matching} when slots match, boosts ATK of ${target} by ${otherwise}`;
+      },
+    )
+    .replace(POSSESSIVE_ATK_THEN_THEIR_BOOST_PATTERN, '$1 ATK of $2 by $3')
+    .replace(CHARGE_TIME_THEN_THEIR_ATK_BOOST_PATTERN, '$1 ATK of $2 by')
     .replace(
       RCV_THEN_THEIR_STAT_BOOST_PATTERN,
       (_match: string, boosts: string, target: string, multiplier: string, stat: string) =>
@@ -453,6 +502,29 @@ export function normalizeCaptainBoostWordingVariants(text: string): string {
         alternatives: string,
       ) => `${atkClause}${alternatives}. Boosts HP of ${target} characters by ${hpMultiplier}`,
     );
+}
+
+/**
+ * 1amndjnxpr9. Since 2026-12-25 upstream writes a Captain's conditions in brackets: "[If 4 or more
+ * [Giant] [Royalty] characters are on the crew] Boosts Striker characters' ATK by 1.25x" (#4698 to
+ * #4709). Every reader knows the sentence "If your crew has 4 or more [Giant] [Royalty] characters,
+ * boosts ...", and took the bracketed one for a boost that always holds. Rewritten into that
+ * sentence, a condition nobody knows still reads as a condition.
+ *
+ * `normalizeCaptainBoostWordingVariants` runs it for the tiers, the coverage and the boost columns,
+ * and `parseCaptainTagConditionBranches` for the crew a Captain asks for.
+ */
+export function rewriteBracketedCaptainConditions(text: string): string {
+  return text
+    .replace(EXAMPLE_IN_PARENTHESES_PATTERN, '')
+    .replace(BRACKETED_CONDITION_PATTERN, (_match: string, condition: string, effectStart: string) => {
+      const known = condition
+        .replace(CREW_COUNT_CONDITION_PATTERN, 'your crew has $1 $2 characters')
+        .replace(CAPTAIN_SEAT_CONDITION_PATTERN, 'this character is your Captain')
+        .replace(ACTION_SPECIAL_CONDITION_PATTERN, 'with their Action Special')
+        .replace(QUOTED_TERRITORY_CONDITION_PATTERN, 'Territory: $1');
+      return `. If ${known}, ${effectStart.toLowerCase()}`;
+    });
 }
 
 function extractDefaultCaptainBoostText(

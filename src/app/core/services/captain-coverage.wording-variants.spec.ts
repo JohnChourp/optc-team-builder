@@ -7,6 +7,7 @@ import {
 import { captainValueInRange, readCaptainClauseRanges } from '../grammar/captain-boost-grammar';
 import { matchesCaptainCoverageTier } from './captain-coverage-filter.utils';
 import { buildCaptainCoverageTierView } from './captain-coverage-tier-view.utils';
+import { parseCaptainTagConditionBranches } from './captain-tag-conditions.utils';
 import {
   createCaptainBoostScopeCache,
   resolveCaptainBoostScope,
@@ -36,6 +37,16 @@ const SENGOKU_459 =
 // 1amndjnudcf. The ×4.5 needs [TND] or [WANO] orbs, so the card keeps the ×3.75 that needs nothing.
 const HAWKINS_4116 =
   "Boosts [STR], Cerebral and Driven characters' ATK by 3.75x and HP by 1.25x, boosts their ATK by approximately 4.5x when they have [TND] or [WANO] orbs, and boosts damage dealt to enemies inflicted with Increase Damage Taken, delay, Poison, Venom, progressive Poison, DEF Down, or Paralysis by 1.2x";
+// 1amndjnxpr9. The wording upstream uses since 2026-12-25: conditions in brackets after the boosts.
+const STRAW_HATS_4698 =
+  "Reduces crew's Special charge time by 2 turns and VS Effect gauge and Switch Effect by 2 at start of quest, boosts crew's ATK by approximately 5.75x when slots match (5.5x otherwise), HP and RCV by 1.3x, nullifies the application of enemy's Territory 1 time, and reduces crew's Special Reverse by 10 turns [If field has any applicable type Territory for the crew] Boosts that type's ATK by 1.2x [If 6 Fighter characters or 6 Striker characters are on the crew] Makes character's [STR][DEX][QCK][PSY][INT][RCV][TND] slots have matching slot effects, and makes character's normal attacks effective against all enemy types [If 3 or more [Four Emperors] [Royalty] [Mythical Zoan-type] [Paramythia-type] [Zoan-type] characters are on the crew and character is a Captain (Friend/Helper Captain does not count) and performs EXCELLENT for the Action Special] Boosts Striker characters' ATK by 1.25x for 1 turn";
+// The combined form of the dual unit.
+const SHAMROCK_4701 =
+  "Boosts [STR], [PSY], and Striker characters' ATK by 7x, makes crew's [STR][PSY][TND] slots have matching slot effects, and tapping on this character with a [STR][PSY][TND] slot will apply -20% Striker Resistance to all enemies for 1 turn [If 4 or more [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] characters are on the crew] Launches the following effect at start of quest: \"Reduces crew's VS Effect gauge and Switch Effect by 2\", and boosts [World Government] [Holy Knights] [Elbaph Arc] [Celestial Dragon] [Paramythia-type] characters' ATK by 1.2x";
+const LOKI_4702 =
+  "Reduces [PSY], Striker, and Driven characters' Special charge time by 2 turns and VS Effect gauge and Switch Effect by 2 at start of quest, boosts their ATK by 6x, HP by 1.65x, and crew cannot be blown away by attack [If field has \"Territory: Striker class\"] Boosts Striker characters' ATK by approximately 7x [If 6 Striker characters are on the crew] When crew launches Specials to boost damage dealt to enemies with a certain status effect, increases that effect by +0.25 (stackable with other further raising effects) [If 4 or more [Elbaph Arc] [Giant] [Ancient Giant] [Royalty] characters are on the crew and character is a Captain (Friend/Helper Captain does not count) and performs EXCELLENT for the Action Special] Boosts Striker characters' ATK by a further 1.25x for 1 turn";
+const YAMATO_4709 =
+  "Boosts [STR], Striker, and Free Spirit characters' ATK by 5.5x, boosts their ATK by approximately 5.75x when they have [WANO] slots, boosts their HP by 1.3x, changes crew's [STR] slots into [WANO] slots, and reduces damage taken by 15% [If 3 or more [Land of Wano Arc] [Mythical Zoan-type] characters are on the crew] Boosts [STR] characters' ATK by a further 1.1x";
 
 describe('Captain Coverage reads the wording variants of a Captain boost', () => {
   it('finds the class a "character\'s ATK" Captain boosts (#2096)', () => {
@@ -85,6 +96,48 @@ describe('Captain Coverage reads the wording variants of a Captain boost', () =>
     expect(coverageOf(HAWKINS_4116, { type: 'STR', classes: ['Shooter', 'Slasher'] })).toEqual(boosted);
     expect(coverageOf(HAWKINS_4116, { type: 'DEX', classes: ['Driven', 'Slasher'] })).toEqual(boosted);
     expect(matches(HAWKINS_4116, { type: 'DEX', classes: ['Shooter', 'Slasher'] })).toBe(false);
+  });
+
+  it('boosts everyone with "crew\'s ATK", without the ×5.75 that needs matching slots (#4698)', () => {
+    const boosted = { matches: true, boosts: { hp: 1.3, atk: 5.5 } };
+    expect(coverageOf(STRAW_HATS_4698, { classes: ['Shooter', 'Cerebral'] })).toEqual(boosted);
+    expect(coverageOf(STRAW_HATS_4698, { classes: ['Striker', 'Cerebral'] })).toEqual(boosted);
+  });
+
+  it('finds who "their ATK" means after a Special charge time cut (#4702)', () => {
+    const boosted = { matches: true, boosts: { hp: 1.65, atk: 6 } };
+    expect(coverageOf(LOKI_4702, { type: 'PSY' })).toEqual(boosted);
+    expect(coverageOf(LOKI_4702, { classes: ['Driven', 'Slasher'] })).toEqual(boosted);
+    expect(matches(LOKI_4702, { type: 'DEX', classes: ['Shooter', 'Slasher'] })).toBe(false);
+  });
+
+  it('reads the HP of "their HP" after "X characters\' ATK by Nx" (#4709)', () => {
+    expect(coverageOf(YAMATO_4709, { type: 'STR' })).toEqual({ matches: true, boosts: { hp: 1.3, atk: 5.5 } });
+  });
+
+  it('does not boost a tag whose boost needs 4 such characters (#4701)', () => {
+    expect(matches(SHAMROCK_4701, { type: 'DEX', characterTags: ['Holy Knights'] })).toBe(false);
+    expect(matches(SHAMROCK_4701, { type: 'PSY' })).toBe(true);
+  });
+
+  it('reads the crew a bracketed condition asks for (#4698, #4701, #4709)', () => {
+    const crewOf = (text: string) =>
+      parseCaptainTagConditionBranches(text).map(({ requiredCount, labels }) => ({ requiredCount, labels }));
+    expect(crewOf(SHAMROCK_4701)).toEqual([
+      {
+        requiredCount: 4,
+        labels: ['World Government', 'Holy Knights', 'Elbaph Arc', 'Celestial Dragon', 'Paramythia-type'],
+      },
+    ]);
+    expect(crewOf(STRAW_HATS_4698)).toEqual([
+      {
+        requiredCount: 3,
+        labels: ['Four Emperors', 'Royalty', 'Mythical Zoan-type', 'Paramythia-type', 'Zoan-type'],
+      },
+    ]);
+    expect(crewOf(YAMATO_4709)).toEqual([
+      { requiredCount: 3, labels: ['Land of Wano Arc', 'Mythical Zoan-type'] },
+    ]);
   });
 
   it('boosts cost 54 and cost 20 or less, not the costs between (#459)', () => {
@@ -168,6 +221,7 @@ describe('Captain Coverage keeps a self-only boost out of the multiplier', () =>
 
 interface TargetShape {
   captainAbility?: string;
+  characterTags?: string[];
   classes?: string[];
   cost?: number;
   type?: string;
@@ -262,7 +316,7 @@ function target(shape: TargetShape, id = 2): CharacterDetailRecord {
       superSpecialNotes: null,
       superSpecialCriteria: null,
       partyConflictKeys: [],
-      characterTags: [],
+      characterTags: shape.characterTags ?? [],
       builderAbilities: [],
       sailorAbilities: [],
       sailorNotes: null,

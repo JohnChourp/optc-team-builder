@@ -289,7 +289,7 @@ function collectCaptainCoverageTierConditionLines(
  * string measured across the shipped dataset - `this character is your Captain`
  * (52 [@dataset teamConditionsByKind.requires-captain] instances),
  * `performs EXCELLENT with their Action Special`
- * (53 [@dataset triggerClauseInstances.performsExcellentActionSpecial]),
+ * (55 [@dataset triggerClauseInstances.performsExcellentActionSpecial]),
  * `if they have a beneficial orb`
  * (308 [@dataset triggerClauseInstances.beneficialOrb], a quarter of every condition line in the
  * app) and `if they have the applicable tag`
