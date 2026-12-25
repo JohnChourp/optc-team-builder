@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-25T06:22:38.495Z",
+  "generatedAt": "2026-12-25T08:06:14.274Z",
   "sourceVersion": "36",
-  "total": 640,
-  "distinctClauses": 114,
+  "total": 645,
+  "distinctClauses": 113,
   "totals": {
-    "triggerClauses": 928,
-    "teamConditions": 327,
-    "clauses": 1255
+    "triggerClauses": 931,
+    "teamConditions": 338,
+    "clauses": 1269
   },
   "unresolvedShare": {
-    "triggerClause": 0.6164,
-    "teamConditionRawOnly": 0.208,
-    "overall": 0.51
+    "triggerClause": 0.6176,
+    "teamConditionRawOnly": 0.2071,
+    "overall": 0.5083
   },
   "byKind": {
-    "teamConditionRawOnly": 68,
-    "triggerClause": 572
+    "teamConditionRawOnly": 70,
+    "triggerClause": 575
   },
   "items": [
     {
@@ -45,7 +45,19 @@
     {
       "kind": "teamConditionRawOnly",
       "clause": "this character is your Captain",
-      "instances": 53,
+      "instances": 55,
+      "characterIds": [
+        4149,
+        4150,
+        4152,
+        4153,
+        4154
+      ]
+    },
+    {
+      "kind": "triggerClause",
+      "clause": "performs EXCELLENT with their Action Special",
+      "instances": 55,
       "characterIds": [
         4149,
         4150,
@@ -64,18 +76,6 @@
         2793,
         2832,
         2853
-      ]
-    },
-    {
-      "kind": "triggerClause",
-      "clause": "performs EXCELLENT with their Action Special",
-      "instances": 53,
-      "characterIds": [
-        4149,
-        4150,
-        4152,
-        4153,
-        4154
       ]
     },
     {
@@ -418,6 +418,16 @@
         3596,
         3597,
         4691
+      ]
+    },
+    {
+      "kind": "triggerClause",
+      "clause": "when slots match",
+      "instances": 3,
+      "characterIds": [
+        4698,
+        4703,
+        4703
       ]
     },
     {
@@ -1060,34 +1070,18 @@
     },
     {
       "kind": "triggerClause",
-      "clause": "when slots match (4.5x otherwise), HP by 1.3x",
-      "instances": 1,
-      "characterIds": [
-        4703
-      ]
-    },
-    {
-      "kind": "triggerClause",
-      "clause": "when slots match (5.5x otherwise), HP and RCV by 1.3x, nullifies the application of enemy's Territory 1 time",
-      "instances": 1,
-      "characterIds": [
-        4698
-      ]
-    },
-    {
-      "kind": "triggerClause",
-      "clause": "when slots match (5.5x otherwise), HP by 1.3x",
-      "instances": 1,
-      "characterIds": [
-        4703
-      ]
-    },
-    {
-      "kind": "triggerClause",
       "clause": "when they have [TND] or [WANO] orbs",
       "instances": 1,
       "characterIds": [
         4116
+      ]
+    },
+    {
+      "kind": "triggerClause",
+      "clause": "when they have [WANO] slots",
+      "instances": 1,
+      "characterIds": [
+        4709
       ]
     }
   ]

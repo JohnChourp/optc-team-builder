@@ -3,6 +3,7 @@ import {
   AUTO_TEAM_BUILDER_TYPES,
 } from '../models/auto-team-builder.models';
 import { type CharacterDetailRecord } from '../models/optc.models';
+import { rewriteBracketedCaptainConditions } from '../grammar/captain-boost-grammar';
 
 export interface CaptainTagConditionBranch {
   requiredCount: number;
@@ -21,7 +22,7 @@ const NON_TAG_LABEL_KEYS = new Set([
 ]);
 
 export function parseCaptainTagConditionBranches(text: string): CaptainTagConditionBranch[] {
-  return [...text.matchAll(CREW_TAG_CONDITION_PATTERN)]
+  return [...rewriteBracketedCaptainConditions(text).matchAll(CREW_TAG_CONDITION_PATTERN)]
     .map((match) => {
       const requiredCount = Number(match[1]);
       const rawTargetText = String(match[2] ?? '').trim();
