@@ -64,6 +64,10 @@ export class SeoContentPage {
     SEO_CONTENT_PAGES[this.route.snapshot.routeConfig?.path ?? ''] ?? defaultPage;
   public readonly primaryIcon = resolveIcon(this.route.snapshot.data['contentIcon']);
   public readonly homeIcon = homeOutline;
+
+  public pictureSet(image: string): string {
+    return `brand/presentation/${image}-360.webp 360w, brand/presentation/${image}-720.webp 720w`;
+  }
 }
 
 function resolveIcon(value: unknown): string {

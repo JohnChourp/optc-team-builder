@@ -33,10 +33,29 @@ export interface SeoContentSection {
   copy: string;
 }
 
+/**
+ * 1amndjnxpvt. One picture of the app. `image` names a pair of files in `public/brand/presentation/`,
+ * `<image>-360.webp` and `<image>-720.webp`, both 1:2. The pictures carry no version number, so they
+ * are retaken when the screen they show changes, not at every release.
+ */
+export interface SeoContentPicture {
+  image: string;
+  alt: string;
+}
+
+export interface SeoContentShot extends SeoContentPicture {
+  title: string;
+  copy: string;
+}
+
 export interface SeoContentPageData {
   eyebrow: string;
   title: string;
   summary: string;
+  /** Beside the page's title. */
+  heroPicture?: SeoContentPicture;
+  /** Below the title, each with its own words. */
+  shots?: readonly SeoContentShot[];
   sections: readonly SeoContentSection[];
   links: readonly SeoContentLink[];
 }
@@ -47,19 +66,49 @@ export const SEO_CONTENT_PAGES: Readonly<Record<string, SeoContentPageData>> = {
     eyebrow: 'OPTC tool',
     title: 'OPTC Team Builder Tool',
     summary:
-      'A fan-made One Piece Treasure Cruise crew planner for searching characters, checking ability coverage, and moving quickly from a unit idea to a playable team.',
-    sections: [
+      'A fan-made One Piece Treasure Cruise crew planner. Search the characters, see which units a captain boosts, and build a team that tells you why each unit was picked.',
+    heroPicture: {
+      image: 'auto-team-builder',
+      alt: 'A team built by Auto Team Builder: the captain, with a note that says why it was picked and the abilities it brings.',
+    },
+    shots: [
       {
-        title: 'Search before you build',
-        copy: 'Start from the character catalog when you need names, ids, types, classes, specials, supports, and captain ability context before choosing crew slots.',
+        image: 'characters',
+        alt: 'The Characters screen with a search for Luffy and a grid of character portraits.',
+        title: 'Search the characters',
+        copy: 'Look by name, or filter by type, class, tag, and ability.',
       },
       {
-        title: 'Move into real tools',
-        copy: 'Use the live Characters, Captain Coverage, Auto Team Builder, and Crew Forge screens instead of copying data between separate spreadsheets.',
+        image: 'character-page',
+        alt: 'The page of one character, with the portrait, the name, the cost, the type, and the class.',
+        title: 'Read one unit in full',
+        copy: 'Each character has a page with stats, abilities, supports, and Rumble data.',
+      },
+      {
+        image: 'captain-coverage',
+        alt: 'The Captain Coverage screen with the units that the chosen captain boosts.',
+        title: 'Start from a captain',
+        copy: 'Pick a captain, and Captain Coverage shows the units it boosts.',
+      },
+      {
+        image: 'rumble-characters',
+        alt: 'The Rumble Characters screen, where each unit has a score, its Rumble stats, and its roles.',
+        title: 'Plan for Pirate Rumble',
+        copy: 'Rumble Characters ranks the units by a score worked out from their Rumble data.',
+      },
+    ],
+    sections: [
+      {
+        title: 'Start from a screenshot',
+        copy: 'Crew Forge reads the portraits in a screenshot of your units, lets you correct them, and suggests teams from them.',
       },
       {
         title: 'Keep planning data local',
-        copy: 'Saved teams, saved enemies, character boxes, and backups stay in your browser unless you export or share them.',
+        copy: 'Saved teams, saved enemies, and character boxes stay in your browser unless you export or share them. The character data is there too after the first visit, so you can plan offline.',
+      },
+      {
+        title: 'Made by a fan',
+        copy: 'This is an unofficial project. It is not made by, endorsed by, or connected to Bandai Namco.',
       },
     ],
     links: [

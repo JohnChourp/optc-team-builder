@@ -136,6 +136,28 @@ describe('retired public pages', () => {
   });
 });
 
+/*
+ * 1amndjnxpvt. The words under the pictures of the page that presents the app are part of that page,
+ * so the crawlable copy must carry them, as it carries its sections (869f13c5t).
+ */
+describe('the page that presents the app', () => {
+  it('has the words under its pictures, before its sections, in the crawlable copy', async () => {
+    const html = await readFile(path.join(outputDir, 'tools', 'optc-team-builder', 'index.html'), 'utf8');
+    const headings = [...html.matchAll(/<h2>([^<]*)<\/h2>/gu)].map((match) => match[1]);
+
+    expect(headings).toEqual([
+      'Search the characters',
+      'Read one unit in full',
+      'Start from a captain',
+      'Plan for Pirate Rumble',
+      'Start from a screenshot',
+      'Keep planning data local',
+      'Made by a fan',
+    ]);
+    expect(html).toContain('<p>Pick a captain, and Captain Coverage shows the units it boosts.</p>');
+  });
+});
+
 describe('generated character pages, one per shape', () => {
   it('passes the audit build:pages runs, on all four shapes', () => {
     // 23 since 1amndjnq718 removed the Account page (tabs/account) on 2026-11-18.

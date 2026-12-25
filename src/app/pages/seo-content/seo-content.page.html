@@ -23,7 +23,7 @@
 
 <ion-content [fullscreen]="true">
   <div class="page-shell seo-content-shell">
-    <section class="seo-content-hero glass-card">
+    <section class="seo-content-hero glass-card" [class.seo-content-hero--pictured]="page.heroPicture">
       <div>
         <div class="section-label">
           <ion-icon [icon]="primaryIcon"></ion-icon>
@@ -46,7 +46,43 @@
           </ion-button>
         }
       </div>
+
+      @if (page.heroPicture; as picture) {
+        <img
+          class="seo-content-picture seo-content-hero__picture"
+          [src]="'brand/presentation/' + picture.image + '-720.webp'"
+          [attr.srcset]="pictureSet(picture.image)"
+          sizes="280px"
+          width="720"
+          height="1440"
+          [alt]="picture.alt"
+        />
+      }
     </section>
+
+    @if (page.shots; as shots) {
+      <!-- 1amndjnxpvt. Pictures, not links: the page keeps its one primary action, in the hero. -->
+      <section class="seo-content-shots" aria-label="Pictures of the app">
+        @for (shot of shots; track shot.image) {
+          <figure class="seo-content-shot">
+            <img
+              class="seo-content-picture"
+              [src]="'brand/presentation/' + shot.image + '-720.webp'"
+              [attr.srcset]="pictureSet(shot.image)"
+              sizes="(max-width: 760px) 44vw, 260px"
+              width="720"
+              height="1440"
+              loading="lazy"
+              [alt]="shot.alt"
+            />
+            <figcaption>
+              <strong>{{ shot.title }}</strong>
+              <span>{{ shot.copy }}</span>
+            </figcaption>
+          </figure>
+        }
+      </section>
+    }
 
     <section class="seo-content-grid">
       @for (section of page.sections; track section.title) {
