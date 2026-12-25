@@ -132,7 +132,7 @@ const RCV_THEN_THEIR_STAT_BOOST_PATTERN =
   /\b(boosts?)\s+RCV\s+of\s+((?:(?!\bboosts?\b|\bby\b)[^.;])+?\s+characters)\s+by\s+(\d+(?:\.\d+)?x)\s+and\s+their\s+(ATK|HP)\s+by\b/gi;
 // 1amndjnudcf. "characters' ATK by 3.75x and HP by 1.25x" (#4116) hides whom a later "their ATK" means.
 const POSSESSIVE_ATK_AND_HP_BOOST_PATTERN =
-  /\b(boosts?)\s+((?:(?!\bboosts?\b|\bby\b)[^.;])+?\s+characters)['’]\s+ATK\s+by\s+(\d+(?:\.\d+)?x)\s+and\s+HP\s+by\b/gi;
+  /\b(boosts?)\s+((?:(?!\bboosts?\b|\bby\b|\b(?:ATK|HP|RCV)\b)[^.;])+?\s+characters)['’]\s+ATK\s+by\s+(\d+(?:\.\d+)?x)\s+and\s+HP\s+by\b/gi;
 const HP_RIDER_BEFORE_ATK_ALTERNATIVES_PATTERN =
   /(\bboosts?\s+((?:(?!\bboosts?\b|\bby\b)[^.;,])+?)\s+characters['’]\s+ATK\s+by\s+\d+(?:\.\d+)?x)\s+and\s+their\s+HP\s+by\s+(\d+(?:\.\d+)?x)((?:,\s*by\s+\d+(?:\.\d+)?x\s+after\s+[^,.;]+)+)/gi;
 
@@ -345,6 +345,7 @@ export function captainValueInRange(value: number, range: CaptainValueRange | un
  *  - "Boosts ATK of [QCK], Slasher, and Free Spirit characters 3.25x" -> "... characters by 3.25x"
  *    (#4044).
  *  - "Boosts ATK of all character by 4x" -> "... all characters by 4x" (#4261).
+ *  - "by approximately 5.25x" -> "by 5.25x" (#4034, #4139).
  *  - "Boosts RCV of Cerebral characters by 1.5x and their ATK by 1.5x" -> "... by 1.5x and boosts
  *    ATK of Cerebral characters by 1.5x" (#1366); "their HP" after RCV is read the same way.
  *  - "Boosts X characters' ATK by 2.75x and their HP by 1.2x, by 3x after 2 consecutive PERFECTs"

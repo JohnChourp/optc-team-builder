@@ -151,6 +151,19 @@ describe('normalizeCaptainBoostWordingVariants', () => {
     expect(normalizeCaptainBoostWordingVariants(text)).toBe(text);
   });
 
+  it('reads the same form written "character’s ATK", with a curly apostrophe', () => {
+    const text = 'Boosts Slasher character’s ATK by 2x and HP by 1.2x, boosts their ATK by 3x when they have [TND] orbs';
+    expect(summary(text).map(({ atk, hp, classes }) => ({ atk, hp, classes }))).toEqual([
+      { atk: 2, hp: 1.2, classes: ['Slasher'] },
+      { atk: 3, hp: 1.2, classes: ['Slasher'] },
+    ]);
+  });
+
+  it('leaves a text alone when another stat comes before the possessive ATK', () => {
+    const text = "Boosts RCV of Slasher characters and Fighter characters' ATK by 2x and HP by 1.2x";
+    expect(normalizeCaptainBoostWordingVariants(text)).toBe(text);
+  });
+
   it('is idempotent', () => {
     for (const text of [
       LAW_2001,
